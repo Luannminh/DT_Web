@@ -1,0 +1,1803 @@
+[
+    {
+        "id": 1,
+        "slug": "khanest-yen-chung-duong-phen",
+        "name": "KhaNest - Yến chưng đường phèn 70ml",
+        "brand": "KhaNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 37000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Hũ lẻ/5.png",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Hũ lẻ/DSC01686.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Hũ lẻ/DSC09593.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Hũ lẻ/DSC09594.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Hũ lẻ/DSC09595.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Lốc/DSC01677.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Lốc/DSC01679.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Hộp quà/DSC01672.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/Khanest - Tổ yến chưng đường phèn/Hộp quà/DSC01674.jpg",
+                "alt": "KhaNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 9
+            }
+        ],
+        "variants": [
+            {
+                "position": 1,
+                "sku": "KN-YDP70",
+                "name": "Hũ 70ml",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 1,
+                "packaging": "90 Hũ/Thùng",
+                "carton_price": 3330000,
+                "price": 37000,
+                "price_excluding_vat": 34259
+            },
+            {
+                "position": 2,
+                "sku": "KN-YDP70L6",
+                "name": "Lốc 6 hũ",
+                "unit": "Lốc",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "16 Lốc/Thùng",
+                "carton_price": 3456000,
+                "price": 216000,
+                "price_excluding_vat": 200000
+            },
+            {
+                "position": 3,
+                "sku": "KN-YDP70HQ",
+                "name": "Hộp quà 6 hũ",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "8 Hộp/Thùng",
+                "carton_price": 1920000,
+                "price": 240000,
+                "price_excluding_vat": 222222
+            }
+        ]
+    },
+    {
+        "id": 2,
+        "slug": "khanest-yen-tre-em-taurine-lysine",
+        "name": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+        "brand": "KhaNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 38000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Hũ lẻ/DSC01648.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Hũ lẻ/DSC09623.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Hũ lẻ/DSC09624.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Hũ lẻ/DSC09625.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Hũ lẻ/DSC09626.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Lốc/DSC09627.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Lốc/DSC09629.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Lốc/DSC09631.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Taurine + Lysine",
+                "is_primary": false,
+                "position": 8
+            }
+        ],
+        "variants": [
+            {
+                "position": 4,
+                "sku": "KN-YKT70",
+                "name": "Hũ",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "90 Hũ/Thùng",
+                "carton_price": 3420000,
+                "price": 38000,
+                "price_excluding_vat": 35185
+            },
+            {
+                "position": 5,
+                "sku": "KN-YKT70L6",
+                "name": "Lốc 6 hũ",
+                "unit": "Lốc",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 6,
+                "packaging": "16 Lốc/Thùng",
+                "carton_price": 3648000,
+                "price": 228000,
+                "price_excluding_vat": 211111
+            }
+        ]
+    },
+    {
+        "id": 3,
+        "slug": "khanest-yen-tre-em-canxi",
+        "name": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+        "brand": "KhaNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 38000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ/DSC01655.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ/DSC09633.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ/DSC09634.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ/DSC09635.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ/DSC09636.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ/DSC09637.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Lốc/DSC09638.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Lốc/DSC09640.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Lốc/DSC09642.jpg",
+                "alt": "KhaNest - Yến chưng dành cho trẻ em Canxi",
+                "is_primary": false,
+                "position": 9
+            }
+        ],
+        "variants": [
+            {
+                "position": 6,
+                "sku": "KN-YKC70",
+                "name": "Hũ",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "90 Hũ/Thùng",
+                "carton_price": 3420000,
+                "price": 38000,
+                "price_excluding_vat": 35185
+            },
+            {
+                "position": 7,
+                "sku": "KN-YKC70L6",
+                "name": "Lốc 6 hũ",
+                "unit": "Lốc",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 6,
+                "packaging": "16 Lốc/Thùng",
+                "carton_price": 3648000,
+                "price": 228000,
+                "price_excluding_vat": 211111
+            }
+        ]
+    },
+    {
+        "id": 4,
+        "slug": "dtnest-yen-chung-duong-phen",
+        "name": "DTNest - Yến chưng đường phèn 70ml",
+        "brand": "DTNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 45000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08847.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08840.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08841.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08844.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08857.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Khay/DSC01657.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Khay/DSC01658.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Khay/DSC01660.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08827.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 9
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08828.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 10
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08829.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "is_primary": false,
+                "position": 11
+            }
+        ],
+        "variants": [
+            {
+                "position": 8,
+                "sku": "DT-YDP70",
+                "name": "Hũ 70ml",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 1,
+                "packaging": "60 Hũ/Thùng",
+                "carton_price": 2700000,
+                "price": 45000,
+                "price_excluding_vat": 41667
+            },
+            {
+                "position": 9,
+                "sku": "DT-YDP70C",
+                "name": "Khay màng co 6 hũ",
+                "unit": "Khay",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "18 Khay/Thùng",
+                "carton_price": 4572000,
+                "price": 254000,
+                "price_excluding_vat": 235185
+            },
+            {
+                "position": 10,
+                "sku": "DT-YDP70L6",
+                "name": "Lốc 6 hũ",
+                "unit": "Lốc",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "20 Lốc/Thùng",
+                "carton_price": 5280000,
+                "price": 264000,
+                "price_excluding_vat": 244444
+            }
+        ]
+    },
+    {
+        "id": 5,
+        "slug": "dtnest-hop-qua-yen-duong-phen",
+        "name": "DTNest - Hộp quà yến chưng đường phèn",
+        "brand": "DTNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 290000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08831.jpg",
+                "alt": "DTNest - Hộp quà yến chưng đường phèn",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08837.jpg",
+                "alt": "DTNest - Hộp quà yến chưng đường phèn",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08838.jpg",
+                "alt": "DTNest - Hộp quà yến chưng đường phèn",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08839.jpg",
+                "alt": "DTNest - Hộp quà yến chưng đường phèn",
+                "is_primary": false,
+                "position": 4
+            }
+        ],
+        "variants": [
+            {
+                "position": 11,
+                "sku": "DT-YDP70HQ",
+                "name": "Hộp quà 6 hũ",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "6 Hộp/Thùng",
+                "carton_price": 1740000,
+                "price": 290000,
+                "price_excluding_vat": 268519
+            }
+        ]
+    },
+    {
+        "id": 6,
+        "slug": "dtnest-yen-tre-em",
+        "name": "DTNest - Yến chưng dành cho trẻ em 70ml",
+        "brand": "DTNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 46000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Hũ lẻ/DSC01616.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Hũ lẻ/DSC01621.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Hũ lẻ/DSC01624.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Hũ lẻ/DSC01626.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Hũ lẻ/DSC09589.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Khay/DSC01632.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Khay/DSC01633.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Khay/DSC01634.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Lốc/DSC01629.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 9
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Lốc/DSC01630.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 10
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Tổ yến chưng dành cho trẻ em/Lốc/DSC09621.jpg",
+                "alt": "DTNest - Yến chưng dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 11
+            }
+        ],
+        "variants": [
+            {
+                "position": 12,
+                "sku": "DT-YK70",
+                "name": "Hũ 70ml",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 1,
+                "packaging": "60 Hũ/Thùng",
+                "carton_price": 2760000,
+                "price": 46000,
+                "price_excluding_vat": 42593
+            },
+            {
+                "position": 13,
+                "sku": "DT-YK70C",
+                "name": "Khay màng co 6 hũ",
+                "unit": "Khay",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "18 Khay/Thùng",
+                "carton_price": 4788000,
+                "price": 266000,
+                "price_excluding_vat": 246296
+            },
+            {
+                "position": 14,
+                "sku": "DT-YK70L6",
+                "name": "Lốc 6 hũ",
+                "unit": "Lốc",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "20 Lốc/Thùng",
+                "carton_price": 5520000,
+                "price": 276000,
+                "price_excluding_vat": 255556
+            },
+            {
+                "position": 15,
+                "sku": "DT-YK70HQ",
+                "name": "Hộp quà 6 hũ",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "6 Hộp/Thùng",
+                "carton_price": 1776000,
+                "price": 296000,
+                "price_excluding_vat": 274074
+            }
+        ]
+    },
+    {
+        "id": 7,
+        "slug": "dtnest-yen-khong-duong",
+        "name": "DTNest - Yến chưng không đường 70ml",
+        "brand": "DTNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 45000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hũ lẻ/DSC07803.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hũ lẻ/DSC07804.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hũ lẻ/DSC07805.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hũ lẻ/DSC07806.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hũ lẻ/DSC07807.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hộp quà/DSC07809.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hộp quà/DSC07812.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hộp quà/DSC07813.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng không đường/Hộp quà/DSC07815.jpg",
+                "alt": "DTNest - Yến chưng không đường 70ml",
+                "is_primary": false,
+                "position": 9
+            }
+        ],
+        "variants": [
+            {
+                "position": 16,
+                "sku": "DT-YKD70",
+                "name": "Hũ 70ml",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 1,
+                "packaging": "60 Hũ/Thùng",
+                "carton_price": 2700000,
+                "price": 45000,
+                "price_excluding_vat": 41667
+            },
+            {
+                "position": 17,
+                "sku": "DT-YKD70HQ",
+                "name": "Hộp quà 6 hũ",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "6 Hộp/Thùng",
+                "carton_price": 1740000,
+                "price": 290000,
+                "price_excluding_vat": 268519
+            }
+        ]
+    },
+    {
+        "id": 8,
+        "slug": "dtnest-yen-tu-vi",
+        "name": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+        "brand": "DTNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 50000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hũ lẻ/DSC07798.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hũ lẻ/DSC07799.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hũ lẻ/DSC07800.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hũ lẻ/DSC07801.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hũ lẻ/DSC07802.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Lốc/DSC08858.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Lốc/DSC08859.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Lốc/DSC08860.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hộp quà/DSC07793.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 9
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hộp quà/DSC07794.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 10
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hộp quà/DSC07795.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 11
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng tứ vị/Hộp quà/DSC07796.jpg",
+                "alt": "DTNest - Yến chưng đường phèn tứ vị 70ml",
+                "is_primary": false,
+                "position": 12
+            }
+        ],
+        "variants": [
+            {
+                "position": 18,
+                "sku": "DT-YTV70",
+                "name": "Hũ 70ml",
+                "unit": "Hũ",
+                "flavor": "Tứ vị",
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 1,
+                "packaging": "60 Hũ/Thùng",
+                "carton_price": 3000000,
+                "price": 50000,
+                "price_excluding_vat": 46296
+            },
+            {
+                "position": 19,
+                "sku": "DT-YTV70L6",
+                "name": "Lốc 6 hũ",
+                "unit": "Lốc",
+                "flavor": "Tứ vị",
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "20 Lốc/Thùng",
+                "carton_price": 6000000,
+                "price": 300000,
+                "price_excluding_vat": 277778
+            },
+            {
+                "position": 20,
+                "sku": "DT-YTV70HQ",
+                "name": "Hộp quà 6 hũ",
+                "unit": "Hộp",
+                "flavor": "Tứ vị",
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "6 Hộp/Thùng",
+                "carton_price": 1920000,
+                "price": 320000,
+                "price_excluding_vat": 296296
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "slug": "dtnest-yen-dong-trung-ha-thao",
+        "name": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+        "brand": "DTNest",
+        "category": {
+            "name": "Yến chưng",
+            "slug": "yen-chung",
+            "position": 1
+        },
+        "price": 60000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hũ lẻ/DSC08040.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hũ lẻ/DSC08041.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hũ lẻ/DSC08042.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hũ lẻ/DSC08043.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hũ lẻ/DSC08044.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Lốc/DSC08861.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Lốc/DSC08862.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Lốc/DSC08863.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hộp quà/DSC08034.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 9
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hộp quà/DSC08035.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 10
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hộp quà/DSC08036.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 11
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đông trùng hạ thảo/Hộp quà/DSC08037.jpg",
+                "alt": "DTNest - Yến chưng đông trùng hạ thảo 70ml",
+                "is_primary": false,
+                "position": 12
+            }
+        ],
+        "variants": [
+            {
+                "position": 21,
+                "sku": "DT-YDT70",
+                "name": "Hũ 70ml",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 1,
+                "packaging": "60 Hũ/Thùng",
+                "carton_price": 3600000,
+                "price": 60000,
+                "price_excluding_vat": 55556
+            },
+            {
+                "position": 22,
+                "sku": "DT-YDT70L6",
+                "name": "Lốc 6 hũ",
+                "unit": "Lốc",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "20 Lốc/Thùng",
+                "carton_price": 7200000,
+                "price": 360000,
+                "price_excluding_vat": 333333
+            },
+            {
+                "position": 23,
+                "sku": "DT-YDT70HQ",
+                "name": "Hộp quà 6 hũ",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 6,
+                "packaging": "6 Hộp/Thùng",
+                "carton_price": 2280000,
+                "price": 380000,
+                "price_excluding_vat": 351852
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "slug": "dtnest-sua-yen-tre-em",
+        "name": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+        "brand": "DTNest",
+        "category": {
+            "name": "Sữa yến",
+            "slug": "sua-yen",
+            "position": 2
+        },
+        "price": 60000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Hũ lẻ/DSC08848.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Hũ lẻ/DSC08849.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Hũ lẻ/DSC08850.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Hũ lẻ/DSC08851.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Hũ lẻ/DSC08854.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Khay/DSC08864.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Khay/DSC08866.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/TPBS DTNEST Yến sữa dành cho trẻ em/Khay/DSC08869.jpg",
+                "alt": "DTNest - TPBS Sữa yến dành cho trẻ em 70ml",
+                "is_primary": false,
+                "position": 8
+            }
+        ],
+        "variants": [
+            {
+                "position": 24,
+                "sku": "DT-STK70",
+                "name": "Hũ 70ml",
+                "unit": "Hũ",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 1,
+                "packaging": "60 Hũ/Thùng",
+                "carton_price": 3600000,
+                "price": 60000,
+                "price_excluding_vat": 55556
+            },
+            {
+                "position": 25,
+                "sku": "DT-STK70C4",
+                "name": "Khay màng co 4 hũ",
+                "unit": "Khay",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": 70,
+                "pack_quantity": 4,
+                "packaging": "27 Khay/Thùng",
+                "carton_price": 6210000,
+                "price": 230000,
+                "price_excluding_vat": 212963
+            }
+        ]
+    },
+    {
+        "id": 11,
+        "slug": "dtnest-yen-tuoi",
+        "name": "DTNest - Yến tươi",
+        "brand": "DTNest",
+        "category": {
+            "name": "Yến tươi",
+            "slug": "yen-tuoi",
+            "position": 3
+        },
+        "price": 1200000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST Yến thố 800g/DSC00043.jpg",
+                "alt": "DTNest - Yến tươi",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Yến thố 800g/DSC00044.jpg",
+                "alt": "DTNest - Yến tươi",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Yến thố 800g/DSC00045.jpg",
+                "alt": "DTNest - Yến tươi",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST Yến thố 800g/ytt4.jpg",
+                "alt": "DTNest - Yến tươi",
+                "is_primary": false,
+                "position": 4
+            }
+        ],
+        "variants": [
+            {
+                "position": 26,
+                "sku": "DT-YT800",
+                "name": "Thố 800g",
+                "unit": "Thố",
+                "flavor": null,
+                "weight_grams": 800,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "18 Thố/Thùng",
+                "carton_price": 21600000,
+                "price": 1200000,
+                "price_excluding_vat": 1111111
+            }
+        ]
+    },
+    {
+        "id": 12,
+        "slug": "okinawa-rong-nho-tach-nuoc",
+        "name": "Okinawa - Rong nho tách nước",
+        "brand": "Okinawa",
+        "category": {
+            "name": "Rong nho",
+            "slug": "rong-nho",
+            "position": 4
+        },
+        "price": 70000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08820.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08821.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08822.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08823.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08824.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08825.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC08812.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC09611.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC09612.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 9
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC09614.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 10
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00902.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 11
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00903.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 12
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00904.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 13
+            },
+            {
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00905.jpg",
+                "alt": "Okinawa - Rong nho tách nước",
+                "is_primary": false,
+                "position": 14
+            }
+        ],
+        "variants": [
+            {
+                "position": 27,
+                "sku": "DT-RT100",
+                "name": "Túi zip 100g",
+                "unit": "Túi",
+                "flavor": null,
+                "weight_grams": 100,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "50 Túi/Thùng",
+                "carton_price": 3500000,
+                "price": 70000,
+                "price_excluding_vat": 64815
+            },
+            {
+                "position": 28,
+                "sku": "DT-RH100",
+                "name": "Hộp 100g (5 gói)",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": 100,
+                "volume_ml": null,
+                "pack_quantity": 5,
+                "packaging": "60 Hộp/Thùng",
+                "carton_price": 5100000,
+                "price": 85000,
+                "price_excluding_vat": 78704
+            },
+            {
+                "position": 29,
+                "sku": "DT-RH240",
+                "name": "Hộp 240g (12 gói)",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": 240,
+                "volume_ml": null,
+                "pack_quantity": 12,
+                "packaging": "40 Hộp/Thùng",
+                "carton_price": 7600000,
+                "price": 190000,
+                "price_excluding_vat": 175926
+            }
+        ]
+    },
+    {
+        "id": 13,
+        "slug": "thach-thanh-rong-nho",
+        "name": "Thạch thanh rong nho",
+        "brand": null,
+        "category": {
+            "name": "Thạch rong nho",
+            "slug": "thach-rong-nho",
+            "position": 5
+        },
+        "price": 60000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/DSC01975.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00894.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00896.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00897.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00899.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00900.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00901.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/DSC01706.jpg",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/f57d3bea-0e55-4001-9871-76473fd07bc6.jfif",
+                "alt": "Thạch thanh rong nho",
+                "is_primary": false,
+                "position": 9
+            }
+        ],
+        "variants": [
+            {
+                "position": 30,
+                "sku": "TTRN",
+                "name": "Hộp 15 cây",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 15,
+                "packaging": "28 Hộp/Thùng",
+                "carton_price": 1960000,
+                "price": 70000,
+                "price_excluding_vat": 64815
+            },
+            {
+                "position": 31,
+                "sku": "TTRN500",
+                "name": "500g",
+                "unit": "Phần",
+                "flavor": null,
+                "weight_grams": 500,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": null,
+                "carton_price": null,
+                "price": 60000,
+                "price_excluding_vat": 55556
+            },
+            {
+                "position": 32,
+                "sku": "TTRN1000",
+                "name": "1000g",
+                "unit": "Phần",
+                "flavor": null,
+                "weight_grams": 1000,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": null,
+                "carton_price": null,
+                "price": 120000,
+                "price_excluding_vat": 111111
+            }
+        ]
+    },
+    {
+        "id": 14,
+        "slug": "che-yen-chen",
+        "name": "Chè yến",
+        "brand": null,
+        "category": {
+            "name": "Chè yến",
+            "slug": "che-yen",
+            "position": 6
+        },
+        "price": 110000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị/DSC07681.jpg",
+                "alt": "Chè yến",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị/DSC07682.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị/DSC07689.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị/DSC07691.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị/DSC07692.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị/DSC07722.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị/DSC07727.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến rong nho/DSC07680.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến rong nho/DSC07686.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 9
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến rong nho/DSC07687.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 10
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến rong nho/DSC07688.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 11
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/DTNEST Chè tổ yến rong nho/DSC07728.jpg",
+                "alt": "Chè yến",
+                "is_primary": false,
+                "position": 12
+            }
+        ],
+        "variants": [
+            {
+                "position": 33,
+                "sku": "CYRN",
+                "name": "Chén rong nho",
+                "unit": "Chén",
+                "flavor": "Rong nho",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "45 Chén/Thùng",
+                "carton_price": 4950000,
+                "price": 110000,
+                "price_excluding_vat": 101852
+            },
+            {
+                "position": 34,
+                "sku": "CYNV",
+                "name": "Chén ngũ vị",
+                "unit": "Chén",
+                "flavor": "Ngũ vị",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "45 Chén/Thùng",
+                "carton_price": 4950000,
+                "price": 110000,
+                "price_excluding_vat": 101852
+            }
+        ]
+    },
+    {
+        "id": 15,
+        "slug": "hop-che-yen-cao-cap",
+        "name": "Hộp chè yến cao cấp",
+        "brand": null,
+        "category": {
+            "name": "Chè yến",
+            "slug": "che-yen",
+            "position": 6
+        },
+        "price": 250000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến cao cấp (4 chén)/DSC07702.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến cao cấp (4 chén)/DSC07713.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến cao cấp (4 chén)/DSC07717.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến cao cấp (4 chén)/DSC07720.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến (2 chén)/DSC07965.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến (2 chén)/DSC07971.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 6
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến (2 chén)/DSC07974.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 7
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến (2 chén)/DSC07979.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 8
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến (2 chén)/DSC07980.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 9
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến premium (4 chén)/z6993961503487_9376954104e711d33d21afc12f061e80.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 10
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến premium (4 chén)/z6993963776973_e2d8ff915cf51c855f76cab67e38a040.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 11
+            },
+            {
+                "url": "/image/AnhSanPham/DTNEST - Chè tổ yến/Hộp quà chè yến premium (4 chén)/z6993966973814_492f4ab00e9a41d28656f995b288de3f.jpg",
+                "alt": "Hộp chè yến cao cấp",
+                "is_primary": false,
+                "position": 12
+            }
+        ],
+        "variants": [
+            {
+                "position": 35,
+                "sku": "HCYTT",
+                "name": "Hộp Premium 4 chén (2 rong nho, 2 ngũ vị)",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 4,
+                "packaging": "6 Hộp/Thùng",
+                "carton_price": 3600000,
+                "price": 600000,
+                "price_excluding_vat": 555556
+            },
+            {
+                "position": 36,
+                "sku": "CYH4",
+                "name": "Hộp cao cấp 4 chén (2 rong nho, 2 ngũ vị)",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 4,
+                "packaging": "6 Hộp/Thùng",
+                "carton_price": 2880000,
+                "price": 480000,
+                "price_excluding_vat": 444444
+            },
+            {
+                "position": 37,
+                "sku": "CYH2",
+                "name": "Hộp 2 chén (1 rong nho, 1 ngũ vị)",
+                "unit": "Hộp",
+                "flavor": null,
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 2,
+                "packaging": "12 Hộp/Thùng",
+                "carton_price": 3000000,
+                "price": 250000,
+                "price_excluding_vat": 231481
+            }
+        ]
+    },
+    {
+        "id": 16,
+        "slug": "thach-mem-rong-nho-4-vi",
+        "name": "Thạch mềm rong nho 4 vị",
+        "brand": null,
+        "category": {
+            "name": "Thạch rong nho",
+            "slug": "thach-rong-nho",
+            "position": 5
+        },
+        "price": 216000,
+        "quantity": null,
+        "description": null,
+        "images": [
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC00069.jpg",
+                "alt": "Thạch mềm rong nho 4 vị",
+                "is_primary": true,
+                "position": 1
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC00070.jpg",
+                "alt": "Thạch mềm rong nho 4 vị",
+                "is_primary": false,
+                "position": 2
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01985.jpg",
+                "alt": "Thạch mềm rong nho 4 vị",
+                "is_primary": false,
+                "position": 3
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01990.jpg",
+                "alt": "Thạch mềm rong nho 4 vị",
+                "is_primary": false,
+                "position": 4
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01995.jpg",
+                "alt": "Thạch mềm rong nho 4 vị",
+                "is_primary": false,
+                "position": 5
+            }
+        ],
+        "variants": [
+            {
+                "position": 38,
+                "sku": "TM4V",
+                "name": "Hộp 4 vị",
+                "unit": "Hộp",
+                "flavor": "4 vị",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "12 Hộp/Thùng",
+                "carton_price": 2592000,
+                "price": 216000,
+                "price_excluding_vat": 200000
+            }
+        ]
+    },
+    {
+        "id": 17,
+        "slug": "baby-joy-nuoc-trai-cay-yen-sao-rong-nho",
+        "name": "Baby Joy - Nước trái cây yến sào rong nho",
+        "brand": "Baby Joy",
+        "category": {
+            "name": "Nước trái cây yến sào",
+            "slug": "nuoc-trai-cay-yen-sao",
+            "position": 7
+        },
+        "price": 300000,
+        "quantity": null,
+        "description": null,
+        "images": [],
+        "variants": [
+            {
+                "position": 39,
+                "sku": "BJVD",
+                "name": "Hộp vị dâu",
+                "unit": "Hộp",
+                "flavor": "Dâu",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "10 Hộp/Thùng",
+                "carton_price": 3000000,
+                "price": 300000,
+                "price_excluding_vat": 277778
+            },
+            {
+                "position": 40,
+                "sku": "BJVDL",
+                "name": "Hộp vị dưa lưới",
+                "unit": "Hộp",
+                "flavor": "Dưa lưới",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "10 Hộp/Thùng",
+                "carton_price": 3000000,
+                "price": 300000,
+                "price_excluding_vat": 277778
+            },
+            {
+                "position": 41,
+                "sku": "BJVX",
+                "name": "Hộp vị xoài",
+                "unit": "Hộp",
+                "flavor": "Xoài",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "10 Hộp/Thùng",
+                "carton_price": 3000000,
+                "price": 300000,
+                "price_excluding_vat": 277778
+            },
+            {
+                "position": 42,
+                "sku": "BJVV",
+                "name": "Hộp vị vải",
+                "unit": "Hộp",
+                "flavor": "Vải",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "10 Hộp/Thùng",
+                "carton_price": 3000000,
+                "price": 300000,
+                "price_excluding_vat": 277778
+            },
+            {
+                "position": 43,
+                "sku": "BJVVQ",
+                "name": "Hộp vị việt quất",
+                "unit": "Hộp",
+                "flavor": "Việt quất",
+                "weight_grams": null,
+                "volume_ml": null,
+                "pack_quantity": 1,
+                "packaging": "10 Hộp/Thùng",
+                "carton_price": 3000000,
+                "price": 300000,
+                "price_excluding_vat": 277778
+            }
+        ]
+    }
+]
