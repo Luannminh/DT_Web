@@ -106,7 +106,9 @@ function ProductOverview({ product }) {
             <div className="dt-detail__summary">
                 <h1>{product.name}</h1>
                 <p className="dt-detail__price" aria-live="polite">{formatPrice(variant?.price ?? product.price)}</p>
-                {product.description && <p className="dt-detail__description">{product.description}</p>}
+                {product.short_description?.trim() && (
+                    <p className="dt-detail__description">{product.short_description}</p>
+                )}
 
                 {variants.length > 0 && (
                     <fieldset className="dt-detail__variants">

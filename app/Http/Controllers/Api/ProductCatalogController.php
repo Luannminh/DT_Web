@@ -113,6 +113,7 @@ class ProductCatalogController extends Controller
             'id' => $product->id,
             'name' => $product->name,
             'price' => $variants->first()?->price,
+            'short_description' => $product->mo_ta_ngan,
             'description' => $this->description($product),
             'ingredients' => $product->ingredients,
             'usage_instructions' => $product->usage_instructions,
