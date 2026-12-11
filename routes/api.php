@@ -18,4 +18,5 @@ Route::get('/health', function () {
 
 Route::get('/san-pham', [ProductCatalogController::class, 'index']);
 Route::get('/san-pham/{productId}', [ProductCatalogController::class, 'show'])->whereNumber('productId');
+Route::get('/san-pham/{productId}/danh-gia', [ProductCatalogController::class, 'reviews'])->whereNumber('productId');
 Route::apiResource('products', ProductController::class);

@@ -1,12 +1,16 @@
 import api from './api';
 
 export async function listProducts(signal) {
-    if (import.meta.env.DEV && import.meta.env.MODE === 'mock') {
-        const { default: products } = await import('../mocks/products.json');
-        signal?.throwIfAborted();
-        return products;
-    }
+    const { data } = await api.get('/san-pham', { signal });
+    return data;
+}
 
-    const { data } = await api.get('/products', { signal });
+export async function getProduct(id, signal) {
+    const { data } = await api.get(`/san-pham/${id}`, { signal });
+    return data;
+}
+
+export async function getProductReviews(id, page, signal) {
+    const { data } = await api.get(`/san-pham/${id}/danh-gia`, { params: { page }, signal });
     return data;
 }

@@ -3,8 +3,8 @@ import ProductCard from '../components/products/ProductCard';
 import HeroBanner from '../components/storefront/HeroBanner';
 import { catalogUrl, featuredProducts } from '../storefront/catalog';
 
-export default function HomePage({ products, categories, soldByVariant, onShop }) {
-    const featured = featuredProducts(products, soldByVariant);
+export default function HomePage({ products, categories, status, onShop }) {
+    const featured = featuredProducts(products);
 
     return (
         <main>
@@ -18,7 +18,9 @@ export default function HomePage({ products, categories, soldByVariant, onShop }
                     <div className="dt-grid">
                         {categories.map(category => (
                             <Link className="dt-category" key={category.slug} to={catalogUrl(category.slug)}>
-                                <span className="dt-category__photo"><img src={category.image} alt="" loading="lazy" /></span>
+                                <span className="dt-category__photo" aria-hidden="true">
+                                    {category.image && <img src={category.image} alt="" loading="lazy" />}
+                                </span>
                                 <strong>{category.name}</strong>
                             </Link>
                         ))}
@@ -30,7 +32,9 @@ export default function HomePage({ products, categories, soldByVariant, onShop }
                         <h2 id="dt-products-title">Sản phẩm nổi bật</h2>
                         <Link className="dt-text-button" to={catalogUrl()}>Xem tất cả <span aria-hidden="true">→</span></Link>
                     </div>
-                    {featured.length === 0 && <p className="dt-feedback">Chưa có sản phẩm nổi bật.</p>}
+                    {status === 'loading' && <p className="dt-feedback" role="status">Đang tải sản phẩm…</p>}
+                    {status === 'error' && <p className="dt-feedback" role="alert">Không thể tải danh mục và sản phẩm.</p>}
+                    {status === 'ready' && featured.length === 0 && <p className="dt-feedback">Chưa có sản phẩm nổi bật.</p>}
                     <div className="dt-grid">
                         {featured.map(product => <ProductCard key={product.id} product={product} />)}
                     </div>

@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { catalogUrl, formatPrice, productImageUrl } from '../storefront/catalog';
+import ProductReviews from '../components/products/ProductReviews';
+import { getProduct } from '../services/products';
+import { catalogUrl, formatPrice } from '../storefront/catalog';
 
 function ProductInformation({ product }) {
     const tabs = [
         { id: 'description', label: 'Mô tả sản phẩm', content: product.description },
-        { id: 'ingredients', label: 'Thành phần' },
-        { id: 'usage', label: 'Hướng dẫn sử dụng' },
+        { id: 'ingredients', label: 'Thành phần', content: product.ingredients },
+        { id: 'usage', label: 'Hướng dẫn sử dụng', content: product.usage_instructions },
         { id: 'reviews', label: 'Đánh giá' },
     ];
     const [activeTab, setActiveTab] = useState(0);
@@ -56,7 +58,11 @@ function ProductInformation({ product }) {
                         tabIndex={0}
                         hidden={index !== activeTab}
                     >
-                        <p>{content || 'Đang cập nhật'}</p>
+                        {id === 'reviews' ? (
+                            index === activeTab && <ProductReviews productId={product.id} />
+                        ) : (
+                            <p>{content?.trim() ? content : 'Đang cập nhật'}</p>
+                        )}
                     </div>
                 ))}
             </div>
@@ -67,16 +73,17 @@ function ProductInformation({ product }) {
 function ProductOverview({ product }) {
     const images = product.images ?? [];
     const variants = product.variants ?? [];
-    const [activeImage, setActiveImage] = useState(() => images.find(image => image.is_primary) ?? images[0]);
-    const [variant, setVariant] = useState(() => variants.find(item => item.price === product.price) ?? variants[0]);
-    const [quantity, setQuantity] = useState(1);
+    const [activeImage, setActiveImage] = useState(images[0]);
+    const [variant, setVariant] = useState(variants[0]);
+    const stock = Math.max(0, Number(variant?.stock ?? 0));
+    const [quantity, setQuantity] = useState(stock > 0 ? 1 : 0);
 
     return (
         <div className="dt-detail__overview">
             <div className="dt-detail__gallery">
                 <div className="dt-detail__main-image">
                     {activeImage ? (
-                        <img src={productImageUrl(activeImage)} alt={activeImage.alt || product.name} fetchPriority="high" />
+                        <img src={activeImage.url} alt={activeImage.alt || product.name} fetchPriority="high" />
                     ) : <p>Đang cập nhật ảnh sản phẩm</p>}
                 </div>
                 {images.length > 1 && (
@@ -89,7 +96,7 @@ function ProductOverview({ product }) {
                                 aria-pressed={image === activeImage}
                                 onClick={() => setActiveImage(image)}
                             >
-                                <img src={productImageUrl(image)} alt="" loading="lazy" />
+                                <img src={image.url} alt="" loading="lazy" />
                             </button>
                         ))}
                     </div>
@@ -99,7 +106,9 @@ function ProductOverview({ product }) {
             <div className="dt-detail__summary">
                 <h1>{product.name}</h1>
                 <p className="dt-detail__price" aria-live="polite">{formatPrice(variant?.price ?? product.price)}</p>
-                {product.description && <p className="dt-detail__description">{product.description}</p>}
+                {product.short_description?.trim() && (
+                    <p className="dt-detail__description">{product.short_description}</p>
+                )}
 
                 {variants.length > 0 && (
                     <fieldset className="dt-detail__variants">
@@ -112,7 +121,10 @@ function ProductOverview({ product }) {
                                         type="radio"
                                         name="product-variant"
                                         checked={item === variant}
-                                        onChange={() => setVariant(item)}
+                                        onChange={() => {
+                                            setVariant(item);
+                                            setQuantity(item.stock > 0 ? 1 : 0);
+                                        }}
                                     />
                                     <span>{item.name}</span>
                                 </label>
@@ -124,10 +136,11 @@ function ProductOverview({ product }) {
                 <div className="dt-detail__quantity">
                     <span id="dt-detail-quantity">Số lượng</span>
                     <div role="group" aria-labelledby="dt-detail-quantity">
-                        <button type="button" aria-label="Giảm số lượng" disabled={quantity === 1} onClick={() => setQuantity(count => Math.max(1, count - 1))}>−</button>
+                        <button type="button" aria-label="Giảm số lượng" disabled={quantity <= 1} onClick={() => setQuantity(count => Math.max(1, count - 1))}>−</button>
                         <output>{quantity}</output>
-                        <button type="button" aria-label="Tăng số lượng" onClick={() => setQuantity(count => count + 1)}>+</button>
+                        <button type="button" aria-label="Tăng số lượng" disabled={quantity >= stock} onClick={() => setQuantity(count => Math.min(stock, count + 1))}>+</button>
                     </div>
+                    {variant && stock === 0 && <span role="status">Hết hàng</span>}
                 </div>
 
                 <div className="dt-detail__actions">
@@ -142,14 +155,41 @@ function ProductOverview({ product }) {
     );
 }
 
-export default function ProductDetailPage({ product }) {
+export default function ProductDetailPage({ productId, catalogStatus }) {
+    const [detail, setDetail] = useState({ product: null, status: 'loading' });
+
+    useEffect(() => {
+        if (productId == null) return;
+
+        const controller = new AbortController();
+        getProduct(productId, controller.signal)
+            .then(product => {
+                if (!controller.signal.aborted) setDetail({ product, status: 'ready' });
+            })
+            .catch(error => {
+                if (!controller.signal.aborted) {
+                    setDetail({ product: null, status: error.response?.status === 404 ? 'missing' : 'error' });
+                }
+            });
+
+        return () => controller.abort();
+    }, [productId]);
+
+    const { product } = detail;
+    const status = catalogStatus !== 'ready' ? catalogStatus : (productId == null ? 'missing' : detail.status);
+    const feedback = {
+        loading: 'Đang tải sản phẩm…',
+        error: 'Không thể tải chi tiết sản phẩm.',
+        missing: 'Không tìm thấy sản phẩm',
+    }[status];
+
     return (
         <main className="dt-detail">
             <nav className="dt-detail__breadcrumb" aria-label="Đường dẫn điều hướng">
                 <ol className="dt-shell">
                     <li><Link to="/">Trang chủ</Link></li>
                     <li><Link to={catalogUrl()}>Sản phẩm</Link></li>
-                    <li aria-current="page">{product?.name ?? 'Không tìm thấy sản phẩm'}</li>
+                    <li aria-current="page">{product?.name ?? 'Chi tiết sản phẩm'}</li>
                 </ol>
             </nav>
             <div className="dt-shell dt-main">
@@ -160,8 +200,8 @@ export default function ProductDetailPage({ product }) {
                     </>
                 ) : (
                     <div className="dt-detail__missing">
-                        <h1>Không tìm thấy sản phẩm</h1>
-                        <Link to={catalogUrl()} className="dt-text-button">Xem tất cả sản phẩm</Link>
+                        <h1 role={status === 'error' ? 'alert' : 'status'}>{feedback}</h1>
+                        {status !== 'loading' && <Link to={catalogUrl()} className="dt-text-button">Xem tất cả sản phẩm</Link>}
                     </div>
                 )}
             </div>
