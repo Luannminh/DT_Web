@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ProductReviews from '../components/products/ProductReviews';
 import { getProduct } from '../services/products';
 import { catalogUrl, formatPrice } from '../storefront/catalog';
 
 function ProductInformation({ product }) {
     const tabs = [
         { id: 'description', label: 'Mô tả sản phẩm', content: product.description },
-        { id: 'ingredients', label: 'Thành phần' },
-        { id: 'usage', label: 'Hướng dẫn sử dụng' },
+        { id: 'ingredients', label: 'Thành phần', content: product.ingredients },
+        { id: 'usage', label: 'Hướng dẫn sử dụng', content: product.usage_instructions },
         { id: 'reviews', label: 'Đánh giá' },
     ];
     const [activeTab, setActiveTab] = useState(0);
@@ -57,7 +58,11 @@ function ProductInformation({ product }) {
                         tabIndex={0}
                         hidden={index !== activeTab}
                     >
-                        <p>{content || 'Đang cập nhật'}</p>
+                        {id === 'reviews' ? (
+                            index === activeTab && <ProductReviews productId={product.id} />
+                        ) : (
+                            <p>{content?.trim() ? content : 'Đang cập nhật'}</p>
+                        )}
                     </div>
                 ))}
             </div>

@@ -80,26 +80,25 @@ class ProductCatalogController extends Controller
 
     public function show(string $productId): JsonResponse
     {
-        $id = filter_var($productId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-
-        if ($id === false) {
-            return response()->json(['message' => 'Không tìm thấy sản phẩm.'], 404);
-        }
-
-        $product = $this->activeProducts()
-            ->where('id', $id)
-            ->first(['id', 'ten as name', 'mo_ta', 'mo_ta_ngan']);
+        $product = $this->findActiveProduct($productId, [
+            'id',
+            'ten as name',
+            'mo_ta',
+            'mo_ta_ngan',
+            'thanh_phan as ingredients',
+            'huong_dan_su_dung as usage_instructions',
+        ]);
 
         if ($product === null) {
             return response()->json(['message' => 'Không tìm thấy sản phẩm.'], 404);
         }
 
         $images = $this->productImages()
-            ->where('id_san_pham', $id)
+            ->where('id_san_pham', $product->id)
             ->get(['url_hinh_anh as url', 'van_ban_thay_the as alt']);
 
         $variants = $this->activeVariants()
-            ->where('id_san_pham', $id)
+            ->where('id_san_pham', $product->id)
             ->orderBy('gia_ban_le')
             ->orderBy('id')
             ->get([
@@ -115,10 +114,46 @@ class ProductCatalogController extends Controller
             'name' => $product->name,
             'price' => $variants->first()?->price,
             'description' => $this->description($product),
+            'ingredients' => $product->ingredients,
+            'usage_instructions' => $product->usage_instructions,
             'image_url' => $images->first()?->url,
             'images' => $images,
             'variants' => $variants,
         ]);
+    }
+
+    public function reviews(string $productId): JsonResponse
+    {
+        $product = $this->findActiveProduct($productId, ['id']);
+
+        if ($product === null) {
+            return response()->json(['message' => 'Không tìm thấy sản phẩm.'], 404);
+        }
+
+        $reviews = DB::table('danh_gia')
+            ->where('id_san_pham', $product->id)
+            ->where('trang_thai', true)
+            ->orderByDesc('ngay_tao')
+            ->orderByDesc('id')
+            ->paginate(10, [
+                'id',
+                'so_sao as rating',
+                'noi_dung as content',
+                'ngay_tao as created_at',
+            ]);
+
+        return response()->json($reviews);
+    }
+
+    private function findActiveProduct(string $productId, array $columns): ?object
+    {
+        $id = filter_var($productId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+        if ($id === false) {
+            return null;
+        }
+
+        return $this->activeProducts()->where('id', $id)->first($columns);
     }
 
     private function description(object $product): ?string
