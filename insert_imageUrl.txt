@@ -1,0 +1,303 @@
+BEGIN;
+
+-- Bảng hiện không có khóa duy nhất theo sản phẩm và URL.
+-- Khóa ghi trong thời gian nhập để hai lần chạy đồng thời không chèn trùng.
+LOCK TABLE public.hinh_anh_san_pham IN SHARE ROW EXCLUSIVE MODE;
+
+WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
+    VALUES
+        ('khanest-yen-chung-duong-phen', 'Khanest - Tổ yến chưng đường phèn/Hũ lẻ', 1, ARRAY[
+            '5.png',
+            'DSC01686.jpg',
+            'DSC09593.jpg',
+            'DSC09594.jpg',
+            'DSC09595.jpg'
+        ]),
+        ('khanest-yen-chung-duong-phen', 'Khanest - Tổ yến chưng đường phèn/Lốc', 2, ARRAY[
+            'DSC01677.jpg',
+            'DSC01679.jpg'
+        ]),
+        ('khanest-yen-chung-duong-phen', 'Khanest - Tổ yến chưng đường phèn/Hộp quà', 3, ARRAY[
+            'DSC01672.jpg',
+            'DSC01674.jpg'
+        ]),
+        ('khanest-yen-tre-em-taurine-lysine', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Hũ lẻ', 1, ARRAY[
+            'DSC01648.jpg',
+            'DSC09623.jpg',
+            'DSC09624.jpg',
+            'DSC09625.jpg',
+            'DSC09626.jpg'
+        ]),
+        ('khanest-yen-tre-em-taurine-lysine', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Lốc', 2, ARRAY[
+            'DSC09627.jpg',
+            'DSC09629.jpg',
+            'DSC09631.jpg'
+        ]),
+('khanest-yen-tre-em-canxi', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ', 1, ARRAY[
+            'DSC01655.jpg',
+            'DSC09633.jpg',
+            'DSC09634.jpg',
+            'DSC09635.jpg',
+            'DSC09636.jpg',
+            'DSC09637.jpg'
+        ]),
+        ('khanest-yen-tre-em-canxi', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Lốc', 2, ARRAY[
+            'DSC09638.jpg',
+            'DSC09640.jpg',
+            'DSC09642.jpg'
+        ]),
+        ('dtnest-yen-chung-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Hũ lẻ', 1, ARRAY[
+            'DSC08847.jpg',
+            'DSC08840.jpg',
+            'DSC08841.jpg',
+            'DSC08844.jpg',
+            'DSC08857.jpg'
+        ]),
+        ('dtnest-yen-chung-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Khay', 2, ARRAY[
+            'DSC01657.jpg',
+            'DSC01658.jpg',
+            'DSC01660.jpg'
+        ]),
+        ('dtnest-yen-chung-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Lốc', 3, ARRAY[
+            'DSC08827.jpg',
+            'DSC08828.jpg',
+            'DSC08829.jpg'
+        ]),
+        ('dtnest-hop-qua-yen-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Hộp quà', 1, ARRAY[
+            'DSC08831.jpg',
+            'DSC08837.jpg',
+            'DSC08838.jpg',
+            'DSC08839.jpg'
+        ]),
+        ('dtnest-yen-tre-em', 'TPBS DTNEST Tổ yến chưng dành cho trẻ em/Hũ lẻ', 1, ARRAY[
+            'DSC01616.jpg',
+            'DSC01621.jpg',
+            'DSC01624.jpg',
+            'DSC01626.jpg',
+            'DSC09589.jpg'
+        ]),
+('dtnest-yen-tre-em', 'TPBS DTNEST Tổ yến chưng dành cho trẻ em/Khay', 2, ARRAY[
+            'DSC01632.jpg',
+            'DSC01633.jpg',
+            'DSC01634.jpg'
+        ]),
+        ('dtnest-yen-tre-em', 'TPBS DTNEST Tổ yến chưng dành cho trẻ em/Lốc', 3, ARRAY[
+            'DSC01629.jpg',
+            'DSC01630.jpg',
+            'DSC09621.jpg'
+        ]),
+        ('dtnest-yen-khong-duong', 'DTNEST Tổ yến chưng không đường/Hũ lẻ', 1, ARRAY[
+            'DSC07803.jpg',
+            'DSC07804.jpg',
+            'DSC07805.jpg',
+            'DSC07806.jpg',
+            'DSC07807.jpg'
+        ]),
+        ('dtnest-yen-khong-duong', 'DTNEST Tổ yến chưng không đường/Hộp quà', 2, ARRAY[
+            'DSC07809.jpg',
+            'DSC07812.jpg',
+            'DSC07813.jpg',
+            'DSC07815.jpg'
+        ]),
+        ('dtnest-yen-tu-vi', 'DTNEST Tổ yến chưng tứ vị/Hũ lẻ', 1, ARRAY[
+            'DSC07798.jpg',
+            'DSC07799.jpg',
+            'DSC07800.jpg',
+            'DSC07801.jpg',
+            'DSC07802.jpg'
+        ]),
+        ('dtnest-yen-tu-vi', 'DTNEST Tổ yến chưng tứ vị/Lốc', 2, ARRAY[
+            'DSC08858.jpg',
+            'DSC08859.jpg',
+            'DSC08860.jpg'
+        ]),
+        ('dtnest-yen-tu-vi', 'DTNEST Tổ yến chưng tứ vị/Hộp quà', 3, ARRAY[
+            'DSC07793.jpg',
+            'DSC07794.jpg',
+            'DSC07795.jpg',
+            'DSC07796.jpg'
+        ]),
+            'DSC07805.jpg',
+            'DSC07806.jpg',
+            'DSC07807.jpg'
+        ]),
+        ('dtnest-yen-khong-duong', 'DTNEST Tổ yến chưng không đường/Hộp quà', 2, ARRAY[
+            'DSC07809.jpg',
+            'DSC07812.jpg',
+            'DSC07813.jpg',
+            'DSC07815.jpg'
+        ]),
+        ('dtnest-yen-tu-vi', 'DTNEST Tổ yến chưng tứ vị/Hũ lẻ', 1, ARRAY[
+            'DSC07798.jpg',
+            'DSC07799.jpg',
+            'DSC07800.jpg',
+            'DSC07801.jpg',
+            'DSC07802.jpg'
+        ]),
+        ('dtnest-yen-tu-vi', 'DTNEST Tổ yến chưng tứ vị/Lốc', 2, ARRAY[
+            'DSC08858.jpg',
+            'DSC08859.jpg',
+            'DSC08860.jpg'
+        ]),
+        ('dtnest-yen-tu-vi', 'DTNEST Tổ yến chưng tứ vị/Hộp quà', 3, ARRAY[
+            'DSC07793.jpg',
+            'DSC07794.jpg',
+            'DSC07795.jpg',
+            'DSC07796.jpg'
+        ]),
+        ('dtnest-yen-dong-trung-ha-thao', 'DTNEST Tổ yến chưng đông trùng hạ thảo/Hũ lẻ', 1, ARRAY[
+            'DSC08040.jpg',
+            'DSC08041.jpg',
+            'DSC08042.jpg',
+            'DSC08043.jpg',
+            'DSC08044.jpg'
+        ]),
+        ('dtnest-yen-dong-trung-ha-thao', 'DTNEST Tổ yến chưng đông trùng hạ thảo/Lốc', 2, ARRAY[
+            'DSC08861.jpg',
+            'DSC08862.jpg',
+            'DSC08863.jpg'
+        ]),
+        ('dtnest-yen-dong-trung-ha-thao', 'DTNEST Tổ yến chưng đông trùng hạ thảo/Hộp quà', 3, ARRAY[
+            'DSC08034.jpg',
+            'DSC08035.jpg',
+            'DSC08036.jpg',
+            'DSC08037.jpg'
+        ]),
+        ('dtnest-sua-yen-tre-em', 'TPBS DTNEST Yến sữa dành cho trẻ em/Hũ lẻ', 1, ARRAY[
+            'DSC08848.jpg',
+            'DSC08849.jpg',
+            'DSC08850.jpg',
+            'DSC08851.jpg',
+            'DSC08854.jpg'
+        ]),
+        ('dtnest-sua-yen-tre-em', 'TPBS DTNEST Yến sữa dành cho trẻ em/Khay', 2, ARRAY[
+            'DSC08864.jpg',
+            'DSC08866.jpg',
+            'DSC08869.jpg'
+        ]),
+        ('dtnest-yen-tuoi', 'DTNEST Yến thố 800g', 1, ARRAY[
+            'DSC00043.jpg',
+            'DSC00044.jpg',
+            'DSC00045.jpg',
+            'ytt4.jpg'
+        ]),
+        ('okinawa-rong-nho-tach-nuoc', 'Rong nho tách nước Okinawa/Hộp 100gr', 1, ARRAY[
+            'DSC08820.jpg',
+            'DSC08821.jpg',
+            'DSC08822.jpg',
+            'DSC08823.jpg',
+            'DSC08824.jpg',
+            'DSC08825.jpg'
+        ]),
+        ('okinawa-rong-nho-tach-nuoc', 'Rong nho tách nước Okinawa/Hộp 240gr', 2, ARRAY[
+            'DSC08812.jpg',
+            'DSC09611.jpg',
+            'DSC09612.jpg',
+            'DSC09614.jpg'
+        ]),
+        ('okinawa-rong-nho-tach-nuoc', 'Rong nho tách nước Okinawa/Túi zip 100gr', 3, ARRAY[
+            'Bản sao của Bản sao của DSC00902.jpg',
+            'Bản sao của Bản sao của DSC00903.jpg',
+            'Bản sao của Bản sao của DSC00904.jpg',
+            'Bản sao của Bản sao của DSC00905.jpg'
+        ]),
+ ('thach-thanh-rong-nho', 'OKINAWA Thạch rong nho 3 vị', 1, ARRAY[
+            'DSC01975.jpg',
+            'Bản sao của Bản sao của DSC00894.jpg',
+            'Bản sao của Bản sao của DSC00896.jpg',
+            'Bản sao của Bản sao của DSC00897.jpg',
+            'Bản sao của Bản sao của DSC00899.jpg',
+            'Bản sao của Bản sao của DSC00900.jpg',
+            'Bản sao của Bản sao của DSC00901.jpg',
+            'DSC01706.jpg',
+            'f57d3bea-0e55-4001-9871-76473fd07bc6.jfif'
+        ]),
+        ('che-yen-chen', 'DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị', 1, ARRAY[
+            'DSC07681.jpg',
+            'DSC07682.jpg',
+            'DSC07689.jpg',
+            'DSC07691.jpg',
+            'DSC07692.jpg',
+            'DSC07722.jpg',
+            'DSC07727.jpg'
+        ]),
+        ('che-yen-chen', 'DTNEST - Chè tổ yến/DTNEST Chè tổ yến rong nho', 2, ARRAY[
+            'DSC07680.jpg',
+            'DSC07686.jpg',
+            'DSC07687.jpg',
+            'DSC07688.jpg',
+            'DSC07728.jpg'
+        ]),
+        ('hop-che-yen-cao-cap', 'DTNEST - Chè tổ yến/Hộp quà chè yến cao cấp (4 chén)', 1, ARRAY[
+            'DSC07702.jpg',
+            'DSC07713.jpg',
+            'DSC07717.jpg',
+            'DSC07720.jpg'
+        ]),
+        ('hop-che-yen-cao-cap', 'DTNEST - Chè tổ yến/Hộp quà chè yến (2 chén)', 2, ARRAY[
+            'DSC07965.jpg',
+            'DSC07971.jpg',
+            'DSC07974.jpg',
+            'DSC07979.jpg',
+            'DSC07980.jpg'
+        ]),
+        ('hop-che-yen-cao-cap', 'DTNEST - Chè tổ yến/Hộp quà chè yến premium (4 chén)', 3, ARRAY[
+            'z6993961503487_9376954104e711d33d21afc12f061e80.jpg',
+            'z6993963776973_e2d8ff915cf51c855f76cab67e38a040.jpg',
+            'z6993966973814_492f4ab00e9a41d28656f995b288de3f.jpg'
+        ]),
+        ('thach-mem-rong-nho-4-vi', 'OKINAWA Thạch mềm rong nho 4 vị', 1, ARRAY[
+            'Bản sao của Bản sao của DSC00069.jpg',
+            'Bản sao của Bản sao của DSC00070.jpg',
+            'Bản sao của Bản sao của DSC01985.jpg',
+            'Bản sao của Bản sao của DSC01990.jpg',
+            'Bản sao của Bản sao của DSC01995.jpg'
+        ])
+),
+anh_nguon AS (
+    SELECT sp.id AS id_san_pham,
+           sp.ten AS van_ban_thay_the,
+           '/image/AnhSanPham/' || tm.ten_thu_muc || '/' || tep.ten AS url_hinh_anh,
+           tm.thu_tu_nhom,
+           tep.thu_tu AS thu_tu_tap_tin
+    FROM thu_muc AS tm
+    JOIN public.san_pham AS sp ON sp.duong_dan = tm.duong_dan
+    CROSS JOIN LATERAL unnest(tm.ten_tap_tin) WITH ORDINALITY AS tep (ten, thu_tu)
+),
+anh_moi AS (
+    SELECT nguon.*,
+           row_number() OVER (
+               PARTITION BY nguon.id_san_pham
+               ORDER BY nguon.thu_tu_nhom, nguon.thu_tu_tap_tin
+           ) AS vi_tri
+    FROM anh_nguon AS nguon
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM public.hinh_anh_san_pham AS hien_co
+        WHERE hien_co.id_san_pham = nguon.id_san_pham
+          AND hien_co.url_hinh_anh = nguon.url_hinh_anh
+    )
+),
+thu_tu_hien_co AS (
+    SELECT id_san_pham,
+           max(thu_tu) AS thu_tu_cuoi,
+           bool_or(la_anh_chinh) AS co_anh_chinh
+    FROM public.hinh_anh_san_pham
+    GROUP BY id_san_pham
+)
+INSERT INTO public.hinh_anh_san_pham (
+    id_san_pham,
+    url_hinh_anh,
+    van_ban_thay_the,
+    la_anh_chinh,
+    thu_tu
+)
+SELECT moi.id_san_pham,
+       moi.url_hinh_anh,
+       moi.van_ban_thay_the,
+       moi.vi_tri = 1 AND NOT coalesce(cu.co_anh_chinh, false),
+       coalesce(cu.thu_tu_cuoi, 0) + moi.vi_tri
+FROM anh_moi AS moi
+LEFT JOIN thu_tu_hien_co AS cu USING (id_san_pham);
+
+COMMIT;
