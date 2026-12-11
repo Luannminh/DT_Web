@@ -23,7 +23,6 @@
 
 <body>
     <div id="root"></div>
-    <script id="dt-sales" type="application/json">@json($soldByVariant)</script>
 </body>
 
 </html>

@@ -1,27 +1,42 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router-dom';
 import HomePage from './HomePage';
 import ProductDetailPage from './ProductDetailPage';
 import ProductsPage from './ProductsPage';
 import StoreFooter from '../components/storefront/StoreFooter';
 import StoreHeader from '../components/storefront/StoreHeader';
-import products from '../mocks/products.json';
+import { listProducts } from '../services/products';
 import { catalogUrl, productCategories } from '../storefront/catalog';
 import '../../css/storefront.css';
 
-const categories = productCategories(products);
-
-export default function Storefront({ soldByVariant }) {
+export default function Storefront() {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const isCatalog = pathname === '/san-pham' || pathname === '/san-pham/';
     const detailRoute = useMatch('/san-pham/:slug');
+    const [catalog, setCatalog] = useState({ products: [], status: 'loading' });
+    const { products, status } = catalog;
+    const categories = productCategories(products);
     const product = detailRoute && products.find(item => item.slug === detailRoute.params.slug);
     const params = new URLSearchParams(search);
     const category = params.get('category') ?? '';
     const query = params.get('q') ?? '';
     const [panel, setPanel] = useState({ kind: 'cart', title: 'Giỏ hàng' });
     const dialog = useRef(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+
+        listProducts(controller.signal)
+            .then(products => {
+                if (!controller.signal.aborted) setCatalog({ products, status: 'ready' });
+            })
+            .catch(() => {
+                if (!controller.signal.aborted) setCatalog({ products: [], status: 'error' });
+            });
+
+        return () => controller.abort();
+    }, []);
 
     useLayoutEffect(() => {
         window.scrollTo(0, 0);
@@ -58,18 +73,19 @@ export default function Storefront({ soldByVariant }) {
                 onInfo={openInfo}
             />
 
-            {detailRoute && <ProductDetailPage key={detailRoute.params.slug} product={product} />}
+            {detailRoute && <ProductDetailPage key={detailRoute.params.slug} productId={product?.id} catalogStatus={status} />}
             {isCatalog && (
                 <ProductsPage
                     key={search}
                     products={products}
+                    status={status}
                     categories={categories}
                     category={category}
                     query={query}
                 />
             )}
             {!isCatalog && !detailRoute && (
-                <HomePage products={products} categories={categories} soldByVariant={soldByVariant} onShop={openCatalog} />
+                <HomePage products={products} categories={categories} status={status} onShop={openCatalog} />
             )}
             {!isCatalog && <StoreFooter onHome={goHome} onShop={() => openCatalog()} onInfo={openInfo} />}
 

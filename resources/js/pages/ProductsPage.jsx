@@ -16,7 +16,7 @@ function toggleFilter(setSelection, value) {
         : [...current, value]);
 }
 
-export default function ProductsPage({ products, categories, category, query }) {
+export default function ProductsPage({ products, categories, category, query, status }) {
     const [selectedPrices, setSelectedPrices] = useState([]);
     const [selectedBrands, setSelectedBrands] = useState([]);
     const activeCategory = categories.find(item => item.slug === category);
@@ -26,8 +26,14 @@ export default function ProductsPage({ products, categories, category, query }) 
         (!activeCategory || product.category?.slug === activeCategory.slug)
         && normalize([product.name, product.description].join(' ')).includes(searchTerm)
         && (!selectedBrands.length || selectedBrands.includes(product.brand))
-        && (!selectedPrices.length || selectedPrices.some(range => product.price >= range.min && product.price < range.max))
+        && (!selectedPrices.length || (product.price != null
+            && selectedPrices.some(range => product.price >= range.min && product.price < range.max)))
     ));
+    const resultText = {
+        loading: 'Đang tải sản phẩm…',
+        error: 'Không thể tải danh sách sản phẩm.',
+        ready: visibleProducts.length ? `${visibleProducts.length} sản phẩm` : 'Không tìm thấy sản phẩm phù hợp.',
+    }[status];
 
     return (
         <>
@@ -83,8 +89,8 @@ export default function ProductsPage({ products, categories, category, query }) 
 
                     <section aria-label="Danh sách sản phẩm">
                         {searchTerm && <p className="dt-feedback">Tìm theo từ khóa “{query}”</p>}
-                        <p className="dt-feedback dt-catalog__results" role="status">
-                            {visibleProducts.length ? `${visibleProducts.length} sản phẩm` : 'Không tìm thấy sản phẩm phù hợp.'}
+                        <p className="dt-feedback dt-catalog__results" role={status === 'error' ? 'alert' : 'status'}>
+                            {resultText}
                         </p>
                         <div className="dt-grid dt-catalog__grid">
                             {visibleProducts.map(product => (

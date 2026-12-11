@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -18,15 +19,61 @@ class ProductCatalogController extends Controller
 
         $variants = $this->activeVariants()
             ->select('id_san_pham')
-            ->selectRaw('MIN(gia_ban_le) AS price, SUM(so_luong_ton) AS quantity')
+            ->selectRaw('MIN(gia_ban_le) AS price, MAX(gia_ban_le) AS max_price, SUM(so_luong_ton) AS quantity')
             ->groupBy('id_san_pham');
 
+        $sales = DB::table('chi_tiet_don_hang as item')
+            ->join('don_hang as orders', 'orders.id', '=', 'item.id_don_hang')
+            ->join('bien_the_san_pham as variant', 'variant.id', '=', 'item.id_bien_the')
+            ->where('orders.trang_thai', 'DELIVERED')
+            ->select('variant.id_san_pham')
+            ->selectRaw('SUM(CAST(item.so_luong AS bigint) * item.so_luong_quy_doi) AS sold_quantity')
+            ->groupBy('variant.id_san_pham');
+
         $products = $this->activeProducts()
+            ->leftJoin('danh_muc as category', function (JoinClause $join) {
+                $join->on('category.id', '=', 'san_pham.id_danh_muc')
+                    ->where('category.dang_hoat_dong', true);
+            })
             ->leftJoinSub($variants, 'variants', 'variants.id_san_pham', '=', 'san_pham.id')
-            ->select('san_pham.id', 'san_pham.ten as name', 'variants.price', 'variants.quantity')
+            ->leftJoinSub($sales, 'sales', 'sales.id_san_pham', '=', 'san_pham.id')
+            ->select([
+                'san_pham.id',
+                'san_pham.ten as name',
+                'san_pham.duong_dan as slug',
+                'san_pham.thuong_hieu as brand',
+                'san_pham.mo_ta',
+                'san_pham.mo_ta_ngan',
+                'variants.price',
+                'variants.max_price',
+                'variants.quantity',
+                'sales.sold_quantity',
+                'category.ten as category_name',
+                'category.duong_dan as category_slug',
+                'category.thu_tu as category_position',
+                'category.url_hinh_anh as category_image_url',
+            ])
             ->addSelect(['image_url' => $productImage])
             ->orderBy('san_pham.id')
-            ->get();
+            ->get()
+            ->map(fn ($product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'brand' => $product->brand,
+                'description' => $this->description($product),
+                'price' => $product->price,
+                'max_price' => $product->max_price,
+                'quantity' => $product->quantity,
+                'image_url' => $product->image_url,
+                'sold_quantity' => $product->sold_quantity ?? 0,
+                'category' => $product->category_slug === null ? null : [
+                    'name' => $product->category_name,
+                    'slug' => $product->category_slug,
+                    'position' => $product->category_position,
+                    'image_url' => $product->category_image_url,
+                ],
+            ]);
 
         return response()->json($products);
     }
@@ -67,11 +114,16 @@ class ProductCatalogController extends Controller
             'id' => $product->id,
             'name' => $product->name,
             'price' => $variants->first()?->price,
-            'description' => filled($product->mo_ta) ? $product->mo_ta : $product->mo_ta_ngan,
+            'description' => $this->description($product),
             'image_url' => $images->first()?->url,
             'images' => $images,
             'variants' => $variants,
         ]);
+    }
+
+    private function description(object $product): ?string
+    {
+        return filled($product->mo_ta) ? $product->mo_ta : $product->mo_ta_ngan;
     }
 
     private function activeProducts(): Builder
