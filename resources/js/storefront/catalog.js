@@ -14,13 +14,6 @@ const photos = {
     giftSet: '/image/storefront/hop-qua-che-yen.jpg',
 };
 
-export const categories = [
-    { id: 'yen-chung', label: 'Yến chưng sẵn', image: photos.rockSugar },
-    { id: 'yen-tinh-che', label: 'Yến tinh chế', image: photos.premium },
-    { id: 'yen-tho', label: 'Yến thô', image: photos.bowl },
-    { id: 'qua-bieu', label: 'Quà tặng cao cấp', image: photos.giftSet },
-];
-
 export const promotions = [
     {
         title: 'Chè tổ yến rong nho Premium',
@@ -34,7 +27,7 @@ export const promotions = [
         description: 'Khám phá các hộp quà yến DTNEST.',
         image: photos.giftSet,
         imageAlt: 'Hộp quà chè yến DTNEST',
-        category: 'qua-bieu',
+        category: 'che-yen',
     },
 ];
 
@@ -60,37 +53,50 @@ export function normalize(text = '') {
 export function productPhoto(product) {
     if (Array.isArray(product.images)) {
         const image = product.images.find(item => item.is_primary) ?? product.images[0];
-        return image?.url.split('/').map(encodeURIComponent).join('/');
+        return image && productImageUrl(image);
     }
 
     const label = normalize(product.name);
     return photoRules.find(([pattern]) => pattern.test(label))?.[1];
 }
 
-export function matchesCategory(product, category) {
-    const name = normalize(product.name);
-
-    switch (category) {
-        case 'yen-chung': return product.category?.slug === 'yen-chung' || /yen chung|che (to )?yen|nuoc yen|yen sua|sua yen/.test(name);
-        case 'yen-tinh-che': return /tinh che/.test(name);
-        case 'yen-tho': return product.name.toLowerCase().includes('yến thô');
-        case 'qua-bieu': return /hop qua|qua bieu|qua tang|hop che yen cao cap/.test(name);
-        default: return true;
-    }
+export function productImageUrl(image) {
+    return image.url.split('/').map(encodeURIComponent).join('/');
 }
 
-export function featuredProducts(products) {
-    const selected = [
-        ['hop-che-yen-cao-cap', /che to yen.*rong nho/],
-        ['dtnest-yen-dong-trung-ha-thao', /dong trung ha thao/],
-        ['dtnest-yen-tu-vi', /hat sen|tu vi/],
-        ['dtnest-yen-chung-duong-phen', /duong phen/],
-    ].map(([slug, pattern]) => (
-        products.find(product => product.slug === slug)
-        ?? products.find(product => pattern.test(normalize(product.name)))
-    )).filter(Boolean);
+export function productUrl(slug) {
+    return '/san-pham/' + encodeURIComponent(slug);
+}
 
-    return [...new Set([...selected, ...products])].slice(0, 4);
+export function productCategories(products) {
+    const categories = new Map();
+    for (const product of products) {
+        const category = product.category;
+        if (category && !categories.has(category.slug)) {
+            categories.set(category.slug, { ...category, image: productPhoto(product) });
+        }
+    }
+
+    return [...categories.values()].sort((first, second) => first.position - second.position);
+}
+
+export function featuredProducts(products, soldByVariant) {
+    return products
+        .map(product => ({
+            product,
+            sold: product.variants.reduce((total, variant) => total + (soldByVariant[variant.id] ?? 0), 0),
+        }))
+        .filter(item => item.sold > 0)
+        .sort((first, second) => second.sold - first.sold)
+        .slice(0, 4)
+        .map(item => item.product);
+}
+
+export function catalogUrl(category = '', query = '') {
+    const params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (query.trim()) params.set('q', query.trim());
+    return params.size ? '/san-pham?' + params.toString() : '/san-pham';
 }
 
 const priceFormat = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });

@@ -9,6 +9,10 @@
 
     <title>DTNEST | Tinh hoa yến Việt</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Lora:wght@500..700&amp;display=swap">
+
     @viteReactRefresh
 
     @vite([
@@ -19,6 +23,7 @@
 
 <body>
     <div id="root"></div>
+    <script id="dt-sales" type="application/json">@json($soldByVariant)</script>
 </body>
 
 </html>
