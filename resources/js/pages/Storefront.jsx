@@ -77,6 +77,14 @@ export default function Storefront() {
         setCartError('');
     }
 
+    async function removeCartItem(item) {
+        try {
+            await changeCart('delete', item.variant_id, 0, item.unit);
+        } catch (error) {
+            setCartError(requestMessage(error));
+        }
+    }
+
     async function changeCart(method, variantId, quantity, unit = 'LE') {
         const data = { variant_id: variantId, unit };
         if (method !== 'delete') data.quantity = quantity;
@@ -158,6 +166,7 @@ export default function Storefront() {
                 <div className="dt-dialog dt-cart-dialog" ref={cartPopup} popover="auto" role="dialog" aria-labelledby="dt-cart-dialog-title">
                     <button className="dt-dialog__close" type="button" aria-label="Đóng" onClick={closeCartPopup}><Icon name="x" /></button>
                     <h2 id="dt-cart-dialog-title">Giỏ hàng <span>({cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0})</span></h2>
+                    {cartError && <p className="dt-shop-error" role="alert">{cartError}</p>}
                     {!cart?.items.length && <p className="dt-mini-cart__empty">Giỏ hàng đang trống.</p>}
                     {!!cart?.items.length && <div className="dt-mini-cart__items">{cart.items.map(item => <div className="dt-mini-cart__item" key={item.key}>
                         {item.image_url && (item.slug ? <Link to={productUrl(item.slug)} onClick={closeCartPopup}><img src={item.image_url} alt="" /></Link> : <img src={item.image_url} alt="" />)}
@@ -165,6 +174,7 @@ export default function Storefront() {
                             {item.slug ? <Link to={productUrl(item.slug)} onClick={closeCartPopup}>{item.name}</Link> : <strong>{item.name}</strong>}
                             <small>{item.variant} · {item.label}</small>
                             <small>Số lượng: {item.quantity}</small>
+                            <button className="dt-mini-cart__remove" type="button" onClick={() => removeCartItem(item)}>Xóa sản phẩm</button>
                         </div>
                         <strong className="dt-mini-cart__price">{formatPrice(item.subtotal)}</strong>
                     </div>)}</div>}
