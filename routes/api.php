@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\AuthenticationController;
 use App\Http\Controllers\Api\Admin\CatalogController;
 use App\Http\Controllers\Api\Admin\CatalogResource;
+use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\ProductCatalogController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Middleware\RequireAdministrator;
@@ -31,6 +32,14 @@ Route::prefix('admin')->group(function () {
     Route::middleware(RequireAdministrator::class)->group(function () {
         Route::get('me', [AuthenticationController::class, 'me']);
         Route::post('logout', [AuthenticationController::class, 'logout']);
+
+        Route::prefix('lo-hang')->controller(InventoryController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::get('{id}', 'show')->whereNumber('id');
+            Route::patch('{id}', 'update')->whereNumber('id');
+            Route::post('{id}/dieu-chinh', 'adjust')->whereNumber('id');
+        });
 
         Route::prefix('{resource}')
             ->where(['resource' => implode('|', array_column(CatalogResource::cases(), 'value'))])
