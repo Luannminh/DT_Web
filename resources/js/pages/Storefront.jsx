@@ -10,7 +10,7 @@ import StoreFooter from '../components/storefront/StoreFooter';
 import StoreHeader from '../components/storefront/StoreHeader';
 import { getProduct, listProducts } from '../services/products';
 import { requestMessage, shop } from '../services/shop';
-import { catalogUrl, productCategories, productUrl } from '../storefront/catalog';
+import { catalogUrl, formatPrice, productCategories, productUrl } from '../storefront/catalog';
 import '../../css/storefront.css';
 import '../../css/shopping.css';
 
@@ -151,9 +151,22 @@ export default function Storefront() {
             {(isCatalog || detailRoute || screen === '/') && (
                 <div className="dt-dialog dt-cart-dialog" ref={cartPopup} popover="auto" role="dialog" aria-labelledby="dt-cart-dialog-title">
                     <button className="dt-dialog__close" type="button" aria-label="Đóng" onClick={closeCartPopup}><Icon name="x" /></button>
-                    <span className="dt-cart-dialog__icon"><Icon name="cartCheckFill" /></span>
-                    <h2 id="dt-cart-dialog-title">Đã thêm vào giỏ hàng</h2>
-                    <Link className="dt-button dt-detail__cart" to="/gio-hang">Xem giỏ hàng</Link>
+                    <h2 id="dt-cart-dialog-title">Giỏ hàng <span>({cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0})</span></h2>
+                    {!cart?.items.length && <p className="dt-mini-cart__empty">Giỏ hàng đang trống.</p>}
+                    {!!cart?.items.length && <div className="dt-mini-cart__items">{cart.items.map(item => <div className="dt-mini-cart__item" key={item.key}>
+                        {item.image_url && (item.slug ? <Link to={productUrl(item.slug)} onClick={closeCartPopup}><img src={item.image_url} alt="" /></Link> : <img src={item.image_url} alt="" />)}
+                        <div className="dt-mini-cart__item-info">
+                            {item.slug ? <Link to={productUrl(item.slug)} onClick={closeCartPopup}>{item.name}</Link> : <strong>{item.name}</strong>}
+                            <small>{item.variant} · {item.label}</small>
+                            <small>Số lượng: {item.quantity}</small>
+                        </div>
+                        <strong className="dt-mini-cart__price">{formatPrice(item.subtotal)}</strong>
+                    </div>)}</div>}
+                    {!!cart?.items.length && <>
+                        <p className="dt-mini-cart__total"><span>Tạm tính</span><strong>{formatPrice(cart.items.reduce((sum, item) => sum + item.subtotal, 0))}</strong></p>
+                        <Link className="dt-button dt-mini-cart__checkout" to={`/dat-hang?${new URLSearchParams(cart.items.map(item => ['muc', item.key]))}`} onClick={closeCartPopup}>Tiến hành thanh toán</Link>
+                    </>}
+                    <Link className="dt-mini-cart__view" to="/gio-hang" onClick={closeCartPopup}>Xem giỏ hàng</Link>
                 </div>
             )}
 
