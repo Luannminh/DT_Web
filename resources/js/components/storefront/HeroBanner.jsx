@@ -11,7 +11,7 @@ export default function HeroBanner({ onShop }) {
     }
 
     return (
-        <section id="khuyen-mai" className={`dt-hero${promotion.artwork ? ' dt-hero--artwork' : ''}`} aria-label="Banner DTNEST">
+        <section id="khuyen-mai" className={`dt-hero${promotion.artwork ? ' dt-hero--artwork' : ''}`} aria-label="Banner DT GROUP">
             {promotion.artwork ? (
                 <>
                     <h1 className="visually-hidden">{promotion.title}</h1>
