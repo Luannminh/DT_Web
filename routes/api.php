@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\AuthenticationController;
 use App\Http\Controllers\Api\Admin\CatalogController;
 use App\Http\Controllers\Api\Admin\CatalogResource;
 use App\Http\Controllers\Api\Admin\InventoryController;
+use App\Http\Controllers\Api\Admin\OrderController;
 use App\Http\Controllers\Api\ProductCatalogController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Middleware\RequireAdministrator;
@@ -39,6 +40,12 @@ Route::prefix('admin')->group(function () {
             Route::get('{id}', 'show')->whereNumber('id');
             Route::patch('{id}', 'update')->whereNumber('id');
             Route::post('{id}/dieu-chinh', 'adjust')->whereNumber('id');
+        });
+        Route::prefix('don-hang')->controller(OrderController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::get('{id}', 'show')->whereNumber('id');
+            Route::patch('{id}/trang-thai', 'transition')->whereNumber('id');
+            Route::post('{id}/thu-cod', 'markPaid')->whereNumber('id');
         });
 
         Route::prefix('{resource}')
