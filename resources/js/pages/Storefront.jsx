@@ -93,7 +93,7 @@ export default function Storefront() {
 
     async function orderProduct(product, buyNow, quantity = 1, variantId = null) {
         const { variants } = await getProduct(product.id);
-        const variant = variants.find(item => item.id === variantId) ?? (variants.length === 1 ? variants[0] : null);
+        const variant = variants.find(item => String(item.id) === String(variantId)) ?? variants[0];
         if (variant) await orderVariant(variant.id, quantity, buyNow);
         else navigate(productUrl(product.slug));
     }
@@ -148,7 +148,7 @@ export default function Storefront() {
             {successRoute && <OrderPage key={successRoute.params.code} code={successRoute.params.code} success />}
             <StoreFooter onHome={goHome} onShop={() => openCatalog()} onInfo={openInfo} />
 
-            {(isCatalog || detailRoute) && (
+            {(isCatalog || detailRoute || screen === '/') && (
                 <div className="dt-dialog dt-cart-dialog" ref={cartPopup} popover="auto" role="dialog" aria-labelledby="dt-cart-dialog-title">
                     <button className="dt-dialog__close" type="button" aria-label="Đóng" onClick={closeCartPopup}><Icon name="x" /></button>
                     <span className="dt-cart-dialog__icon"><Icon name="cartCheckFill" /></span>

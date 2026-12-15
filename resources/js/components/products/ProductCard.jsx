@@ -45,8 +45,10 @@ export default function ProductCard({ product, showActions = false, onAction }) 
         setOrderError('');
         try {
             await onAction(buyNow, amount, selectedVariant?.id);
+            return true;
         } catch (error) {
             setOrderError(requestMessage(error));
+            return false;
         } finally {
             setBusy(false);
         }
@@ -99,7 +101,7 @@ export default function ProductCard({ product, showActions = false, onAction }) 
                                 <div className="dt-product-detail-dialog__quantity" aria-label="Số lượng">
                                     <button type="button" aria-label="Giảm số lượng" onClick={() => setQuantity(value => Math.max(1, value - 1))}>−</button><span>{quantity}</span><button type="button" aria-label="Tăng số lượng" disabled={selectedVariant && quantity >= Number(selectedVariant.stock)} onClick={() => setQuantity(value => Math.min(selectedVariant ? Number(selectedVariant.stock) : 99, value + 1))}>+</button>
                                 </div>
-                                <button className="dt-button dt-product__cart" type="button" disabled={busy || !(selectedVariant ? Number(selectedVariant.stock) : Number(product.quantity))} onClick={async () => { await act(false, quantity); if (!orderError) detailDialog.current?.close(); }}><Icon name="cartPlus" /> Thêm vào giỏ</button>
+                                <button className="dt-button dt-product__cart" type="button" disabled={busy || !(selectedVariant ? Number(selectedVariant.stock) : Number(product.quantity))} onClick={async () => { if (await act(false, quantity)) detailDialog.current?.close(); }}><Icon name="cartPlus" /> Thêm vào giỏ</button>
                             </div>
                             <Link className="dt-product-detail-dialog__link" to={productUrl(product.slug)}>Xem chi tiết sản phẩm</Link>
                         </div>
