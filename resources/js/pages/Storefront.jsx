@@ -34,7 +34,6 @@ export default function Storefront() {
     const [panel, setPanel] = useState('');
     const dialog = useRef(null);
     const cartPopup = useRef(null);
-    const popupTimer = useRef(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -63,6 +62,16 @@ export default function Storefront() {
         return () => controller.abort();
     }, []);
 
+    useEffect(() => {
+        function closeOnPageScroll(event) {
+            if (!cartPopup.current?.matches(':popover-open')) return;
+            if (cartPopup.current.contains(event.target)) return;
+            closeCartPopup();
+        }
+        window.addEventListener('scroll', closeOnPageScroll, true);
+        return () => window.removeEventListener('scroll', closeOnPageScroll, true);
+    }, []);
+
     async function refreshCart() {
         setCart(await shop('gio-hang'));
         setCartError('');
@@ -80,14 +89,11 @@ export default function Storefront() {
         if (buyNow) {
             navigate(`/dat-hang?${new URLSearchParams({ muc: `${variantId}:LE` })}`);
         } else if (cartPopup.current) {
-            window.clearTimeout(popupTimer.current);
             cartPopup.current.showPopover();
-            popupTimer.current = window.setTimeout(closeCartPopup, 2000);
         }
     }
 
     function closeCartPopup() {
-        window.clearTimeout(popupTimer.current);
         if (cartPopup.current?.matches(':popover-open')) cartPopup.current.hidePopover();
     }
 
