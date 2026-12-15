@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\ShoppingController;
 use Illuminate\Support\Facades\DB;
@@ -26,4 +27,9 @@ Route::prefix('api/cua-hang')->group(function () {
     Route::patch('tai-khoan', [CustomerController::class, 'updateProfile'])->block();
     Route::post('dia-chi', [CustomerController::class, 'address'])->block();
     Route::match(['patch', 'delete'], 'dia-chi/{id}', [CustomerController::class, 'address'])->whereNumber('id')->block();
+    Route::post('dat-hang/bao-gia', [CheckoutController::class, 'quote'])->block();
+    Route::post('dat-hang/otp', [CheckoutController::class, 'sendCode'])->middleware('throttle:5,1,shop-checkout-otp-')->block();
+    Route::post('dat-hang', [CheckoutController::class, 'place'])->middleware('throttle:15,1,shop-checkout-')->block();
+    Route::get('don-hang', [CheckoutController::class, 'index'])->block();
+    Route::get('don-hang/{code}', [CheckoutController::class, 'show'])->where('code', '[A-Za-z0-9_-]+')->block();
 });
