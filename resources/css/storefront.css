@@ -528,7 +528,7 @@
     opacity: 1;
 }
 
-.dt-product-detail-dialog { width: min(1440px, calc(100% - 40px)); max-width: none; height: auto; max-height: calc(100% - 32px); overflow-y: auto; aspect-ratio: 2 / 1; padding: 20px 28px 28px; border: 0; border-radius: 12px; background: #fcf4e5; color: #30221b; box-shadow: 0 24px 80px rgb(29 17 10 / 25%); }
+.dt-product-detail-dialog { width: min(1600px, calc(100% - 32px)); max-width: none; height: auto; min-height: clamp(620px, 76vh, 900px); max-height: none; overflow: visible; aspect-ratio: auto; padding: 20px 28px 28px; border: 0; border-radius: 12px; background: #fcf4e5; color: #30221b; box-shadow: 0 24px 80px rgb(29 17 10 / 25%); }
 .dt-product-detail-dialog::backdrop { background: rgb(29 17 10 / 58%); }
 .dt-product-detail-dialog > form { position: absolute; top: 12px; right: 14px; z-index: 1; display: flex; justify-content: flex-end; }
 .dt-product-detail-dialog > form .dt-dialog__close { width: 36px; height: 36px; border-radius: 50%; background: #f2e6d3; font-size: 24px; cursor: pointer; }
@@ -562,7 +562,7 @@
 .dt-product-detail-dialog__quantity span { font-weight: 700; }
 .dt-product-detail-dialog__buyrow .dt-button { min-height: 54px; border-radius: 0; background: #00450d; color: #fff; font-weight: 800; text-transform: uppercase; }
 .dt-product-detail-dialog__link { display: block; width: fit-content; margin: 20px auto; color: #111; font-weight: 700; text-transform: uppercase; }
-@media (max-width: 650px) { .dt-product-detail-dialog { width: calc(100% - 24px); height: auto; aspect-ratio: auto; padding: 14px; } .dt-product-detail-dialog__body { grid-template-columns: 1fr; gap: 14px; } .dt-product-detail-dialog__gallery { padding-top: 0; } .dt-product-detail-dialog__main-image { max-height: 300px; } .dt-product-detail-dialog__variant { margin-bottom: 20px; } }
+@media (max-width: 650px) { .dt-product-detail-dialog { width: calc(100% - 24px); height: auto; min-height: 0; aspect-ratio: auto; padding: 14px; } .dt-product-detail-dialog__body { grid-template-columns: 1fr; gap: 14px; } .dt-product-detail-dialog__gallery { padding-top: 0; } .dt-product-detail-dialog__main-image { max-height: 300px; } .dt-product-detail-dialog__variant { margin-bottom: 20px; } }
 @media (hover: none) { .dt-product__actions { opacity: 1; transform: none; } }
 
 .dt-product__cart,
