@@ -16,7 +16,7 @@ export default function HomePage({ products, categories, status, onShop }) {
                         <h2 id="dt-category-title">Danh mục sản phẩm</h2>
                         <Link className="dt-text-button" to={catalogUrl()}>Xem tất cả <Icon name="arrowRight" /></Link>
                     </div>
-                    <div className="dt-category-grid" aria-busy={status === 'loading'}>
+                    <div className="dt-category-grid dt-category-grid--row" aria-busy={status === 'loading'}>
                         {status === 'loading' && Array.from({ length: 4 }, (_, index) => (
                             <div className="dt-category" key={index} aria-hidden="true">
                                 <span className="dt-category__photo dt-media-placeholder" />
