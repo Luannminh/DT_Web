@@ -528,7 +528,7 @@
     opacity: 1;
 }
 
-.dt-product-detail-dialog { width: min(960px, calc(100% - 40px)); max-width: none; height: auto; min-height: 0; max-height: 92vh; overflow: visible; aspect-ratio: 2 / 1; padding: 26px 30px 24px; border: 0; border-radius: 4px; background: #fff; color: #111; box-shadow: 0 24px 80px rgb(29 17 10 / 25%); }
+.dt-product-detail-dialog { box-sizing: border-box; width: 50vw; max-width: none; height: 50vh; min-height: 0; max-height: none; overflow: visible; aspect-ratio: auto; padding: 24px 26px 20px; border: 0; border-radius: 4px; background: #fff; color: #111; box-shadow: 0 24px 80px rgb(29 17 10 / 25%); }
 .dt-product-detail-dialog::backdrop { background: rgb(29 17 10 / 58%); }
 .dt-product-detail-dialog > form { position: absolute; top: 12px; right: 14px; z-index: 1; display: flex; justify-content: flex-end; }
 .dt-product-detail-dialog > form .dt-dialog__close { width: 36px; height: 36px; border-radius: 50%; background: #f2e6d3; font-size: 24px; cursor: pointer; }
