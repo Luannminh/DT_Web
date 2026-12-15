@@ -528,28 +528,28 @@
     opacity: 1;
 }
 
-.dt-product-detail-dialog { width: min(1600px, calc(100% - 32px)); max-width: none; height: auto; min-height: clamp(620px, 76vh, 900px); max-height: none; overflow: visible; aspect-ratio: auto; padding: 20px 28px 28px; border: 0; border-radius: 12px; background: #fcf4e5; color: #30221b; box-shadow: 0 24px 80px rgb(29 17 10 / 25%); }
+.dt-product-detail-dialog { width: min(1100px, calc(100% - 40px)); max-width: none; height: auto; min-height: 0; max-height: 92vh; overflow: visible; aspect-ratio: 2 / 1; padding: 26px 30px 24px; border: 0; border-radius: 4px; background: #fff; color: #111; box-shadow: 0 24px 80px rgb(29 17 10 / 25%); }
 .dt-product-detail-dialog::backdrop { background: rgb(29 17 10 / 58%); }
 .dt-product-detail-dialog > form { position: absolute; top: 12px; right: 14px; z-index: 1; display: flex; justify-content: flex-end; }
 .dt-product-detail-dialog > form .dt-dialog__close { width: 36px; height: 36px; border-radius: 50%; background: #f2e6d3; font-size: 24px; cursor: pointer; }
-.dt-product-detail-dialog__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(24px, 3vw, 44px); }
-.dt-product-detail-dialog__gallery { min-width: 0; padding-top: 22px; }
-.dt-product-detail-dialog__main-image { display: block; width: 100%; aspect-ratio: 1.38 / 1; object-fit: contain; background: #fff; }
+.dt-product-detail-dialog__body { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); align-items: start; gap: clamp(24px, 3.5vw, 42px); }
+.dt-product-detail-dialog__gallery { min-width: 0; padding-top: 20px; }
+.dt-product-detail-dialog__main-image { display: block; width: 100%; aspect-ratio: 1.22 / 1; object-fit: contain; background: #fff; }
 .dt-product-detail-dialog__thumbnails { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; }
 .dt-product-detail-dialog__thumbnails button { flex: 0 0 22%; aspect-ratio: 1; padding: 2px; overflow: hidden; border: 1px solid #ddd; background: #fff; cursor: pointer; }
 .dt-product-detail-dialog__thumbnails button[aria-pressed="true"] { border-color: #111; }
 .dt-product-detail-dialog__thumbnails img { width: 100%; height: 100%; object-fit: cover; }
 .dt-product-detail-dialog__info { padding-top: 4px; }
-.dt-product-detail-dialog h2 { margin: 0 0 16px; padding-bottom: 14px; border-bottom: 1px dotted #bbb; font-size: clamp(20px, 2.2vw, 27px); text-transform: uppercase; }
-.dt-product-detail-dialog strong { display: block; margin-bottom: 14px; padding-bottom: 16px; border-bottom: 1px dotted #bbb; color: #ed1717; font-size: 22px; }
+.dt-product-detail-dialog h2 { margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px dotted #bbb; color: #111; font-size: clamp(20px, 2.2vw, 27px); text-transform: uppercase; }
+.dt-product-detail-dialog strong { display: block; margin-bottom: 14px; padding-bottom: 18px; border-bottom: 1px dotted #bbb; color: #f11; font-size: 22px; }
 .dt-product-detail-dialog__label { margin: 0 0 14px; font-weight: 700; }
-.dt-product-detail-dialog__variants { margin: 18px 0 24px; padding: 0; border: 0; }
+.dt-product-detail-dialog__variants { margin: 18px 0 48px; padding: 0; border: 0; }
 .dt-product-detail-dialog__variants legend { margin-bottom: 8px; font-weight: 700; }
 .dt-product-detail-dialog__variants > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .dt-product-detail-dialog__variants label { cursor: pointer; }
 .dt-product-detail-dialog__variants input { position: absolute; opacity: 0; }
-.dt-product-detail-dialog__variants span { display: block; padding: 8px 12px; border: 1px solid #c9b79b; border-radius: 5px; }
-.dt-product-detail-dialog__variants input:checked + span { border-color: var(--dt-red); color: var(--dt-red); background: #fff9ed; }
+.dt-product-detail-dialog__variants span { display: block; padding: 4px 0; border: 0; border-radius: 0; font-weight: 700; }
+.dt-product-detail-dialog__variants input:checked + span { color: #111; background: transparent; }
 .dt-product-detail-dialog__variants input:focus-visible + span { outline: 2px solid #171717; outline-offset: 2px; }
 .dt-product-detail-dialog__actions { display: grid; gap: 10px; }
 .dt-product-detail-dialog__actions .dt-button { min-height: 52px; border-radius: 6px; font-weight: 800; }
