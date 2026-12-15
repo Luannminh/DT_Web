@@ -142,10 +142,18 @@
     place-items: center;
 }
 
+.dt-header__cart {
+    position: relative;
+    display: grid;
+    width: 33px;
+    height: 34px;
+    place-items: center;
+}
+
 .dt-header__count {
     position: absolute;
-    top: 0;
-    right: 0;
+    top: -3px;
+    right: -3px;
     display: grid;
     min-width: 15px;
     height: 15px;
