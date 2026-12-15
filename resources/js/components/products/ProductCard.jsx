@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon';
 import { requestMessage } from '../../services/shop';
+import { getProduct } from '../../services/products';
 import { formatPrice, productUrl } from '../../storefront/catalog';
 
 export function ProductCardPlaceholder() {
@@ -20,11 +21,24 @@ export default function ProductCard({ product, showActions = false, onAction }) 
     const [orderError, setOrderError] = useState('');
     const [busy, setBusy] = useState(false);
     const detailDialog = useRef(null);
-    async function act(buyNow) {
+    const [detail, setDetail] = useState(null);
+    const [detailLoading, setDetailLoading] = useState(false);
+    const [quantity, setQuantity] = useState(1);
+    const [activeImage, setActiveImage] = useState(image);
+    async function openDetails() {
+        setQuantity(1);
+        setActiveImage(image);
+        detailDialog.current?.showModal();
+        if (!detail) {
+            setDetailLoading(true);
+            try { setDetail(await getProduct(product.id)); } catch { setDetail(null); } finally { setDetailLoading(false); }
+        }
+    }
+    async function act(buyNow, amount = 1) {
         setBusy(true);
         setOrderError('');
         try {
-            await onAction(buyNow);
+            await onAction(buyNow, amount);
         } catch (error) {
             setOrderError(requestMessage(error));
         } finally {
@@ -56,7 +70,7 @@ export default function ProductCard({ product, showActions = false, onAction }) 
                     >
                         <Icon name="cartPlus" />
                     </button>
-                    <button className="dt-button dt-product__buy" type="button" onClick={() => detailDialog.current?.showModal()}>Xem chi tiết</button>
+                    <button className="dt-button dt-product__buy" type="button" onClick={openDetails}>Xem chi tiết</button>
                     {orderError && <p role="alert">{orderError}</p>}
                 </div>
             )}
@@ -64,12 +78,25 @@ export default function ProductCard({ product, showActions = false, onAction }) 
                 <dialog className="dt-dialog dt-product-detail-dialog" ref={detailDialog} aria-labelledby={`product-title-${product.id}`}>
                     <form method="dialog"><button className="dt-dialog__close" type="submit" aria-label="Đóng">×</button></form>
                     <div className="dt-product-detail-dialog__body">
-                        {image && <img src={image} alt={product.name} />}
-                        <div>
+                        <div className="dt-product-detail-dialog__gallery">
+                            {activeImage && <img className="dt-product-detail-dialog__main-image" src={activeImage} alt={detail?.images?.find(item => item.url === activeImage)?.alt || product.name} />}
+                            {detail?.images?.length > 1 && <div className="dt-product-detail-dialog__thumbnails" aria-label="Ảnh sản phẩm">{detail.images.map((item, index) => <button type="button" key={`${item.url}-${index}`} aria-label={`Xem ảnh ${index + 1}`} aria-pressed={activeImage === item.url} onClick={() => setActiveImage(item.url)}><img src={item.url} alt="" /></button>)}</div>}
+                        </div>
+                        <div className="dt-product-detail-dialog__info">
                             <h2 id={`product-title-${product.id}`}>{product.name}</h2>
                             <strong>{hasPriceRange && 'Từ '}{formatPrice(product.price)}</strong>
-                            {product.description && <p>{product.description}</p>}
-                            <button className="dt-button dt-product__cart" type="button" disabled={busy || !Number(product.quantity)} onClick={async () => { await act(false); if (!orderError) detailDialog.current?.close(); }}><Icon name="cartPlus" /> Thêm vào giỏ hàng</button>
+                            <p className="dt-product-detail-dialog__label">Khối lượng:</p>
+                            <p className="dt-product-detail-dialog__variant">● &nbsp;{detail?.variants?.[0]?.name || 'Sản phẩm'}</p>
+                            {detailLoading && <p role="status">Đang tải thông tin…</p>}
+                            {detail?.short_description && <p>{detail.short_description}</p>}
+                            {orderError && <p role="alert">{orderError}</p>}
+                            <div className="dt-product-detail-dialog__buyrow">
+                                <div className="dt-product-detail-dialog__quantity" aria-label="Số lượng">
+                                    <button type="button" aria-label="Giảm số lượng" onClick={() => setQuantity(value => Math.max(1, value - 1))}>−</button><span>{quantity}</span><button type="button" aria-label="Tăng số lượng" onClick={() => setQuantity(value => value + 1)}>+</button>
+                                </div>
+                                <button className="dt-button dt-product__cart" type="button" disabled={busy || !Number(product.quantity)} onClick={async () => { await act(false, quantity); if (!orderError) detailDialog.current?.close(); }}><Icon name="cartPlus" /> Thêm vào giỏ</button>
+                            </div>
+                            <Link className="dt-product-detail-dialog__link" to={productUrl(product.slug)}>Xem chi tiết sản phẩm</Link>
                         </div>
                     </div>
                 </dialog>

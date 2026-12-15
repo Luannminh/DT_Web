@@ -91,9 +91,9 @@ export default function Storefront() {
         if (cartPopup.current?.matches(':popover-open')) cartPopup.current.hidePopover();
     }
 
-    async function orderProduct(product, buyNow) {
+    async function orderProduct(product, buyNow, quantity = 1) {
         const { variants } = await getProduct(product.id);
-        if (variants.length === 1) await orderVariant(variants[0].id, 1, buyNow);
+        if (variants.length === 1) await orderVariant(variants[0].id, quantity, buyNow);
         else navigate(productUrl(product.slug));
     }
 
