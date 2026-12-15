@@ -25,20 +25,26 @@ export default function ProductCard({ product, showActions = false, onAction }) 
     const [detailLoading, setDetailLoading] = useState(false);
     const [quantity, setQuantity] = useState(1);
     const [activeImage, setActiveImage] = useState(image);
+    const [selectedVariant, setSelectedVariant] = useState(null);
     async function openDetails() {
         setQuantity(1);
         setActiveImage(image);
         detailDialog.current?.showModal();
         if (!detail) {
             setDetailLoading(true);
-            try { setDetail(await getProduct(product.id)); } catch { setDetail(null); } finally { setDetailLoading(false); }
+            try {
+                const result = await getProduct(product.id);
+                setDetail(result);
+                setSelectedVariant(result.variants?.[0] ?? null);
+                setActiveImage(result.images?.[0]?.url ?? image);
+            } catch { setDetail(null); } finally { setDetailLoading(false); }
         }
     }
     async function act(buyNow, amount = 1) {
         setBusy(true);
         setOrderError('');
         try {
-            await onAction(buyNow, amount);
+            await onAction(buyNow, amount, selectedVariant?.id);
         } catch (error) {
             setOrderError(requestMessage(error));
         } finally {
@@ -84,17 +90,17 @@ export default function ProductCard({ product, showActions = false, onAction }) 
                         </div>
                         <div className="dt-product-detail-dialog__info">
                             <h2 id={`product-title-${product.id}`}>{product.name}</h2>
-                            <strong>{hasPriceRange && 'Từ '}{formatPrice(product.price)}</strong>
-                            <p className="dt-product-detail-dialog__label">Khối lượng:</p>
-                            <p className="dt-product-detail-dialog__variant">● &nbsp;{detail?.variants?.[0]?.name || 'Sản phẩm'}</p>
-                            {detailLoading && <p role="status">Đang tải thông tin…</p>}
+                            <strong>{formatPrice(selectedVariant?.price ?? product.price)}</strong>
                             {detail?.short_description && <p>{detail.short_description}</p>}
+                            {detail?.variants?.length > 0 && <fieldset className="dt-product-detail-dialog__variants"><legend>Quy cách</legend><div>{detail.variants.map(variant => <label key={variant.id}><input type="radio" name={`variant-${product.id}`} checked={selectedVariant?.id === variant.id} onChange={() => { setSelectedVariant(variant); setQuantity(variant.stock > 0 ? 1 : 0); }} /><span>{variant.name}</span></label>)}</div></fieldset>}
+                            {!detailLoading && !detail?.variants?.length && <p className="dt-product-detail-dialog__label">Quy cách: {product.category?.name || 'Sản phẩm'}</p>}
+                            {detailLoading && <p role="status">Đang tải thông tin…</p>}
                             {orderError && <p role="alert">{orderError}</p>}
                             <div className="dt-product-detail-dialog__buyrow">
                                 <div className="dt-product-detail-dialog__quantity" aria-label="Số lượng">
-                                    <button type="button" aria-label="Giảm số lượng" onClick={() => setQuantity(value => Math.max(1, value - 1))}>−</button><span>{quantity}</span><button type="button" aria-label="Tăng số lượng" onClick={() => setQuantity(value => value + 1)}>+</button>
+                                    <button type="button" aria-label="Giảm số lượng" onClick={() => setQuantity(value => Math.max(1, value - 1))}>−</button><span>{quantity}</span><button type="button" aria-label="Tăng số lượng" disabled={selectedVariant && quantity >= Number(selectedVariant.stock)} onClick={() => setQuantity(value => Math.min(selectedVariant ? Number(selectedVariant.stock) : 99, value + 1))}>+</button>
                                 </div>
-                                <button className="dt-button dt-product__cart" type="button" disabled={busy || !Number(product.quantity)} onClick={async () => { await act(false, quantity); if (!orderError) detailDialog.current?.close(); }}><Icon name="cartPlus" /> Thêm vào giỏ</button>
+                                <div className="dt-product-detail-dialog__actions"><button className="dt-button dt-product__cart" type="button" disabled={busy || !(selectedVariant ? Number(selectedVariant.stock) : Number(product.quantity))} onClick={async () => { await act(false, quantity); if (!orderError) detailDialog.current?.close(); }}><Icon name="cartPlus" /> Thêm vào giỏ hàng</button><button className="dt-button dt-product__buy" type="button" disabled={busy || !(selectedVariant ? Number(selectedVariant.stock) : Number(product.quantity))} onClick={() => act(true, quantity)}>Mua ngay</button></div>
                             </div>
                             <Link className="dt-product-detail-dialog__link" to={productUrl(product.slug)}>Xem chi tiết sản phẩm</Link>
                         </div>

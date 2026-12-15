@@ -91,9 +91,10 @@ export default function Storefront() {
         if (cartPopup.current?.matches(':popover-open')) cartPopup.current.hidePopover();
     }
 
-    async function orderProduct(product, buyNow, quantity = 1) {
+    async function orderProduct(product, buyNow, quantity = 1, variantId = null) {
         const { variants } = await getProduct(product.id);
-        if (variants.length === 1) await orderVariant(variants[0].id, quantity, buyNow);
+        const variant = variants.find(item => item.id === variantId) ?? (variants.length === 1 ? variants[0] : null);
+        if (variant) await orderVariant(variant.id, quantity, buyNow);
         else navigate(productUrl(product.slug));
     }
 
@@ -137,7 +138,7 @@ export default function Storefront() {
                 />
             )}
             {screen === '/' && (
-                <HomePage products={products} categories={categories} status={status} onShop={openCatalog} />
+                <HomePage products={products} categories={categories} status={status} onShop={openCatalog} onProductAction={orderProduct} />
             )}
             {screen === '/gio-hang' && <CartPage cart={cart} cartError={cartError} changeCart={changeCart} />}
             {screen === '/dat-hang' && <CheckoutPage key={search} customer={cart?.customer} refreshCart={refreshCart} />}
