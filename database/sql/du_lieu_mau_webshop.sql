@@ -21,7 +21,7 @@ ON CONFLICT (duong_dan) DO NOTHING;
 INSERT INTO quan_tri_vien (ten_dang_nhap, mat_khau_bam, ho_ten, email, vai_tro, dang_hoat_dong)
 VALUES (
     'demo_fixture_staff', '$2y$10$GrRBRdMkh.uAv6t0.JHvmeXAyDVrgzl.5uRbhgG22pMBD7X5BCJ3e',
-    'Nhân viên mẫu', 'staff.demo@example.com', 'STAFF', false
+    'Tài khoản quản trị mẫu', 'staff.demo@example.com', 'ADMIN', false
 )
 ON CONFLICT (ten_dang_nhap) DO NOTHING;
 
