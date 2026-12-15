@@ -3,6 +3,8 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\AuthenticationController;
+use App\Http\Controllers\Api\Admin\CatalogController;
+use App\Http\Controllers\Api\Admin\CatalogResource;
 use App\Http\Controllers\Api\ProductCatalogController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Middleware\RequireAdministrator;
@@ -29,5 +31,16 @@ Route::prefix('admin')->group(function () {
     Route::middleware(RequireAdministrator::class)->group(function () {
         Route::get('me', [AuthenticationController::class, 'me']);
         Route::post('logout', [AuthenticationController::class, 'logout']);
+
+        Route::prefix('{resource}')
+            ->where(['resource' => implode('|', array_column(CatalogResource::cases(), 'value'))])
+            ->controller(CatalogController::class)
+            ->group(function () {
+                Route::get('/', 'index');
+                Route::post('/', 'store');
+                Route::get('{id}', 'show')->whereNumber('id');
+                Route::match(['put', 'patch'], '{id}', 'update')->whereNumber('id');
+                Route::delete('{id}', 'destroy')->whereNumber('id');
+            });
     });
 });
