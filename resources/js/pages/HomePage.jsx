@@ -43,7 +43,7 @@ export default function HomePage({ products, categories, status, onShop, onProdu
                     {status === 'ready' && featured.length === 0 && <p className="dt-feedback">Chưa có sản phẩm nổi bật.</p>}
                     <div className="dt-grid" aria-busy={status === 'loading'}>
                         {status === 'loading' && Array.from({ length: 4 }, (_, index) => <ProductCardPlaceholder key={index} />)}
-                        {featured.map(product => <ProductCard key={product.id} product={product} showActions onAction={(buyNow, quantity, variantId) => onProductAction(product, buyNow, quantity, variantId)} />)}
+                        {featured.map(product => <ProductCard key={product.id} product={product} showActions showBestseller onAction={(buyNow, quantity, variantId) => onProductAction(product, buyNow, quantity, variantId)} />)}
                     </div>
                 </section>
             </div>

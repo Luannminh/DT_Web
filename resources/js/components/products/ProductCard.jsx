@@ -15,7 +15,7 @@ export function ProductCardPlaceholder() {
     );
 }
 
-export default function ProductCard({ product, showActions = false, onAction }) {
+export default function ProductCard({ product, showActions = false, showBestseller = false, onAction }) {
     const hasPriceRange = product.price != null && Number(product.max_price) > Number(product.price);
     const image = product.image_preview_url ?? product.image_url;
     const [orderError, setOrderError] = useState('');
@@ -58,7 +58,8 @@ export default function ProductCard({ product, showActions = false, onAction }) 
         <article className="dt-product">
             <h3>
                 <Link to={productUrl(product.slug)}>
-                    <span className="dt-product__media" aria-hidden="true">
+                    <span className="dt-product__media">
+                        {showBestseller && <span className="dt-product__bestseller">Bán chạy · Đã bán {Number(product.sold_quantity ?? 0).toLocaleString('vi-VN')}</span>}
                         {image ? (
                             <img src={image} alt="" loading={product.image_preview_url ? 'eager' : 'lazy'} decoding="async" />
                         ) : <span>Chưa có ảnh</span>}
@@ -95,6 +96,7 @@ export default function ProductCard({ product, showActions = false, onAction }) 
                             <strong>{formatPrice(selectedVariant?.price ?? product.price)}</strong>
                             {detailLoading && <p role="status">Đang tải thông tin…</p>}
                             {detail?.variants?.length > 0 && <fieldset className="dt-product-detail-dialog__variants"><legend>Khối lượng:</legend><div>{detail.variants.map(variant => <label key={variant.id}><input type="radio" name={`variant-${product.id}`} checked={selectedVariant?.id === variant.id} onChange={() => { setSelectedVariant(variant); setQuantity(variant.stock > 0 ? 1 : 0); }} /><span>● &nbsp;{variant.name}</span></label>)}</div></fieldset>}
+                            {selectedVariant && <p className="dt-product-detail-dialog__stock">Số lượng tồn kho: <strong>{Number(selectedVariant.stock).toLocaleString('vi-VN')}</strong></p>}
                             {!detailLoading && !detail?.variants?.length && <p className="dt-product-detail-dialog__label">Quy cách: {product.category?.name || 'Sản phẩm'}</p>}
                             {orderError && <p role="alert">{orderError}</p>}
                             <div className="dt-product-detail-dialog__buyrow">
