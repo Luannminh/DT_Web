@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ShoppingController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -12,4 +13,9 @@ Route::get('/san-pham/{slug}', function (string $slug) {
         ->exists();
 
     return response()->view('app', status: $exists ? 200 : 404);
+});
+
+Route::prefix('api/cua-hang')->group(function () {
+    Route::get('gio-hang', [ShoppingController::class, 'show'])->block();
+    Route::match(['post', 'patch', 'delete'], 'gio-hang', [ShoppingController::class, 'change'])->block();
 });
