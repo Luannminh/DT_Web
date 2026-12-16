@@ -66,12 +66,14 @@ class ProductCatalogController extends Controller
                 'max_price' => $product->max_price,
                 'quantity' => $product->quantity,
                 'image_url' => $product->image_url,
+                'image_preview_url' => $this->previewUrl($product->image_url),
                 'sold_quantity' => $product->sold_quantity ?? 0,
                 'category' => $product->category_slug === null ? null : [
                     'name' => $product->category_name,
                     'slug' => $product->category_slug,
                     'position' => $product->category_position,
                     'image_url' => $product->category_image_url,
+                    'image_preview_url' => $this->previewUrl($product->category_image_url),
                 ],
             ]);
 
@@ -160,6 +162,17 @@ class ProductCatalogController extends Controller
     private function description(object $product): ?string
     {
         return filled($product->mo_ta) ? $product->mo_ta : $product->mo_ta_ngan;
+    }
+
+    private function previewUrl(?string $url): ?string
+    {
+        if ($url === null || ! str_starts_with($url, '/image/')) {
+            return null;
+        }
+
+        $path = 'image/catalog-previews/'.hash('sha256', $url).'.jpg';
+
+        return is_file(public_path($path)) ? '/'.$path : null;
     }
 
     private function activeProducts(): Builder
