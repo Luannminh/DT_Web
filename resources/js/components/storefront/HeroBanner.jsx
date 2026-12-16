@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Icon from '../Icon';
 import { promotions } from '../../storefront/catalog';
 
 export default function HeroBanner({ onShop }) {
@@ -10,7 +11,7 @@ export default function HeroBanner({ onShop }) {
     }
 
     return (
-        <section id="khuyen-mai" className={`dt-hero${promotion.artwork ? ' dt-hero--artwork' : ''}`} aria-label="Banner DTNEST">
+        <section id="khuyen-mai" className={`dt-hero${promotion.artwork ? ' dt-hero--artwork' : ''}`} aria-label="Banner DT GROUP">
             {promotion.artwork ? (
                 <>
                     <h1 className="visually-hidden">{promotion.title}</h1>
@@ -26,10 +27,10 @@ export default function HeroBanner({ onShop }) {
                 </div>
             )}
             <button className="dt-hero__cta dt-button" type="button" onClick={() => onShop(promotion.category)}>
-                Khám phá ngay <span aria-hidden="true">→</span>
+                Khám phá ngay <Icon name="arrowRight" />
             </button>
-            <button className="dt-hero__arrow dt-hero__arrow--previous" type="button" aria-label="Banner trước" onClick={() => changeSlide(-1)}>‹</button>
-            <button className="dt-hero__arrow dt-hero__arrow--next" type="button" aria-label="Banner tiếp theo" onClick={() => changeSlide(1)}>›</button>
+            <button className="dt-hero__arrow dt-hero__arrow--previous" type="button" aria-label="Banner trước" onClick={() => changeSlide(-1)}><Icon name="chevronLeft" /></button>
+            <button className="dt-hero__arrow dt-hero__arrow--next" type="button" aria-label="Banner tiếp theo" onClick={() => changeSlide(1)}><Icon name="chevronRight" /></button>
         </section>
     );
 }

@@ -8,3 +8,13 @@ body {
     font-family: var(--dt-font-body);
     background-color: #f8f9fa;
 }
+
+.dt-icon {
+    display: inline-block;
+    flex: none;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    background-color: currentColor;
+    mask: var(--dt-icon-image) center / contain no-repeat;
+}

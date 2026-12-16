@@ -1,29 +1,44 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { Dropdown } from 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import { Link } from 'react-router-dom';
+import Icon from '../Icon';
 import StoreBrand from './StoreBrand';
 import { catalogUrl } from '../../storefront/catalog';
 
-export default function StoreHeader({ cartCount, categories, category, isCatalog, onHome, onSearch, onCart, onInfo }) {
-    const [search, setSearch] = useState('');
-    const [searchOpen, setSearchOpen] = useState(false);
+export default function StoreHeader({ cartCount, categories, category, isCatalog, isHome, onHome, onAccount }) {
+    const categoryToggle = useRef(null);
 
-    function goHome(event) {
-        setSearch('');
-        setSearchOpen(false);
-        onHome(event);
-    }
+    useEffect(() => {
+        const toggle = categoryToggle.current;
+
+        return () => {
+            const dropdown = Dropdown.getInstance(toggle);
+            dropdown?.hide();
+            dropdown?.dispose();
+        };
+    }, []);
 
     return (
         <header className="dt-header">
             <div className="dt-shell dt-header__inner">
-                <StoreBrand onHome={goHome} />
+                <StoreBrand onHome={onHome} />
                 <nav className="dt-nav" aria-label="Điều hướng chính">
-                    <a href="/" className="dt-nav__home" aria-current={isCatalog ? undefined : 'page'} onClick={goHome}>Trang chủ</a>
-                    <div className="dropdown dt-nav__categories">
+                    <a href="/" className="dt-nav__home" aria-current={isHome ? 'page' : undefined} onClick={onHome}>Trang chủ</a>
+                    <div
+                        className="dropdown dt-nav__categories"
+                        onPointerEnter={event => {
+                            if (event.pointerType === 'mouse') Dropdown.getOrCreateInstance(categoryToggle.current).show();
+                        }}
+                        onPointerLeave={event => {
+                            if (event.pointerType === 'mouse') Dropdown.getInstance(categoryToggle.current)?.hide();
+                        }}
+                    >
                         <button
+                            ref={categoryToggle}
                             className="dropdown-toggle"
                             type="button"
                             data-bs-toggle="dropdown"
+                            data-bs-offset="0,0"
                             aria-expanded="false"
                             aria-controls="dt-nav-categories"
                         >
@@ -38,32 +53,18 @@ export default function StoreHeader({ cartCount, categories, category, isCatalog
                             ))}
                         </ul>
                     </div>
-                    <button type="button" onClick={() => onInfo('Giới thiệu')}>Giới thiệu</button>
-                    <a href={isCatalog ? '/#khuyen-mai' : '#khuyen-mai'}>Khuyến mãi</a>
-                    <button type="button" onClick={() => onInfo('Tin tức')}>Tin tức</button>
-                    <a href={isCatalog ? '/#lien-he' : '#lien-he'}>Liên hệ</a>
+                    <a href={isHome ? '#khuyen-mai' : '/#khuyen-mai'}>Khuyến mãi</a>
+                    <a href="#lien-he">Liên hệ</a>
                 </nav>
                 <div className="dt-header__actions">
-                    <button type="button" aria-label="Tìm kiếm" aria-expanded={searchOpen} aria-controls="dt-search-panel" onClick={() => setSearchOpen(!searchOpen)}>
-                        <span className="dt-icon dt-icon--search" aria-hidden="true" />
+                    <button type="button" aria-label="Tài khoản" onClick={onAccount}>
+                        <Icon name="person" />
                     </button>
-                    <button type="button" aria-label="Tài khoản" onClick={() => onInfo('Tài khoản')}>
-                        <span className="dt-icon dt-icon--account" aria-hidden="true" />
-                    </button>
-                    <button className="dt-header__cart" type="button" onClick={onCart} aria-label={`Giỏ hàng (${cartCount})`}>
-                        <span className="dt-icon dt-icon--cart" aria-hidden="true" />
+                    <Link className="dt-header__cart" to="/gio-hang" aria-label={`Giỏ hàng (${cartCount})`}>
+                        <Icon name="cart" />
                         {cartCount > 0 && <span className="dt-header__count" aria-hidden="true">{cartCount}</span>}
-                    </button>
+                    </Link>
                 </div>
-                <form id="dt-search-panel" className="dt-search" role="search" hidden={!searchOpen} onSubmit={event => {
-                    event.preventDefault();
-                    onSearch(search);
-                    setSearchOpen(false);
-                }}>
-                    <label htmlFor="dt-search" className="visually-hidden">Tìm sản phẩm</label>
-                    <input id="dt-search" type="search" placeholder="Tìm sản phẩm…" value={search} onChange={event => setSearch(event.target.value)} />
-                    <button className="dt-button" type="submit">Tìm sản phẩm</button>
-                </form>
             </div>
         </header>
     );
