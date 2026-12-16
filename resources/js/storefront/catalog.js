@@ -16,7 +16,13 @@ export const promotions = [
 ];
 
 export function normalize(text = '') {
-    return text.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').trim();
+    return text.toLowerCase()
+        .normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
+        .trim()
+        .replace(/\s+/g, ' ');
 }
 
 export function productUrl(slug) {
@@ -28,7 +34,12 @@ export function productCategories(products) {
     for (const product of products) {
         const category = product.category;
         if (category && !categories.get(category.slug)?.image) {
-            categories.set(category.slug, { ...category, image: category.image_url || product.image_url });
+            const imagePreview = category.image_url ? category.image_preview_url : product.image_preview_url;
+            categories.set(category.slug, {
+                ...category,
+                image: imagePreview || category.image_url || product.image_url,
+                imagePreview: Boolean(imagePreview),
+            });
         }
     }
 

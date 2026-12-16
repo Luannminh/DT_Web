@@ -8,6 +8,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app');
 Route::view('/san-pham', 'app');
+Route::view('/gio-hang', 'app');
+Route::view('/dat-hang', 'app');
+Route::view('/dang-nhap', 'app');
+Route::view('/tai-khoan', 'app');
+Route::view('/don-hang/{code}', 'app');
+Route::view('/dat-hang/thanh-cong/{code}', 'app');
+Route::view('/admin/{page?}', 'app')->where('page', 'dang-nhap|danh-muc|san-pham|bien-the|hinh-anh|lo-hang|don-hang|hoa-don');
 Route::get('/san-pham/{slug}', function (string $slug) {
     $exists = DB::table('san_pham')
         ->where('duong_dan', $slug)

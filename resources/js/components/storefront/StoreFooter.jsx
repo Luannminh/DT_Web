@@ -1,4 +1,5 @@
 import StoreBrand from './StoreBrand';
+import Icon from '../Icon';
 
 const aboutLinks = ['Giới thiệu', 'Sản phẩm', 'Tin tức', 'Liên hệ'];
 const supportLinks = ['Chính sách đổi trả', 'Phương thức thanh toán', 'Vận chuyển', 'FAQ'];
@@ -24,9 +25,9 @@ export default function StoreFooter({ onHome, onShop, onInfo }) {
                     <div>
                         <h2>Theo dõi chúng tôi</h2>
                         <div className="dt-footer__social">
-                            <button type="button" aria-label="Facebook" onClick={() => onInfo('Facebook')}>f</button>
-                            <button type="button" aria-label="YouTube" onClick={() => onInfo('YouTube')}>▶</button>
-                            <button type="button" aria-label="Instagram" onClick={() => onInfo('Instagram')}>◎</button>
+                            <button type="button" aria-label="Facebook" onClick={() => onInfo('Facebook')}><Icon name="facebook" /></button>
+                            <button type="button" aria-label="YouTube" onClick={() => onInfo('YouTube')}><Icon name="youtube" /></button>
+                            <button type="button" aria-label="Instagram" onClick={() => onInfo('Instagram')}><Icon name="instagram" /></button>
                         </div>
                         <form className="dt-footer__form" onSubmit={event => {
                             event.preventDefault();
@@ -34,11 +35,11 @@ export default function StoreFooter({ onHome, onShop, onInfo }) {
                         }}>
                             <label htmlFor="dt-email" className="visually-hidden">Email nhận tin</label>
                             <input type="email" id="dt-email" placeholder="Nhập email của bạn" required />
-                            <button className="dt-button" type="submit" aria-label="Đăng ký nhận tin">→</button>
+                            <button className="dt-button" type="submit" aria-label="Đăng ký nhận tin"><Icon name="arrowRight" /></button>
                         </form>
                     </div>
                 </div>
-                <p className="dt-footer__copyright">© DTNEST. Bảo lưu mọi quyền.</p>
+                <p className="dt-footer__copyright">© DT GROUP. Bảo lưu mọi quyền.</p>
             </div>
         </footer>
     );

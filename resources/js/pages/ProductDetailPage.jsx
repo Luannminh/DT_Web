@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import Icon from '../components/Icon';
 import ProductReviews from '../components/products/ProductReviews';
 import { getProduct } from '../services/products';
+import { requestMessage } from '../services/shop';
 import { catalogUrl, formatPrice } from '../storefront/catalog';
 
 function ProductInformation({ product }) {
@@ -70,13 +72,26 @@ function ProductInformation({ product }) {
     );
 }
 
-function ProductOverview({ product }) {
+function ProductOverview({ product, onOrder }) {
     const images = product.images ?? [];
     const variants = product.variants ?? [];
     const [activeImage, setActiveImage] = useState(images[0]);
     const [variant, setVariant] = useState(variants[0]);
     const stock = Math.max(0, Number(variant?.stock ?? 0));
     const [quantity, setQuantity] = useState(stock > 0 ? 1 : 0);
+    const [busy, setBusy] = useState(false);
+    const [orderError, setOrderError] = useState('');
+    async function order(buyNow) {
+        setBusy(true);
+        setOrderError('');
+        try {
+            await onOrder(variant.id, quantity, buyNow);
+        } catch (error) {
+            setOrderError(requestMessage(error));
+        } finally {
+            setBusy(false);
+        }
+    }
 
     return (
         <div className="dt-detail__overview">
@@ -136,26 +151,28 @@ function ProductOverview({ product }) {
                 <div className="dt-detail__quantity">
                     <span id="dt-detail-quantity">Số lượng</span>
                     <div role="group" aria-labelledby="dt-detail-quantity">
-                        <button type="button" aria-label="Giảm số lượng" disabled={quantity <= 1} onClick={() => setQuantity(count => Math.max(1, count - 1))}>−</button>
+                        <button type="button" aria-label="Giảm số lượng" disabled={quantity <= 1} onClick={() => setQuantity(count => Math.max(1, count - 1))}><Icon name="dash" /></button>
                         <output>{quantity}</output>
-                        <button type="button" aria-label="Tăng số lượng" disabled={quantity >= stock} onClick={() => setQuantity(count => Math.min(stock, count + 1))}>+</button>
+                        <button type="button" aria-label="Tăng số lượng" disabled={quantity >= stock} onClick={() => setQuantity(count => Math.min(stock, count + 1))}><Icon name="plus" /></button>
                     </div>
+                    {variant && <span className="dt-detail__stock">Tồn kho: {stock.toLocaleString('vi-VN')}</span>}
                     {variant && stock === 0 && <span role="status">Hết hàng</span>}
                 </div>
 
                 <div className="dt-detail__actions">
-                    <button className="dt-button dt-detail__cart" type="button" disabled>
-                        <span className="dt-icon dt-icon--cart" aria-hidden="true" />
+                    <button className="dt-button dt-detail__cart" type="button" aria-haspopup="dialog" disabled={busy || quantity === 0} onClick={() => order(false)}>
+                        <Icon name="cartPlus" />
                         Thêm vào giỏ hàng
                     </button>
-                    <button className="dt-button dt-detail__buy" type="button" disabled>Mua ngay</button>
+                    <button className="dt-button dt-detail__buy" type="button" disabled={busy || quantity === 0} onClick={() => order(true)}>Mua ngay</button>
                 </div>
+                {orderError && <p role="alert">{orderError}</p>}
             </div>
         </div>
     );
 }
 
-export default function ProductDetailPage({ productId, catalogStatus }) {
+export default function ProductDetailPage({ productId, catalogStatus, onOrder }) {
     const [detail, setDetail] = useState({ product: null, status: 'loading' });
 
     useEffect(() => {
@@ -195,7 +212,12 @@ export default function ProductDetailPage({ productId, catalogStatus }) {
             <div className="dt-shell dt-main">
                 {product ? (
                     <>
-                        <ProductOverview product={product} />
+                        <ProductOverview product={product} onOrder={onOrder} />
+                        <section className="dt-shipping-strip" aria-label="Giao hàng và thanh toán">
+                            <div><span><Icon name="truck" /></span><p><strong>Miễn phí vận chuyển</strong><small>Đơn từ 1 triệu</small></p></div>
+                            <div><span><Icon name="arrowCounterclockwise" /></span><p><strong>Đổi trả trong 7 ngày</strong></p></div>
+                            <div><span><Icon name="shieldCheck" /></span><p><strong>Thanh toán an toàn</strong></p></div>
+                        </section>
                         <ProductInformation product={product} />
                     </>
                 ) : (
