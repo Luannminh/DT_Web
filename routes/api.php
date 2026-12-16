@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Admin\CatalogResource;
 use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\Admin\InvoiceController;
 use App\Http\Controllers\Api\Admin\OrderController;
+use App\Http\Controllers\Api\Admin\VoucherController;
 use App\Http\Controllers\Api\ProductCatalogController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Middleware\RequireAdministrator;
@@ -34,6 +35,15 @@ Route::prefix('admin')->group(function () {
     Route::middleware(RequireAdministrator::class)->group(function () {
         Route::get('me', [AuthenticationController::class, 'me']);
         Route::post('logout', [AuthenticationController::class, 'logout']);
+
+        Route::prefix('khuyen-mai')->controller(VoucherController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::get('{id}', 'show')->whereNumber('id');
+            Route::patch('{id}', 'update')->whereNumber('id');
+            Route::patch('{id}/trang-thai', 'status')->whereNumber('id');
+            Route::delete('{id}', 'destroy')->whereNumber('id');
+        });
 
         Route::prefix('lo-hang')->controller(InventoryController::class)->group(function () {
             Route::get('/', 'index');

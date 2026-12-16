@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Services\StoreCart;
 use App\Services\StoreOtp;
+use App\Services\VoucherService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -12,12 +13,24 @@ use Illuminate\Validation\ValidationException;
 
 class CheckoutController
 {
+    public function __construct(private VoucherService $vouchers) {}
+
+    public function checkVoucher(Request $request, StoreCart $cart): array
+    {
+        $request->validate(['ma_khuyen_mai' => 'required']);
+
+        return $this->quote($request, $cart);
+    }
+
     public function quote(Request $request, StoreCart $cart): array
     {
-        $keys = $request->validate($this->selectionRules())['items'];
-        $items = $this->selection($cart->storedItems($request, $cart->customer($request)), $keys);
+        $data = $request->validate($this->selectionRules());
+        $items = $this->selection($cart->storedItems($request, $cart->customer($request)), $data['items']);
 
-        return $this->summary($cart->present($items));
+        $summary = $this->summary($cart->present($items), $data['ma_khuyen_mai'] ?? null);
+        unset($summary['id_khuyen_mai']);
+
+        return $summary;
     }
 
     public function sendCode(Request $request, StoreOtp $otp, StoreCart $cart)
@@ -55,9 +68,9 @@ class CheckoutController
             $stored = $this->selection($cart->storedItems($request, $customer, $cartId), $data['items']);
             $lines = $cart->present($stored, lock: true);
             $cart->checkStock($lines);
-            $summary = $this->summary($lines);
+            $summary = $this->summary($lines, $data['ma_khuyen_mai'] ?? null, redeem: true);
             $shipping = $summary['shipping'][$data['shipping']] ?? null;
-            if ($shipping === null || $summary['subtotal'] + $shipping !== (int) $data['expected_total']) {
+            if ($shipping === null || $summary['discounted_subtotal'] + $shipping !== (int) $data['expected_total']) {
                 throw ValidationException::withMessages(['expected_total' => 'Giá hoặc phí giao hàng đã thay đổi. Vui lòng kiểm tra lại.']);
             }
 
@@ -69,6 +82,9 @@ class CheckoutController
                 'email_khach_hang' => $data['email'] ?? null,
                 'dia_chi_giao_hang' => $data['address'],
                 'tien_hang' => $summary['subtotal'],
+                'id_khuyen_mai' => $summary['id_khuyen_mai'],
+                'ma_khuyen_mai' => $summary['ma_khuyen_mai'],
+                'tien_giam_gia' => $summary['tien_giam_gia'],
                 'phi_van_chuyen' => $shipping,
                 'phuong_thuc_thanh_toan' => 'COD',
             ]);
@@ -197,11 +213,13 @@ class CheckoutController
         return $selected;
     }
 
-    private function summary(Collection $lines): array
+    private function summary(Collection $lines, ?string $code, bool $redeem = false): array
     {
         $subtotal = $lines->sum('subtotal');
+        $voucher = $this->vouchers->calculate($code, $subtotal, $redeem);
 
-        return [
+        return $voucher + [
+            'discounted_subtotal' => $subtotal - $voucher['tien_giam_gia'],
             'items' => $lines->values(), 'subtotal' => $subtotal,
             'shipping' => $subtotal >= 1000000 ? ['standard' => 0] : ['standard' => 20000, 'express' => 30000],
         ];
@@ -211,6 +229,7 @@ class CheckoutController
     {
         return [
             'items' => 'required|array|min:1|max:100',
+            'ma_khuyen_mai' => 'nullable|string|max:50|regex:/^[a-zA-Z0-9_-]+$/D',
             'items.*' => ['required', 'string', 'distinct', 'regex:/^[1-9][0-9]{0,18}:(LE|THUNG)$/'],
         ];
     }
@@ -225,6 +244,7 @@ class CheckoutController
 
     private function orderFields(): array
     {
-        return ['id', 'ma_don_hang', 'trang_thai', 'trang_thai_thanh_toan', 'phuong_thuc_thanh_toan', 'tien_hang', 'phi_van_chuyen', 'tong_tien', 'ngay_tao'];
+        return ['id', 'ma_don_hang', 'trang_thai', 'trang_thai_thanh_toan', 'phuong_thuc_thanh_toan',
+            'tien_hang', 'ma_khuyen_mai', 'tien_giam_gia', 'phi_van_chuyen', 'tong_tien', 'ngay_tao'];
     }
 }
