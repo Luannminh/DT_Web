@@ -77,9 +77,15 @@ class VoucherTest extends TestCase
         ]]));
     }
 
+    public function test_admin_voucher_page_loads_directly_and_the_api_requires_login(): void
+    {
+        $this->withoutVite()->get('/admin/khuyen-mai')->assertOk()->assertViewIs('app');
+        $this->getJson(self::ADMIN)->assertUnauthorized();
+        $this->postJson(self::ADMIN, self::VOUCHER)->assertUnauthorized();
+    }
+
     public function test_admin_access_validation_and_lifecycle(): void
     {
-        $this->getJson(self::ADMIN)->assertUnauthorized();
         $this->admin();
         $this->postJson(self::ADMIN, self::VOUCHER)->assertCreated()->assertJsonPath('ma', 'SALE');
         $this->postJson(self::ADMIN, self::VOUCHER)->assertJsonValidationErrors('ma');

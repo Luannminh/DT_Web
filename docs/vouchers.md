@@ -1,4 +1,10 @@
-# API voucher
+# Quản lý voucher
+
+Đăng nhập trang quản trị và chọn **Voucher** để mở `/admin/khuyen-mai`. Tìm theo mã hoặc tên và lọc theo trạng thái bật/tắt. Mã đang bật vẫn có thể chưa bắt đầu, hết hạn hoặc hết lượt.
+
+Chọn **Thêm voucher** hoặc **Sửa** để nhập mức giảm, điều kiện và thời gian theo giờ Việt Nam. Để trống mức giảm tối đa hoặc giới hạn lượt dùng nếu không muốn giới hạn. Với mã đã gắn vào đơn hàng, dùng **Tắt** để ngừng áp dụng. Hệ thống vẫn giữ mã trên các đơn cũ.
+
+## API voucher
 
 Gửi JSON với `Accept: application/json`. Các API quản trị yêu cầu Bearer token có quyền admin.
 
