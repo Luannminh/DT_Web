@@ -6,6 +6,8 @@ import { formatPrice } from '../storefront/catalog';
 const resource = 'khuyen-mai';
 const maxMoney = 999999999999;
 const dateFields = ['ngay_bat_dau', 'ngay_ket_thuc'];
+const scopes = { ORDER: 'Tiền hàng', SHIPPING: 'Phí vận chuyển' };
+const initialFilters = { page: 1, q: '', active: '', scope: '' };
 
 // PostgreSQL returns timestamps such as "2026-12-09 09:02:25.723745+07".
 function timestamp(value) {
@@ -31,6 +33,7 @@ function voucherState(row, now) {
 
 function VoucherForm({ row, busy, save, onError }) {
     const [type, setType] = useState(row.loai_giam_gia ?? 'PERCENTAGE');
+    const [scope, setScope] = useState(row.pham_vi_ap_dung ?? 'ORDER');
     const percent = type === 'PERCENTAGE';
 
     function submit(event) {
@@ -62,6 +65,12 @@ function VoucherForm({ row, busy, save, onError }) {
                     placeholder="VD: SALE10" title="Chỉ dùng chữ cái A–Z, số, dấu gạch ngang hoặc gạch dưới." />
             </label>
             <label>Tên voucher *<input name="ten" required maxLength={255} defaultValue={row.ten} placeholder="VD: Ưu đãi cuối năm" /></label>
+            <label className="adm-wide">Phạm vi áp dụng
+                <select name="pham_vi_ap_dung" value={scope} onChange={event => setScope(event.target.value)}>
+                    {Object.entries(scopes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                </select>
+                {scope === 'SHIPPING' && <small>Đơn tối thiểu tính theo tiền hàng trước giảm. Chọn giảm 100% và để trống mức giảm tối đa để miễn phí vận chuyển.</small>}
+            </label>
             <label>Loại giảm giá
                 <select name="loai_giam_gia" value={type} onChange={event => setType(event.target.value)}>
                     <option value="PERCENTAGE">Phần trăm (%)</option>
@@ -99,6 +108,7 @@ function VoucherRow({ row, now, busy, edit, toggle, remove }) {
         <td data-label="Voucher"><strong className="adm-voucher-code">{row.ma}</strong><small>{row.ten}</small></td>
         <td data-label="Ưu đãi">
             <strong>{row.loai_giam_gia === 'PERCENTAGE' ? Number(row.gia_tri_giam).toLocaleString('vi-VN') + '%' : formatPrice(row.gia_tri_giam)}</strong>
+            <small>{scopes[row.pham_vi_ap_dung]}</small>
             <small>{Number(row.gia_tri_don_toi_thieu) ? 'Đơn từ ' + formatPrice(row.gia_tri_don_toi_thieu) : 'Mọi đơn hàng'}</small>
             {row.muc_giam_toi_da != null && <small>Tối đa {formatPrice(row.muc_giam_toi_da)}</small>}
         </td>
@@ -121,7 +131,7 @@ function VoucherRow({ row, now, busy, edit, toggle, remove }) {
 }
 
 export default function AdminVouchers({ request, expire }) {
-    const [filters, setFilters] = useState({ page: 1, q: '', active: '' });
+    const [filters, setFilters] = useState(initialFilters);
     const [result, setResult] = useState(null);
     const [editor, setEditor] = useState(null);
     const [busy, setBusy] = useState(false);
@@ -138,11 +148,11 @@ export default function AdminVouchers({ request, expire }) {
 
     useEffect(() => {
         const controller = new AbortController();
-        const { page, q, active } = filters;
+        const { page, q, active, scope } = filters;
         setResult(null);
         setError('');
         request(resource, {
-            params: { page, q: q || undefined, dang_hoat_dong: active || undefined },
+            params: { page, q: q || undefined, dang_hoat_dong: active || undefined, pham_vi_ap_dung: scope || undefined },
             signal: controller.signal,
         }).then(data => {
             if (controller.signal.aborted) return;
@@ -174,7 +184,7 @@ export default function AdminVouchers({ request, expire }) {
             await request(path, { method, data });
             if (editor) dialog.current.close();
             setNotice(message);
-            setFilters(method === 'post' ? { page: 1, q: '', active: '' } : { ...filters });
+            setFilters(method === 'post' ? { ...initialFilters } : { ...filters });
         } catch (err) {
             if ([401, 403].includes(err.response?.status)) expire();
             else if (editor) setEditor({ ...editor, error: requestMessage(err) });
@@ -200,6 +210,13 @@ export default function AdminVouchers({ request, expire }) {
                 <input type="search" name="q" aria-label="Tìm theo mã hoặc tên voucher" placeholder="Tìm theo mã hoặc tên voucher…" maxLength={255} defaultValue={filters.q} />
                 <button className="adm-neutral" disabled={busy}>Tìm</button>
             </form>
+            <select aria-label="Lọc theo phạm vi áp dụng" disabled={busy} value={filters.scope} onChange={event => {
+                setNotice('');
+                setFilters({ ...filters, page: 1, scope: event.target.value });
+            }}>
+                <option value="">Mọi phạm vi</option>
+                {Object.entries(scopes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
             <select aria-label="Lọc theo trạng thái bật tắt" disabled={busy} value={filters.active} onChange={event => {
                 setNotice('');
                 setFilters({ ...filters, page: 1, active: event.target.value });

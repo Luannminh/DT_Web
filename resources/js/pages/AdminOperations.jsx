@@ -111,8 +111,9 @@ function OrderDetails({ data, mutate, busy }) {
             <div><dt>Thanh toán</dt><dd>{order.phuong_thuc_thanh_toan} · {paymentStates[order.trang_thai_thanh_toan]}</dd></div>
             <div><dt>Thời gian thanh toán</dt><dd>{paymentTime(order.ngay_thanh_toan)}</dd></div>
             <div><dt>Tiền hàng</dt><dd>{formatPrice(order.tien_hang)}</dd></div>
-            <div><dt>Vận chuyển</dt><dd>{formatPrice(order.phi_van_chuyen)}</dd></div>
-            <div><dt>Giảm giá</dt><dd>{formatPrice(order.tien_giam_gia)}</dd></div>
+            <div><dt>Giảm tiền hàng {order.ma_khuyen_mai}</dt><dd>{formatPrice(order.tien_giam_gia)}</dd></div>
+            <div><dt>Phí vận chuyển ban đầu</dt><dd>{formatPrice(Number(order.phi_van_chuyen) + Number(order.tien_giam_van_chuyen ?? 0))}</dd></div>
+            {order.tien_giam_van_chuyen > 0 && <div><dt>Giảm phí vận chuyển {order.ma_khuyen_mai_van_chuyen}</dt><dd>{formatPrice(order.tien_giam_van_chuyen)}</dd></div>}
             <div><dt>Tổng cộng</dt><dd>{formatPrice(order.tong_tien)}</dd></div>
         </dl>
         {data.payments?.length > 0 && <section className="adm-operation-block"><h3>Thanh toán payOS</h3>

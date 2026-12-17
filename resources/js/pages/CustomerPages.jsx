@@ -269,8 +269,9 @@ export function OrderPage({ code, success = false }) {
                     <Link className="dt-outline-button" to={'/thanh-toan/' + code}>Xem thanh toán</Link>
                 </p>}
                 {data.items.map(item => <p className="dt-order-line" key={item.id}><span>{item.ten_san_pham} · {item.ten_bien_the} × {item.so_luong}</span><strong>{formatPrice(item.thanh_tien)}</strong></p>)}
-                {data.order.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm giá</span><strong>−{formatPrice(data.order.tien_giam_gia)}</strong></p>}
-                <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{formatPrice(data.order.phi_van_chuyen)}</strong></p>
+                {data.order.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm tiền hàng {data.order.ma_khuyen_mai}</span><strong>−{formatPrice(data.order.tien_giam_gia)}</strong></p>}
+                <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{formatPrice(Number(data.order.phi_van_chuyen) + Number(data.order.tien_giam_van_chuyen ?? 0))}</strong></p>
+                {data.order.tien_giam_van_chuyen > 0 && <p className="dt-order-line"><span>Giảm phí vận chuyển {data.order.ma_khuyen_mai_van_chuyen}</span><strong>−{formatPrice(data.order.tien_giam_van_chuyen)}</strong></p>}
                 <p className="dt-order-line"><strong>Tổng cộng</strong><strong className="dt-money">{formatPrice(data.order.tong_tien)}</strong></p>
                 {data.history.length > 0 && <section className="dt-account-history">
                     <h2>Lịch sử đơn hàng</h2>

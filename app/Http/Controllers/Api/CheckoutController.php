@@ -38,7 +38,7 @@ class CheckoutController
 
     public function checkVoucher(Request $request, StoreCart $cart): array
     {
-        $request->validate(['ma_khuyen_mai' => 'required']);
+        $request->validate(['ma_khuyen_mai' => 'required_without:ma_khuyen_mai_van_chuyen']);
 
         return $this->quote($request, $cart);
     }
@@ -57,13 +57,13 @@ class CheckoutController
             $address = $this->addresses->resolve($data);
             $fee = $this->ghn->fee($this->addresses->full($address), $address['ghn_ward_id'], $this->ghn->weight($lines));
         }
-        unset($summary['id_khuyen_mai']);
+        $summary += $this->shippingSummary($summary['subtotal'], $fee, $data);
+        unset($summary['id_khuyen_mai'], $summary['id_khuyen_mai_van_chuyen']);
 
         return $summary + [
             'items' => $lines->values(),
             'ghn' => $this->ghn->enabled(),
             'payos' => $this->payments->available(),
-            'shipping' => $this->shippingRates($summary['subtotal'], $fee),
         ];
     }
 
@@ -160,7 +160,8 @@ class CheckoutController
             $lines = $cart->present($stored, lock: true);
             $cart->checkStock($lines);
             $summary = $this->summary($lines, $data['ma_khuyen_mai'] ?? null, redeem: true);
-            $shipping = $this->shippingRates($summary['subtotal'], $fee)[$data['shipping']] ?? null;
+            $summary += $this->shippingSummary($summary['subtotal'], $fee, $data, redeem: true);
+            $shipping = $summary['shipping'][$data['shipping']] ?? null;
             if (($weight !== null && $this->ghn->weight($lines) !== $weight)
                 || $shipping === null || (int) $data['expected_total'] !== $summary['discounted_subtotal'] + $shipping) {
                 throw ValidationException::withMessages(['expected_total' => 'Giá hoặc phí giao hàng đã thay đổi. Vui lòng kiểm tra lại.']);
@@ -187,6 +188,9 @@ class CheckoutController
                 'id_khuyen_mai' => $summary['id_khuyen_mai'],
                 'ma_khuyen_mai' => $summary['ma_khuyen_mai'],
                 'tien_giam_gia' => $summary['tien_giam_gia'],
+                'id_khuyen_mai_van_chuyen' => $summary['id_khuyen_mai_van_chuyen'],
+                'ma_khuyen_mai_van_chuyen' => $summary['ma_khuyen_mai_van_chuyen'],
+                'tien_giam_van_chuyen' => $summary['shipping_discounts'][$data['shipping']],
                 'phi_van_chuyen' => $shipping,
                 'phuong_thuc_thanh_toan' => $data['payment'],
             ]);
@@ -316,23 +320,27 @@ class CheckoutController
 
     private function selectionRules(): array
     {
+        $code = 'nullable|string|max:50|regex:/^[a-zA-Z0-9_-]+$/D';
+
         return [
             'items' => 'required|array|min:1|max:100',
-            'ma_khuyen_mai' => 'nullable|string|max:50|regex:/^[a-zA-Z0-9_-]+$/D',
+            'ma_khuyen_mai' => $code,
+            'ma_khuyen_mai_van_chuyen' => $code,
             'items.*' => ['required', 'string', 'distinct', 'regex:/^[1-9][0-9]{0,18}:(LE|THUNG)$/'],
         ];
     }
 
-    private function shippingRates(int $subtotal, ?int $ghnFee): array
+    private function shippingSummary(int $subtotal, ?int $ghnFee, array $data, bool $redeem = false): array
     {
-        if ($this->ghn->enabled() && $ghnFee === null) {
-            return [];
-        }
-        if ($subtotal >= self::FREE_SHIPPING_THRESHOLD) {
-            return ['standard' => 0];
-        }
+        $rates = match (true) {
+            $this->ghn->enabled() && $ghnFee === null => [],
+            $subtotal >= self::FREE_SHIPPING_THRESHOLD => ['standard' => 0],
+            $ghnFee !== null => ['standard' => $ghnFee],
+            default => ['standard' => 20000, 'express' => 30000],
+        };
 
-        return $ghnFee !== null ? ['standard' => $ghnFee] : ['standard' => 20000, 'express' => 30000];
+        return $this->vouchers->shipping($data['ma_khuyen_mai_van_chuyen'] ?? null, $subtotal, $rates,
+            $redeem ? $data['shipping'] : null);
     }
 
     private function deliveryRules(): array
@@ -346,6 +354,7 @@ class CheckoutController
     private function orderFields(): array
     {
         return ['id', 'ma_don_hang', 'trang_thai', 'trang_thai_thanh_toan', 'phuong_thuc_thanh_toan',
-            'tien_hang', 'ma_khuyen_mai', 'tien_giam_gia', 'phi_van_chuyen', 'tong_tien', 'ngay_tao'];
+            'tien_hang', 'ma_khuyen_mai', 'tien_giam_gia', 'phi_van_chuyen', 'ma_khuyen_mai_van_chuyen',
+            'tien_giam_van_chuyen', 'tong_tien', 'ngay_tao'];
     }
 }

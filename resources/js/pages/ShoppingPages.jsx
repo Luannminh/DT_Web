@@ -79,6 +79,29 @@ export function CartPage({ cart, cartError, changeCart }) {
     </main>;
 }
 
+function VoucherInput({ label, code, onApply, busy, hint, error }) {
+    const [draft, setDraft] = useState('');
+    const value = draft.trim().toUpperCase();
+    return <form className="dt-voucher-input" onSubmit={event => {
+        event.preventDefault();
+        if (!busy && !hint && value && value !== code) {
+            setDraft(value);
+            onApply(value);
+        }
+    }}>
+        <Field label={label} maxLength={50} disabled={busy || !!hint} value={draft} onChange={event => setDraft(event.target.value)} />
+        {value && value !== code
+            ? <button className="dt-text-button" disabled={busy || !!hint}>Áp dụng</button>
+            : code ? <button className="dt-text-button" type="button" disabled={busy} onClick={() => {
+                setDraft('');
+                onApply(null);
+            }}>Bỏ mã</button>
+                : <button className="dt-text-button" disabled>Áp dụng</button>}
+        {hint && <small className="dt-address-note">{hint}</small>}
+        <ErrorMessage message={error} />
+    </form>;
+}
+
 export function CheckoutPage({ customer, refreshCart }) {
     const navigate = useNavigate();
     const { search } = useLocation();
@@ -91,8 +114,8 @@ export function CheckoutPage({ customer, refreshCart }) {
     const [makeDefault, setMakeDefault] = useState(false);
     const [shipping, setShipping] = useState('standard');
     const [payment, setPayment] = useState('COD');
-    const [voucher, setVoucher] = useState('');
-    const [applied, setApplied] = useState('');
+    const [codes, setCodes] = useState({ ma_khuyen_mai: null, ma_khuyen_mai_van_chuyen: null });
+    const [voucherErrors, setVoucherErrors] = useState({});
     const [code, setCode] = useState(null);
     const [otp, setOtp] = useState('');
     const [busy, setBusy] = useState(false);
@@ -155,29 +178,44 @@ export function CheckoutPage({ customer, refreshCart }) {
 
     // Only GHN rates depend on the address. A price change can refresh either mode.
     const rateAddress = ghn ? destination : null;
-    const priced = (quote?.revision ?? 0) === revision && (!ghn || (rateAddress && quote.destination === rateAddress));
+    const current = (quote?.revision ?? 0) === revision;
+    const priced = current && (!ghn || (rateAddress && quote.destination === rateAddress));
     const fee = priced ? quote?.shipping[shipping] : null;
-    const needsRate = !priced && (!ghn || !!rateAddress);
+    const shippingDiscount = priced ? quote?.shipping_discounts?.[shipping] ?? 0 : 0;
+    const needsRate = !current || (!priced && !!rateAddress);
+    const shippingHint = ghn && !rateAddress ? 'Nhập đủ địa chỉ để áp dụng mã vận chuyển.'
+        : fee === 0 && !shippingDiscount ? 'Đơn hàng đã được miễn phí vận chuyển.' : '';
+
+    function applyVoucher(key, value) {
+        setCodes(previous => ({ ...previous, [key]: value }));
+        setRevision(previous => previous + 1);
+        setError('');
+    }
 
     useEffect(() => {
         setRateError('');
+        setVoucherErrors({});
         if (loading || !needsRate) return;
         const controller = new AbortController();
         const { signal } = controller;
         const timer = setTimeout(async () => {
             try {
                 const data = await shop('dat-hang/bao-gia', { method: 'post', data: {
-                    items: keys, ...rateAddress, ma_khuyen_mai: applied || null,
+                    items: keys, ...rateAddress, ...codes,
+                    ma_khuyen_mai_van_chuyen: ghn && !rateAddress ? null : codes.ma_khuyen_mai_van_chuyen,
                 }, signal });
                 if (signal.aborted) return;
                 setQuote({ ...data, destination: rateAddress, revision });
                 setShipping(current => current in data.shipping ? current : 'standard');
             } catch (error) {
-                if (!signal.aborted) setRateError(requestMessage(error));
+                if (signal.aborted) return;
+                const errors = error.response?.data?.errors;
+                if (errors?.ma_khuyen_mai || errors?.ma_khuyen_mai_van_chuyen) setVoucherErrors(errors);
+                else setRateError(requestMessage(error));
             }
         }, 500);
         return () => { clearTimeout(timer); controller.abort(); };
-    }, [loading, needsRate, rateAddress, keys, revision, applied]);
+    }, [loading, needsRate, rateAddress, keys, revision, codes, ghn]);
 
     function changeAddress(next) {
         if (next.so_dien_thoai !== address.so_dien_thoai) {
@@ -199,7 +237,7 @@ export function CheckoutPage({ customer, refreshCart }) {
         if (!canSubmit) return;
         setBusy(true);
         setError('');
-        const data = { items: keys, ...destination, name: address.ten_nguoi_nhan, phone: address.so_dien_thoai, email, ma_khuyen_mai: applied || null };
+        const data = { items: keys, ...destination, name: address.ten_nguoi_nhan, phone: address.so_dien_thoai, email, ...codes };
         try {
             if (!customer && !code) {
                 setCode(await shop('dat-hang/otp', { method: 'post', data }));
@@ -229,7 +267,8 @@ export function CheckoutPage({ customer, refreshCart }) {
             navigate(`/dat-hang/thanh-cong/${order.ma_don_hang}`, { replace: true });
         } catch (error) {
             setError(error.response ? requestMessage(error) : 'Mất kết nối. Hãy tải lại trang để kiểm tra đơn vừa gửi.');
-            if (error.response?.data?.errors?.expected_total) setRevision(value => value + 1);
+            const errors = error.response?.data?.errors;
+            if (errors?.expected_total || errors?.ma_khuyen_mai || errors?.ma_khuyen_mai_van_chuyen) setRevision(value => value + 1);
         } finally {
             setBusy(false);
         }
@@ -240,7 +279,7 @@ export function CheckoutPage({ customer, refreshCart }) {
     const canSave = customer && (!selected || Object.keys(selected).some(key => address[key] !== selected[key]));
     const online = quote?.payos && fee != null && quote.discounted_subtotal + fee > 0;
     const canSubmit = destination && fee != null && !busy && (payment === 'COD' || online);
-    const calculating = needsRate && !rateError;
+    const calculating = needsRate && !rateError && !Object.keys(voucherErrors).length;
 
     return <main>
         <ShopHeading title="Đặt hàng" />
@@ -274,7 +313,7 @@ export function CheckoutPage({ customer, refreshCart }) {
                             onChange={event => setMakeDefault(event.target.checked)} /> Đặt làm địa chỉ mặc định</label>}
                     </>}
                     <fieldset disabled={busy}><legend>Giao hàng</legend>
-                        {calculating && <p role="status">Đang tính phí giao hàng…</p>}
+                        {calculating && <p role="status">Đang cập nhật báo giá…</p>}
                         {rateError && <>
                             <ErrorMessage message={rateError} />
                             <button type="button" className="dt-text-button" onClick={() => setRevision(value => value + 1)}>Tính phí lại</button>
@@ -302,15 +341,16 @@ export function CheckoutPage({ customer, refreshCart }) {
                 </form>
                 <aside className="dt-shop-card dt-shop-form">
                     <h2>Đơn hàng của bạn</h2>
-                    <Field label="Mã khuyến mãi" maxLength={50} disabled={busy} value={voucher} onChange={event => setVoucher(event.target.value)} />
-                    <button type="button" className="dt-text-button" disabled={busy || voucher.trim() === applied} onClick={() => {
-                        setApplied(voucher.trim());
-                        setRevision(value => value + 1);
-                    }}>{voucher.trim() ? 'Áp dụng mã' : 'Bỏ mã'}</button>
+                    <VoucherInput label="Mã giảm tiền hàng" code={codes.ma_khuyen_mai} busy={busy}
+                        onApply={value => applyVoucher('ma_khuyen_mai', value)} error={voucherErrors.ma_khuyen_mai?.[0]} />
+                    <VoucherInput label="Mã giảm phí vận chuyển" code={codes.ma_khuyen_mai_van_chuyen} busy={busy} hint={shippingHint}
+                        onApply={value => applyVoucher('ma_khuyen_mai_van_chuyen', value)} error={voucherErrors.ma_khuyen_mai_van_chuyen?.[0]} />
                     {quote.items.map(item => <p className="dt-order-line" key={item.key}><span>{item.name} · {item.variant} × {item.quantity}</span><strong>{formatPrice(item.subtotal)}</strong></p>)}
-                    {quote.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm giá · {quote.ma_khuyen_mai}</span><strong>−{formatPrice(quote.tien_giam_gia)}</strong></p>}
-                    <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{fee == null ? (calculating ? 'Đang tính…' : 'Chưa xác định') : fee ? formatPrice(fee) : 'Miễn phí'}</strong></p>
-                    <p className="dt-order-line"><strong>{fee == null ? 'Tạm tính' : 'Tổng cộng'}</strong><strong className="dt-money">{formatPrice(quote.discounted_subtotal + (fee ?? 0))}</strong></p>
+                    {current && quote.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm tiền hàng · {quote.ma_khuyen_mai}</span><strong>−{formatPrice(quote.tien_giam_gia)}</strong></p>}
+                    <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{fee == null ? (calculating ? 'Đang tính…' : 'Chưa xác định') : fee + shippingDiscount ? formatPrice(fee + shippingDiscount) : 'Miễn phí'}</strong></p>
+                    {shippingDiscount > 0 && <p className="dt-order-line"><span>Giảm phí vận chuyển · {quote.ma_khuyen_mai_van_chuyen}</span><strong>−{formatPrice(shippingDiscount)}</strong></p>}
+                    <p className="dt-order-line" aria-live="polite"><strong>{fee == null ? 'Tạm tính' : 'Tổng cộng'}</strong>
+                        <strong className="dt-money">{current ? formatPrice(quote.discounted_subtotal + (fee ?? 0)) : '—'}</strong></p>
                 </aside>
             </div>}
         </div>

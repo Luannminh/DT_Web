@@ -87,8 +87,10 @@ class OrderController
             if ($state === 'CANCELLED') {
                 abort_unless($this->canCancel($order), 409, 'Đơn này không thể hủy ở trạng thái hiện tại.');
                 $this->releaseStock($order->id, $admin, $note, $ledger);
-                if ($order->id_khuyen_mai !== null) {
-                    app(VoucherService::class)->release($order->id_khuyen_mai);
+                foreach ([$order->id_khuyen_mai, $order->id_khuyen_mai_van_chuyen] as $voucherId) {
+                    if ($voucherId !== null) {
+                        app(VoucherService::class)->release($voucherId);
+                    }
                 }
             } else {
                 abort_unless((self::NEXT[$order->trang_thai] ?? null) === $state, 409, 'Không thể chuyển sang trạng thái này.');

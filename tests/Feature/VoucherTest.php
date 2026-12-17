@@ -22,6 +22,8 @@ class VoucherTest extends TestCase
 
     private const CART = ['items' => ['1:LE'], 'ma_khuyen_mai' => 'sale'];
 
+    private const SHIPPING = ['ma_khuyen_mai_van_chuyen' => 'ship'];
+
     private const VOUCHER = [
         'ma' => 'sale', 'ten' => 'Sale', 'loai_giam_gia' => 'PERCENTAGE', 'gia_tri_giam' => 12.5,
         'muc_giam_toi_da' => 10000, 'gioi_han_su_dung' => 1,
@@ -59,6 +61,7 @@ class VoucherTest extends TestCase
             CREATE TABLE quan_tri_vien (id, ho_ten);
             CREATE TABLE hoa_don (id, id_don_hang);
         SQL);
+        (require database_path('migrations/2026_12_17_150000_add_shipping_vouchers.php'))->up();
     }
 
     private function admin(): void
@@ -117,6 +120,69 @@ class VoucherTest extends TestCase
         $this->assertDatabaseHas('khuyen_mai', ['so_lan_da_dung' => 0]);
     }
 
+    private function shippingVoucher(array $overrides = []): void
+    {
+        $this->postJson(self::ADMIN, $overrides + [
+            'ma' => 'SHIP', 'pham_vi_ap_dung' => 'SHIPPING', 'gia_tri_giam' => 50,
+            'gia_tri_don_toi_thieu' => 100000, 'muc_giam_toi_da' => 12000,
+        ] + self::VOUCHER)->assertCreated()->assertJsonPath('pham_vi_ap_dung', 'SHIPPING');
+    }
+
+    public function test_shipping_scope_rates_caps_and_minimum_use_the_original_subtotal(): void
+    {
+        $this->admin();
+        $this->cart();
+        $this->postJson(self::ADMIN, self::VOUCHER)->assertCreated()->assertJsonPath('pham_vi_ap_dung', 'ORDER');
+        $this->postJson(self::ADMIN, ['pham_vi_ap_dung' => 'INVALID'] + self::VOUCHER)->assertJsonValidationErrors('pham_vi_ap_dung');
+        $this->shippingVoucher();
+        $this->getJson(self::ADMIN.'?pham_vi_ap_dung=SHIPPING')->assertJsonPath('total', 1)->assertJsonPath('data.0.ma', 'SHIP');
+        $this->postJson(self::CHECK, ['ma_khuyen_mai' => 'SHIP'] + self::CART)->assertJsonValidationErrors('ma_khuyen_mai');
+        $this->postJson(self::CHECK, ['ma_khuyen_mai_van_chuyen' => 'SALE'] + self::CART)->assertJsonValidationErrors('ma_khuyen_mai_van_chuyen');
+        $this->postJson(self::CHECK, self::SHIPPING + self::CART)->assertOk()
+            ->assertJsonPath('discounted_subtotal', 90000)->assertJsonPath('ma_khuyen_mai_van_chuyen', 'SHIP')
+            ->assertJsonPath('shipping', ['standard' => 10000, 'express' => 18000])
+            ->assertJsonPath('shipping_discounts', ['standard' => 10000, 'express' => 12000]);
+        $onlyShipping = self::SHIPPING + ['items' => ['1:LE']];
+        $this->patchJson(self::ADMIN.'/2', ['gia_tri_giam' => 100, 'muc_giam_toi_da' => null])->assertOk();
+        $this->postJson(self::CHECK, $onlyShipping)->assertJsonPath('shipping', ['standard' => 0, 'express' => 0])
+            ->assertJsonPath('discounted_subtotal', 100000);
+        $this->patchJson(self::ADMIN.'/2', ['loai_giam_gia' => 'FIXED_AMOUNT', 'gia_tri_giam' => 25000])->assertOk();
+        $this->postJson(self::CHECK, $onlyShipping)->assertJsonPath('shipping', ['standard' => 0, 'express' => 5000]);
+        $this->patchJson(self::ADMIN.'/2', ['gia_tri_don_toi_thieu' => 100001])->assertOk();
+        $this->postJson(self::CHECK, $onlyShipping)->assertJsonValidationErrors('ma_khuyen_mai_van_chuyen');
+        $this->assertEquals(0, DB::table('khuyen_mai')->sum('so_lan_da_dung'));
+    }
+
+    public function test_both_vouchers_rollback_replay_and_release_once_on_cancellation(): void
+    {
+        $this->admin();
+        $this->cart();
+        $this->mock(StoreOtp::class)->shouldIgnoreMissing();
+        $this->postJson(self::ADMIN, self::VOUCHER)->assertCreated();
+        $this->shippingVoucher();
+        $order = self::CART + self::SHIPPING + ['name' => 'Test', 'phone' => '0900000000', 'address' => 'Test',
+            'payment' => 'COD', 'request_id' => (string) Str::uuid(), 'shipping' => 'express', 'expected_total' => 108000,
+            'phi_van_chuyen' => 0, 'tien_giam_van_chuyen' => 30000];
+        $this->postJson(self::PLACE, ['ma_khuyen_mai_van_chuyen' => 'NONE'] + $order)->assertJsonValidationErrors('ma_khuyen_mai_van_chuyen');
+        $this->postJson(self::PLACE, ['expected_total' => 90000] + $order)->assertJsonValidationErrors('expected_total');
+        $this->assertEquals(0, DB::table('khuyen_mai')->sum('so_lan_da_dung'));
+        $this->postJson(self::PLACE, $order)->assertCreated()->assertJsonPath('order.tong_tien', 108000)
+            ->assertJsonPath('order.phi_van_chuyen', 18000)->assertJsonPath('order.tien_giam_van_chuyen', 12000)
+            ->assertJsonPath('order.ma_khuyen_mai_van_chuyen', 'SHIP')->assertJsonPath('order.ma_khuyen_mai', 'SALE');
+        $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
+        $this->postJson(self::PLACE, $order)->assertCreated();
+        $this->assertDatabaseCount('don_hang', 1);
+        $this->assertSame(2, DB::table('khuyen_mai')->where('so_lan_da_dung', 1)->count());
+        $this->withSession(['store.cart' => ['1:LE' => ['quantity' => 1]]]);
+        session()->save();
+        $this->postJson(self::CHECK, self::SHIPPING + ['items' => ['1:LE']])->assertJsonValidationErrors('ma_khuyen_mai_van_chuyen');
+        for ($i = 0; $i < 2; $i++) {
+            $this->patchJson('/api/admin/don-hang/1/trang-thai', ['trang_thai' => 'CANCELLED', 'ghi_chu' => 'Test'])->assertOk();
+        }
+        $this->assertSame(2, DB::table('khuyen_mai')->where('so_lan_da_dung', 0)->count());
+        $this->deleteJson(self::ADMIN.'/2')->assertConflict();
+    }
+
     private function fakeGhn(): void
     {
         config(['services.ghn.enabled' => true, 'services.ghn.token' => 'test', 'services.ghn.shop_id' => 9]);
@@ -136,10 +202,14 @@ class VoucherTest extends TestCase
         $this->admin();
         $this->cart(1_000_000);
         $this->postJson(self::ADMIN, self::VOUCHER)->assertCreated();
+        $this->shippingVoucher();
+        $this->postJson(self::CHECK, self::CART + self::SHIPPING)->assertJsonValidationErrors('ma_khuyen_mai_van_chuyen');
         $this->postJson(self::PLACE.'/bao-gia', self::CART)
             ->assertJsonPath('discounted_subtotal', 990000)->assertJsonPath('shipping', ['standard' => 0]);
 
         $this->fakeGhn();
+        $this->postJson(self::CHECK, self::CART + self::SHIPPING)->assertJsonValidationErrors('ma_khuyen_mai_van_chuyen');
+        $this->assertEquals(0, DB::table('khuyen_mai')->sum('so_lan_da_dung'));
         $this->postJson(self::PLACE.'/bao-gia', self::CART)->assertJsonPath('shipping', []);
         Http::assertNothingSent();
         $this->postJson(self::PLACE.'/bao-gia', self::CART + [
@@ -179,7 +249,29 @@ class VoucherTest extends TestCase
         Http::assertSentCount(5);
     }
 
-    public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(): void
+    public function test_shipping_only_recalculates_the_discount_when_ghn_changes_its_fee(): void
+    {
+        $this->admin();
+        $this->cart();
+        $this->mock(StoreOtp::class)->shouldIgnoreMissing();
+        $this->shippingVoucher();
+        $this->fakeGhn();
+        $data = self::SHIPPING + ['items' => ['1:LE'], 'address' => '15 Thùy Vân', 'province_id' => 10, 'ward_id' => 20];
+        $this->postJson(self::CHECK, $data)->assertOk()->assertJsonPath('shipping.standard', 11550)
+            ->assertJsonPath('shipping_discounts.standard', 11550)->assertJsonPath('tien_giam_gia', 0);
+        $order = $data + ['name' => 'Test', 'phone' => '0900000000', 'payment' => 'COD',
+            'request_id' => (string) Str::uuid(), 'shipping' => 'standard'];
+        $this->postJson(self::PLACE, $order + ['expected_total' => 111550])->assertJsonValidationErrors('expected_total');
+        $this->assertDatabaseHas('khuyen_mai', ['ma' => 'SHIP', 'so_lan_da_dung' => 0]);
+        $this->postJson(self::PLACE, $order + ['expected_total' => 112000])->assertCreated()
+            ->assertJsonPath('order.tong_tien', 112000)->assertJsonPath('order.phi_van_chuyen', 12000)
+            ->assertJsonPath('order.tien_giam_van_chuyen', 12000)->assertJsonPath('order.ma_khuyen_mai', null);
+        $this->assertDatabaseHas('khuyen_mai', ['ma' => 'SHIP', 'so_lan_da_dung' => 1]);
+    }
+
+    #[\PHPUnit\Framework\Attributes\TestWith([false, 114000])]
+    #[\PHPUnit\Framework\Attributes\TestWith([true, 102000])]
+    public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(bool $withShipping, int $total): void
     {
         (require database_path('migrations/2026_12_17_130000_create_payments.php'))->up();
         $this->admin();
@@ -187,29 +279,34 @@ class VoucherTest extends TestCase
         $this->fakeGhn();
         $this->mock(StoreOtp::class)->shouldReceive('verify')->twice()->getMock()->shouldIgnoreMissing();
         $this->postJson(self::ADMIN, self::VOUCHER)->assertCreated();
+        if ($withShipping) {
+            $this->shippingVoucher();
+        }
         $gateway = $this->mock(PayOSGateway::class);
         $gateway->shouldReceive('ready')->andReturnTrue();
         $gateway->shouldReceive('get')->once()->andReturnUsing(fn ($code) => [
-            'orderCode' => $code, 'amount' => 114000, 'amountPaid' => 0, 'id' => 'test',
+            'orderCode' => $code, 'amount' => $total, 'amountPaid' => 0, 'id' => 'test',
             'status' => 'PENDING', 'transactions' => [],
         ]);
-        $gateway->shouldReceive('create')->once()->andReturnUsing(function ($attempt) {
-            $this->assertSame(114000, $attempt->so_tien);
+        $gateway->shouldReceive('create')->once()->andReturnUsing(function ($attempt) use ($total) {
+            $this->assertSame($total, $attempt->so_tien);
 
-            return ['amount' => 114000, 'orderCode' => $attempt->ma_thanh_toan, 'paymentLinkId' => 'test',
+            return ['amount' => $total, 'orderCode' => $attempt->ma_thanh_toan, 'paymentLinkId' => 'test',
                 'checkoutUrl' => 'https://pay.payos.vn/web/test', 'status' => 'PENDING'];
         });
-        $order = self::CART + ['address' => '15 Thùy Vân', 'province_id' => 10, 'ward_id' => 20,
+        $order = self::CART + ($withShipping ? self::SHIPPING : []) + ['address' => '15 Thùy Vân', 'province_id' => 10, 'ward_id' => 20,
             'name' => 'Test', 'phone' => '0900000000', 'payment' => 'PAYOS', 'amount' => 1, 'phi_van_chuyen' => 0,
-            'request_id' => (string) Str::uuid(), 'shipping' => 'standard', 'expected_total' => 114000];
+            'request_id' => (string) Str::uuid(), 'shipping' => 'standard', 'expected_total' => $total];
         $this->postJson(self::PLACE, ['expected_total' => 1] + $order)->assertJsonValidationErrors('expected_total');
         $this->assertDatabaseCount('thanh_toan', 0);
-        $result = $this->postJson(self::PLACE, $order)->assertCreated()->assertJsonPath('payment.amount', 114000)
+        $result = $this->postJson(self::PLACE, $order)->assertCreated()->assertJsonPath('payment.amount', $total)
             ->assertJsonPath('payment.checkoutUrl', 'https://pay.payos.vn/web/test');
         $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
         $this->postJson(self::PLACE, $order)->assertCreated()->assertJsonPath('payment.id', 1);
         $this->postJson(self::PLACE.'/tra-cuu', $order)->assertJsonPath('code', $result->json('order.ma_don_hang'));
-        $this->assertDatabaseHas('don_hang', ['phi_van_chuyen' => 24000, 'tien_giam_gia' => 10000]);
+        $this->assertDatabaseHas('don_hang', ['phi_van_chuyen' => $withShipping ? 12000 : 24000,
+            'tien_giam_van_chuyen' => $withShipping ? 12000 : 0, 'tien_giam_gia' => 10000]);
+        $this->assertSame($withShipping ? 2 : 1, DB::table('khuyen_mai')->where('so_lan_da_dung', 1)->count());
         $this->assertDatabaseHas('chi_tiet_don_hang', ['don_gia' => 100000]);
         $this->assertDatabaseCount('don_hang', 1);
         $this->assertDatabaseCount('thanh_toan', 1);

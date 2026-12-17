@@ -13,7 +13,10 @@ class VoucherController
 {
     public function index(Request $request)
     {
-        $filters = $request->validate(['q' => 'nullable|string|max:255', 'dang_hoat_dong' => 'nullable|boolean']);
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:255', 'dang_hoat_dong' => 'nullable|boolean',
+            'pham_vi_ap_dung' => 'nullable|in:ORDER,SHIPPING',
+        ]);
         $query = DB::table('khuyen_mai');
         if (filled($filters['q'] ?? null)) {
             $term = '%'.$filters['q'].'%';
@@ -21,6 +24,9 @@ class VoucherController
         }
         if (isset($filters['dang_hoat_dong'])) {
             $query->where('dang_hoat_dong', $request->boolean('dang_hoat_dong'));
+        }
+        if (isset($filters['pham_vi_ap_dung'])) {
+            $query->where('pham_vi_ap_dung', $filters['pham_vi_ap_dung']);
         }
 
         return $query->orderByDesc('id')->paginate(10)->withQueryString();
@@ -57,7 +63,8 @@ class VoucherController
     {
         DB::transaction(function () use ($id) {
             $voucher = $this->find($id, true);
-            abort_if($voucher->so_lan_da_dung > 0 || DB::table('don_hang')->where('id_khuyen_mai', $voucher->id)->exists(),
+            abort_if($voucher->so_lan_da_dung > 0 || DB::table('don_hang')->where('id_khuyen_mai', $voucher->id)
+                ->orWhere('id_khuyen_mai_van_chuyen', $voucher->id)->exists(),
                 409, 'Mã đã gắn với đơn hàng. Vui lòng tắt mã thay vì xóa.');
             DB::table('khuyen_mai')->where('id', $id)->delete();
         });
@@ -83,6 +90,7 @@ class VoucherController
             'ma' => $required.'|string|max:50|regex:/^[a-zA-Z0-9_-]+$/D',
             'ten' => $required.'|string|max:255',
             'mo_ta' => 'nullable|string|max:5000',
+            'pham_vi_ap_dung' => 'sometimes|required|in:ORDER,SHIPPING',
             'loai_giam_gia' => $required.'|in:PERCENTAGE,FIXED_AMOUNT',
             'gia_tri_giam' => $required.'|numeric|decimal:0,2|gt:0|max:999999999999',
             'gia_tri_don_toi_thieu' => 'sometimes|required|integer|min:0|max:999999999999',
