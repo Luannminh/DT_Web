@@ -5,7 +5,7 @@ import Icon from '../components/Icon';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice, productUrl } from '../storefront/catalog';
 
-export function ShopHeading({ title, children }) {
+export function ShopHeading({ title, children = null }) {
     return <header className="dt-shop-heading"><h1>{title}</h1>{children && <p>{children}</p>}</header>;
 }
 
@@ -91,6 +91,8 @@ export function CheckoutPage({ customer, refreshCart }) {
     const [makeDefault, setMakeDefault] = useState(false);
     const [shipping, setShipping] = useState('standard');
     const [payment, setPayment] = useState('COD');
+    const [voucher, setVoucher] = useState('');
+    const [applied, setApplied] = useState('');
     const [code, setCode] = useState(null);
     const [otp, setOtp] = useState('');
     const [busy, setBusy] = useState(false);
@@ -99,12 +101,27 @@ export function CheckoutPage({ customer, refreshCart }) {
     const [rateError, setRateError] = useState('');
     const [revision, setRevision] = useState(0);
     const requestId = useRef(null);
+    const requestKey = 'dt-checkout-' + (customer?.id ?? 'guest') + search;
 
     useEffect(() => {
         const controller = new AbortController();
         const { signal } = controller;
         async function init() {
             if (!keys.length) return;
+            requestId.current = sessionStorage.getItem(requestKey);
+            if (requestId.current) {
+                try {
+                    const { code, method } = await shop('dat-hang/tra-cuu', {
+                        method: 'post', data: { request_id: requestId.current }, signal,
+                    });
+                    if (signal.aborted) return;
+                    sessionStorage.removeItem(requestKey);
+                    navigate((method === 'PAYOS' ? '/thanh-toan/' : '/don-hang/') + code, { replace: true });
+                    return;
+                } catch (error) {
+                    if (error.response?.status !== 404) throw error;
+                }
+            }
             const summary = await shop('dat-hang/bao-gia', { method: 'post', data: { items: keys }, signal });
             if (signal.aborted) return;
             setQuote(summary);
@@ -122,7 +139,7 @@ export function CheckoutPage({ customer, refreshCart }) {
             if (!signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, [keys, customer?.id]);
+    }, [keys, customer?.id, requestKey, navigate]);
 
     const ghn = quote?.ghn;
     const { dia_chi, tinh_thanh, phuong_xa, ghn_province_id, ghn_ward_id } = address;
@@ -149,7 +166,9 @@ export function CheckoutPage({ customer, refreshCart }) {
         const { signal } = controller;
         const timer = setTimeout(async () => {
             try {
-                const data = await shop('dat-hang/bao-gia', { method: 'post', data: { items: keys, ...rateAddress }, signal });
+                const data = await shop('dat-hang/bao-gia', { method: 'post', data: {
+                    items: keys, ...rateAddress, ma_khuyen_mai: applied || null,
+                }, signal });
                 if (signal.aborted) return;
                 setQuote({ ...data, destination: rateAddress, revision });
                 setShipping(current => current in data.shipping ? current : 'standard');
@@ -158,7 +177,7 @@ export function CheckoutPage({ customer, refreshCart }) {
             }
         }, 500);
         return () => { clearTimeout(timer); controller.abort(); };
-    }, [loading, needsRate, rateAddress, keys, revision]);
+    }, [loading, needsRate, rateAddress, keys, revision, applied]);
 
     function changeAddress(next) {
         if (next.so_dien_thoai !== address.so_dien_thoai) {
@@ -180,22 +199,36 @@ export function CheckoutPage({ customer, refreshCart }) {
         if (!canSubmit) return;
         setBusy(true);
         setError('');
-        const data = { items: keys, ...destination, name: address.ten_nguoi_nhan, phone: address.so_dien_thoai, email };
+        const data = { items: keys, ...destination, name: address.ten_nguoi_nhan, phone: address.so_dien_thoai, email, ma_khuyen_mai: applied || null };
         try {
             if (!customer && !code) {
                 setCode(await shop('dat-hang/otp', { method: 'post', data }));
                 return;
             }
             requestId.current ??= crypto.randomUUID();
-            const { order } = await shop('dat-hang', { method: 'post', data: {
+            sessionStorage.setItem(requestKey, requestId.current);
+            const { order, payment: result } = await shop('dat-hang', { method: 'post', timeout: 45000, data: {
                 ...data, otp, shipping, payment, request_id: requestId.current,
                 expected_total: quote.discounted_subtotal + fee,
                 ...(canSave && saveAddress && { save_address: true, make_default: makeDefault }),
             } });
+            if (result) {
+                const path = '/thanh-toan/' + order.ma_don_hang;
+                if (result.checkoutUrl) {
+                    window.history.replaceState(null, '', path);
+                    window.location.assign(result.checkoutUrl);
+                } else {
+                    navigate(path, { replace: true });
+                    refreshCart().catch(() => {});
+                }
+                sessionStorage.removeItem(requestKey);
+                return;
+            }
+            sessionStorage.removeItem(requestKey);
             await refreshCart().catch(() => {});
             navigate(`/dat-hang/thanh-cong/${order.ma_don_hang}`, { replace: true });
         } catch (error) {
-            setError(requestMessage(error));
+            setError(error.response ? requestMessage(error) : 'Mất kết nối. Hãy tải lại trang để kiểm tra đơn vừa gửi.');
             if (error.response?.data?.errors?.expected_total) setRevision(value => value + 1);
         } finally {
             setBusy(false);
@@ -205,7 +238,8 @@ export function CheckoutPage({ customer, refreshCart }) {
     const selected = addresses.find(item => item.id === address.id);
     const legacy = selected && (ghn ? !selected.ghn_ward_id : !selected.tinh_thanh || !selected.phuong_xa);
     const canSave = customer && (!selected || Object.keys(selected).some(key => address[key] !== selected[key]));
-    const canSubmit = destination && fee != null && !busy && payment === 'COD';
+    const online = quote?.payos && fee != null && quote.discounted_subtotal + fee > 0;
+    const canSubmit = destination && fee != null && !busy && (payment === 'COD' || online);
     const calculating = needsRate && !rateError;
 
     return <main>
@@ -252,8 +286,11 @@ export function CheckoutPage({ customer, refreshCart }) {
                     </fieldset>
                     <fieldset disabled={busy}><legend>Thanh toán</legend>
                         <label className="dt-shop-option"><input type="radio" name="payment" checked={payment === 'COD'} onChange={() => setPayment('COD')} /> Thanh toán khi nhận hàng (COD)</label>
-                        <label className="dt-shop-option"><input type="radio" name="payment" checked={payment === 'QR'} onChange={() => setPayment('QR')} /> Mã QR</label>
-                        {payment === 'QR' && <p role="status">Thanh toán qua QR chưa triển khai.</p>}
+                        <label className="dt-shop-option"><input type="radio" name="payment" disabled={!quote.payos} checked={payment === 'PAYOS'} onChange={() => setPayment('PAYOS')} /> Chuyển khoản QR qua payOS</label>
+                        {!quote.payos && <p className="dt-address-note">payOS tạm thời chưa khả dụng.</p>}
+                        {payment === 'PAYOS' && <p className="dt-address-note" role="status">{fee != null && !online
+                            ? 'Đơn 0 đồng, vui lòng chọn COD.'
+                            : 'Sau khi đặt đơn, bạn sẽ chuyển đến payOS để quét mã QR. Liên kết có hiệu lực 15 phút.'}</p>}
                     </fieldset>
                     {code && !customer && <div>
                         {code.demo_code && <p className="dt-otp" role="status">Mã OTP thử nghiệm: <strong>{code.demo_code}</strong></p>}
@@ -261,11 +298,17 @@ export function CheckoutPage({ customer, refreshCart }) {
                         <button className="dt-text-button" type="button" onClick={() => { setCode(null); setOtp(''); }}>Yêu cầu mã mới</button>
                     </div>}
                     <ErrorMessage message={error} />
-                    <button className="dt-button" type="submit" disabled={!canSubmit}>{busy ? 'Đang xử lý…' : code && !customer ? 'Xác minh và đặt đơn' : 'Xác nhận đặt đơn'}</button>
+                    <button className="dt-button" type="submit" disabled={!canSubmit}>{busy ? 'Đang xử lý…' : !customer && !code ? 'Nhận mã OTP' : payment === 'PAYOS' ? 'Đặt đơn và thanh toán' : 'Xác nhận đặt đơn'}</button>
                 </form>
                 <aside className="dt-shop-card dt-shop-form">
                     <h2>Đơn hàng của bạn</h2>
+                    <Field label="Mã khuyến mãi" maxLength={50} disabled={busy} value={voucher} onChange={event => setVoucher(event.target.value)} />
+                    <button type="button" className="dt-text-button" disabled={busy || voucher.trim() === applied} onClick={() => {
+                        setApplied(voucher.trim());
+                        setRevision(value => value + 1);
+                    }}>{voucher.trim() ? 'Áp dụng mã' : 'Bỏ mã'}</button>
                     {quote.items.map(item => <p className="dt-order-line" key={item.key}><span>{item.name} · {item.variant} × {item.quantity}</span><strong>{formatPrice(item.subtotal)}</strong></p>)}
+                    {quote.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm giá · {quote.ma_khuyen_mai}</span><strong>−{formatPrice(quote.tien_giam_gia)}</strong></p>}
                     <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{fee == null ? (calculating ? 'Đang tính…' : 'Chưa xác định') : fee ? formatPrice(fee) : 'Miễn phí'}</strong></p>
                     <p className="dt-order-line"><strong>{fee == null ? 'Tạm tính' : 'Tổng cộng'}</strong><strong className="dt-money">{formatPrice(quote.discounted_subtotal + (fee ?? 0))}</strong></p>
                 </aside>

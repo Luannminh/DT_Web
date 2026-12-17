@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ShoppingController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +11,7 @@ Route::view('/', 'app');
 Route::view('/san-pham', 'app');
 Route::view('/gio-hang', 'app');
 Route::view('/dat-hang', 'app');
+Route::view('/thanh-toan/{code}', 'app')->where('code', 'DH[A-F0-9]{24}');
 Route::view('/dang-nhap', 'app');
 Route::view('/tai-khoan', 'app');
 Route::view('/don-hang/{code}', 'app');
@@ -38,7 +40,13 @@ Route::prefix('api/cua-hang')->group(function () {
     Route::post('dat-hang/bao-gia', [CheckoutController::class, 'quote'])->middleware('throttle:30,1,shop-quote-')->block();
     Route::post('khuyen-mai/kiem-tra', [CheckoutController::class, 'checkVoucher'])->middleware('throttle:30,1,shop-quote-')->block();
     Route::post('dat-hang/otp', [CheckoutController::class, 'sendCode'])->middleware('throttle:5,1,shop-checkout-otp-')->block();
-    Route::post('dat-hang', [CheckoutController::class, 'place'])->middleware('throttle:15,1,shop-checkout-')->block();
+    Route::post('dat-hang/tra-cuu', [CheckoutController::class, 'recover'])->middleware('throttle:15,1,shop-recover-')->block();
+    Route::post('dat-hang', [CheckoutController::class, 'place'])->middleware('throttle:15,1,shop-checkout-')->block(60, 30);
+    Route::prefix('thanh-toan/{code}')->where(['code' => 'DH[A-F0-9]{24}'])->controller(PaymentController::class)->group(function () {
+        Route::get('/', 'status')->middleware('throttle:30,1,payment-status-')->block(30, 20);
+        Route::post('huy', 'cancel')->middleware('throttle:6,1,payment-action-')->block(30, 20);
+        Route::post('thu-lai', 'retry')->middleware('throttle:6,1,payment-action-')->block(30, 20);
+    });
     Route::get('don-hang', [CheckoutController::class, 'index'])->block();
     Route::get('don-hang/{code}', [CheckoutController::class, 'show'])->where('code', '[A-Za-z0-9_-]+')->block();
 });

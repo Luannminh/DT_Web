@@ -48,6 +48,12 @@
 .dt-shop-field :is(input, select) { color: inherit; min-width: 0; width: 100%; padding: 9px 11px; border: 1px solid var(--dt-line); border-radius: 6px; background: #fffdf6; font: inherit; font-weight: 400; }
 .dt-shop-form .dt-button, .dt-shop-form .dt-outline-button, .dt-shop-form .dt-text-button { margin: 4px 8px 4px 0; }
 .dt-shop-narrow { width: min(100%, 565px); margin: 0 auto; }
+.dt-payment { overflow-wrap: anywhere; }
+.dt-payment-code { display: inline-block; max-width: 100%; font: 600 0.92rem/1.5 ui-monospace, monospace; }
+.dt-payment .dt-button, .dt-payment .dt-outline-button { max-width: 100%; }
+@media (max-width: 540px) {
+    .dt-payment .dt-button, .dt-payment .dt-outline-button, .dt-payment .dt-text-button { width: 100%; margin-inline: 0; }
+}
 .dt-shop-error { color: #9a1522; }
 .dt-otp { padding: 8px 10px; border-radius: 6px; background: #f4e7d0; }
 .dt-order-line { border-bottom: 1px solid var(--dt-line); padding-bottom: 8px; }

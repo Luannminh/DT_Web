@@ -14,7 +14,11 @@ const orderStates = {
     PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', PROCESSING: 'Đang chuẩn bị',
     SHIPPING: 'Đang giao', DELIVERED: 'Đã giao', CANCELLED: 'Đã hủy',
 };
-const paymentStates = { UNPAID: 'Chưa thu tiền', PAID: 'Đã thanh toán', FAILED: 'Thất bại', REFUNDED: 'Đã hoàn tiền' };
+const paymentStates = {
+    UNPAID: 'Chưa thu tiền', PAID: 'Đã thanh toán', FAILED: 'Thất bại', REFUNDED: 'Đã hoàn tiền',
+    PENDING: 'Chờ thanh toán', CANCELLED: 'Đã hủy', EXPIRED: 'Hết hạn',
+};
+const paymentTime = value => value ? new Date(value).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '—';
 const invoiceStates = { DRAFT: 'Nháp', ISSUED: 'Đã phát hành', CANCELLED: 'Đã hủy' };
 const stockTypes = { IMPORT: 'Nhập kho', EXPORT: 'Xuất kho', ADJUSTMENT: 'Điều chỉnh', RETURN: 'Hoàn tồn' };
 const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
@@ -105,11 +109,21 @@ function OrderDetails({ data, mutate, busy }) {
             {order.ghi_chu_khach_hang && <div><dt>Ghi chú của khách</dt><dd>{order.ghi_chu_khach_hang}</dd></div>}
             <div><dt>Trạng thái</dt><dd>{orderStates[order.trang_thai]}</dd></div>
             <div><dt>Thanh toán</dt><dd>{order.phuong_thuc_thanh_toan} · {paymentStates[order.trang_thai_thanh_toan]}</dd></div>
+            <div><dt>Thời gian thanh toán</dt><dd>{paymentTime(order.ngay_thanh_toan)}</dd></div>
             <div><dt>Tiền hàng</dt><dd>{formatPrice(order.tien_hang)}</dd></div>
             <div><dt>Vận chuyển</dt><dd>{formatPrice(order.phi_van_chuyen)}</dd></div>
             <div><dt>Giảm giá</dt><dd>{formatPrice(order.tien_giam_gia)}</dd></div>
             <div><dt>Tổng cộng</dt><dd>{formatPrice(order.tong_tien)}</dd></div>
         </dl>
+        {data.payments?.length > 0 && <section className="adm-operation-block"><h3>Thanh toán payOS</h3>
+            <Table headings={['Mã thanh toán', 'Trạng thái', 'Đã nhận', 'Đối soát']} rows={data.payments} render={row => [
+                row.ma_thanh_toan, paymentStates[row.trang_thai], formatPrice(row.da_nhan),
+                row.can_doi_soat || (row.da_nhan > 0 && row.trang_thai !== 'PAID' ? 'Kiểm tra số tiền' : '—'),
+            ]} />
+            <Table headings={['Mã giao dịch', 'Mã thanh toán', 'Số tiền', 'Thời gian nhận']} rows={data.transactions} render={row => [
+                row.ma_giao_dich, row.ma_thanh_toan, formatPrice(row.so_tien), paymentTime(row.ngay_giao_dich),
+            ]} />
+        </section>}
         <Table headings={['Sản phẩm', 'Quy cách', 'SL', 'Đơn giá', 'Thành tiền']} rows={items} render={row => [
             row.ten_san_pham, row.ten_bien_the, row.so_luong, formatPrice(row.don_gia), formatPrice(row.thanh_tien),
         ]} />
@@ -273,7 +287,7 @@ export default function AdminOperations({ resource, request, expire }) {
             `${date(row.han_su_dung)}${row.han_su_dung < day.format(new Date()) ? ' · Hết hạn' : ''}`, row.so_luong_ban_dau, row.so_luong_con_lai, view(row),
         ] },
         'don-hang': { headers: ['Mã đơn', 'Khách hàng', 'Trạng thái', 'Thanh toán', 'Tổng cộng', 'Thao tác'], cells: row => [
-            row.ma_don_hang, row.ten_khach_hang, orderStates[row.trang_thai], paymentStates[row.trang_thai_thanh_toan], formatPrice(row.tong_tien), view(row),
+            row.ma_don_hang, row.ten_khach_hang, orderStates[row.trang_thai], row.phuong_thuc_thanh_toan + ' · ' + paymentStates[row.trang_thai_thanh_toan], formatPrice(row.tong_tien), view(row),
         ] },
         'hoa-don': { headers: ['Số hóa đơn', 'Đơn hàng', 'Bên mua', 'Trạng thái', 'Tổng cộng', 'Thao tác'], cells: row => [
             row.so_hoa_don ?? `Nháp #${row.id}`, row.ma_don_hang, row.ten_nguoi_mua, invoiceStates[row.trang_thai], formatPrice(row.tong_thanh_toan), view(row),

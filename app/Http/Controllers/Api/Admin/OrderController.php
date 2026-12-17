@@ -33,7 +33,7 @@ class OrderController
         }
 
         return $query->orderByDesc('id')->paginate(10, [
-            'id', 'ma_don_hang', 'ten_khach_hang', 'trang_thai', 'trang_thai_thanh_toan', 'tong_tien', 'ngay_tao',
+            'id', 'ma_don_hang', 'ten_khach_hang', 'trang_thai', 'trang_thai_thanh_toan', 'phuong_thuc_thanh_toan', 'tong_tien', 'ngay_tao',
         ])->withQueryString();
     }
 
@@ -48,6 +48,14 @@ class OrderController
 
         return [
             'order' => $order, 'next_states' => $states, 'can_mark_paid' => $this->canMarkPaid($order),
+            'payments' => $order->phuong_thuc_thanh_toan === 'PAYOS'
+                ? DB::table('thanh_toan')->where('id_don_hang', $id)->latest('id')
+                    ->get(['id', 'ma_thanh_toan', 'ma_giao_dich', 'trang_thai', 'da_nhan', 'ngay_thanh_toan', 'can_doi_soat'])
+                : [],
+            'transactions' => $order->phuong_thuc_thanh_toan === 'PAYOS'
+                ? DB::table('giao_dich_thanh_toan as g')->join('thanh_toan as t', 't.id', '=', 'g.id_thanh_toan')
+                    ->where('t.id_don_hang', $id)->orderByDesc('g.id')->get(['g.*', 't.ma_thanh_toan'])
+                : [],
             'invoice_id' => DB::table('hoa_don')->where('id_don_hang', $order->id)->value('id'),
             'items' => DB::table('chi_tiet_don_hang')->where('id_don_hang', $order->id)->orderBy('id')->get(),
             'history' => DB::table('lich_su_trang_thai_don_hang as h')->leftJoin('quan_tri_vien as a', 'a.id', '=', 'h.id_quan_tri_vien')
@@ -101,7 +109,7 @@ class OrderController
                 return;
             }
             abort_unless($this->canMarkPaid($order), 409, 'Chỉ xác nhận thu COD sau khi đơn đã giao.');
-            $query->update(['trang_thai_thanh_toan' => 'PAID', 'ngay_cap_nhat' => now()]);
+            $query->update(['trang_thai_thanh_toan' => 'PAID', 'ngay_thanh_toan' => now()->toIso8601String(), 'ngay_cap_nhat' => now()]);
             $this->record($order->id, $request->user('sanctum')->id, $order->trang_thai, 'Đã xác nhận thu tiền COD.');
         }, 3);
 
@@ -122,7 +130,7 @@ class OrderController
         foreach ($allocations as $allocation) {
             $lot = DB::table('lo_hang')->where('id', $allocation->id_lo_hang)->where('id_bien_the', $allocation->id_bien_the)
                 ->lockForUpdate()->first();
-            abort_unless($lot, 409, 'Thiếu lô gốc để hoàn tồn cho đơn này.');
+            abort_unless($lot !== null, 409, 'Thiếu lô gốc để hoàn tồn cho đơn này.');
             $ledger->change($variants[$allocation->id_bien_the], $lot, (int) $allocation->quantity, 'RETURN', $admin, $reason, $order);
         }
     }

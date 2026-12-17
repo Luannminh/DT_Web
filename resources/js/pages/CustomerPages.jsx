@@ -235,7 +235,7 @@ export function CustomerAccount({ refreshCart }) {
     </main>;
 }
 
-export function OrderPage({ code, success }) {
+export function OrderPage({ code, success = false }) {
     const [data, setData] = useState(null);
     const [error, setError] = useState('');
     useEffect(() => {
@@ -246,7 +246,7 @@ export function OrderPage({ code, success }) {
         return () => controller.abort();
     }, [code]);
 
-    if (success && data) {
+    if (success && data && data.order.phuong_thuc_thanh_toan !== 'PAYOS') {
         return <main className="dt-order-success">
             <span className="dt-success-check"><Icon name="check" /></span>
             <h1>Đặt hàng thành công!</h1>
@@ -264,7 +264,12 @@ export function OrderPage({ code, success }) {
             {data && <section className="dt-shop-card dt-shop-form dt-shop-narrow">
                 <h2>#{data.order.ma_don_hang}</h2>
                 <p role="status">{statusLabels[data.order.trang_thai]}</p>
+                {data.order.phuong_thuc_thanh_toan === 'PAYOS' && <p>
+                    payOS · {data.order.trang_thai_thanh_toan === 'PAID' ? 'Đã thanh toán' : 'Chưa xác nhận thanh toán'}<br />
+                    <Link className="dt-outline-button" to={'/thanh-toan/' + code}>Xem thanh toán</Link>
+                </p>}
                 {data.items.map(item => <p className="dt-order-line" key={item.id}><span>{item.ten_san_pham} · {item.ten_bien_the} × {item.so_luong}</span><strong>{formatPrice(item.thanh_tien)}</strong></p>)}
+                {data.order.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm giá</span><strong>−{formatPrice(data.order.tien_giam_gia)}</strong></p>}
                 <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{formatPrice(data.order.phi_van_chuyen)}</strong></p>
                 <p className="dt-order-line"><strong>Tổng cộng</strong><strong className="dt-money">{formatPrice(data.order.tong_tien)}</strong></p>
                 {data.history.length > 0 && <section className="dt-account-history">

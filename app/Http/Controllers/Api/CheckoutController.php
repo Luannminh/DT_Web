@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Services\DeliveryAddress;
 use App\Services\GhnShipping;
+use App\Services\PaymentService;
 use App\Services\StoreCart;
 use App\Services\StoreOtp;
 use App\Services\VoucherService;
@@ -21,6 +22,7 @@ class CheckoutController
         private VoucherService $vouchers,
         private GhnShipping $ghn,
         private DeliveryAddress $addresses,
+        private PaymentService $payments,
     ) {}
 
     public function areas(Request $request): array
@@ -60,6 +62,7 @@ class CheckoutController
         return $summary + [
             'items' => $lines->values(),
             'ghn' => $this->ghn->enabled(),
+            'payos' => $this->payments->available(),
             'shipping' => $this->shippingRates($summary['subtotal'], $fee),
         ];
     }
@@ -76,11 +79,27 @@ class CheckoutController
         return response()->json($otp->issue($request, 'checkout', $data['phone']))->header('Cache-Control', 'no-store');
     }
 
+    private function orderCode(Request $request, ?object $customer, string $requestId): string
+    {
+        $actor = $customer ? 'customer:'.$customer->id : 'guest:'.$request->session()->getId();
+
+        return 'DH'.strtoupper(substr(hash_hmac('sha256', $actor.'|'.$requestId, config('app.key')), 0, 24));
+    }
+
+    public function recover(Request $request, StoreCart $cart): array
+    {
+        $data = $request->validate(['request_id' => 'required|uuid']);
+        $code = $this->orderCode($request, $cart->customer($request), $data['request_id']);
+        $order = $cart->ownedOrder($request, $code);
+
+        return ['code' => $order->ma_don_hang, 'method' => $order->phuong_thuc_thanh_toan];
+    }
+
     public function place(Request $request, StoreCart $cart, StoreOtp $otp)
     {
         $data = $request->validate($this->deliveryRules() + $this->selectionRules() + [
             'shipping' => $this->ghn->enabled() ? 'required|in:standard' : 'required|in:standard,express',
-            'payment' => 'required|in:COD',
+            'payment' => 'required|in:COD,PAYOS',
             'otp' => 'nullable|digits:6',
             'request_id' => 'required|uuid',
             'expected_total' => 'required|integer|min:0',
@@ -88,14 +107,14 @@ class CheckoutController
             'make_default' => 'sometimes|boolean',
         ]);
         $customer = $cart->customer($request);
-        $actor = $customer ? 'customer:'.$customer->id : 'guest:'.$request->session()->getId();
-        $code = 'DH'.strtoupper(substr(hash_hmac('sha256', $actor.'|'.$data['request_id'], config('app.key')), 0, 24));
+        $code = $this->orderCode($request, $customer, $data['request_id']);
 
-        // A completed GHN order can be retried after the cart was emptied.
-        $order = $this->ghn->enabled()
-            ? DB::table('don_hang')->where('ma_don_hang', $code)->first($this->orderFields())
-            : null;
+        // Replays must also work after the cart was emptied.
+        $order = DB::table('don_hang')->where('ma_don_hang', $code)->first($this->orderFields());
+        abort_if(! $order && $data['payment'] === 'PAYOS' && ! $this->payments->available(),
+            503, 'Thanh toán payOS tạm thời chưa khả dụng.');
         $order ??= $this->createOrder($request, $cart, $otp, $customer, $data, $code);
+        abort_if($order->phuong_thuc_thanh_toan !== $data['payment'], 409, 'Đơn đã được tạo với phương thức khác.');
 
         if ($customer === null) {
             if (! $request->session()->has('store.orders.'.$code)) {
@@ -105,7 +124,9 @@ class CheckoutController
             $otp->forget($request, 'checkout');
         }
 
-        return response()->json(['order' => $order], 201);
+        $payment = $order->phuong_thuc_thanh_toan === 'PAYOS' ? $this->payments->start($order) : null;
+
+        return response()->json(['order' => $order, 'payment' => $payment], 201)->header('Cache-Control', 'no-store');
     }
 
     private function createOrder(Request $request, StoreCart $cart, StoreOtp $otp, ?object $customer, array $data, string $code): object
@@ -141,7 +162,7 @@ class CheckoutController
             $summary = $this->summary($lines, $data['ma_khuyen_mai'] ?? null, redeem: true);
             $shipping = $this->shippingRates($summary['subtotal'], $fee)[$data['shipping']] ?? null;
             if (($weight !== null && $this->ghn->weight($lines) !== $weight)
-                || $shipping === null || $summary['discounted_subtotal'] + $shipping !== (int) $data['expected_total']) {
+                || $shipping === null || (int) $data['expected_total'] !== $summary['discounted_subtotal'] + $shipping) {
                 throw ValidationException::withMessages(['expected_total' => 'Giá hoặc phí giao hàng đã thay đổi. Vui lòng kiểm tra lại.']);
             }
 
@@ -167,7 +188,7 @@ class CheckoutController
                 'ma_khuyen_mai' => $summary['ma_khuyen_mai'],
                 'tien_giam_gia' => $summary['tien_giam_gia'],
                 'phi_van_chuyen' => $shipping,
-                'phuong_thuc_thanh_toan' => 'COD',
+                'phuong_thuc_thanh_toan' => $data['payment'],
             ]);
             foreach ($lines->groupBy('variant_id') as $variantId => $group) {
                 $quantity = $group->sum(fn ($line) => $line['quantity'] * $line['factor']);
@@ -189,7 +210,12 @@ class CheckoutController
                 }
             }
 
-            return $orders->first($this->orderFields());
+            $order = $orders->first($this->orderFields());
+            if ($data['payment'] === 'PAYOS') {
+                $this->payments->reserve($order);
+            }
+
+            return $order;
         }, 3);
     }
 
@@ -227,14 +253,7 @@ class CheckoutController
 
     public function show(Request $request, StoreCart $cart, string $code): array
     {
-        $customer = $cart->customer($request);
-        $order = DB::table('don_hang')->where('ma_don_hang', $code)
-            ->first([...$this->orderFields(), 'id_khach_hang']);
-        abort_unless($order && (
-            ($customer && $order->id_khach_hang === $customer->id)
-            || ($order->id_khach_hang === null && $request->session()->has('store.orders.'.$code))
-        ), 404, 'Không tìm thấy đơn hàng.');
-        unset($order->id_khach_hang);
+        $order = $cart->ownedOrder($request, $code, $this->orderFields());
 
         return [
             'order' => $order,

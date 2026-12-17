@@ -10,6 +10,19 @@ use Illuminate\Validation\ValidationException;
 
 class StoreCart
 {
+    public function ownedOrder(Request $request, string $code, array $fields = ['id', 'ma_don_hang', 'phuong_thuc_thanh_toan']): object
+    {
+        $customer = $this->customer($request);
+        $order = DB::table('don_hang')->where('ma_don_hang', $code)->first([...$fields, 'id_khach_hang']);
+        abort_unless($order && (
+            ($customer && $order->id_khach_hang === $customer->id)
+            || ($order->id_khach_hang === null && $request->session()->has('store.orders.'.$code))
+        ), 404, 'Không tìm thấy đơn hàng.');
+        unset($order->id_khach_hang);
+
+        return $order;
+    }
+
     public function customer(Request $request): ?object
     {
         $id = $request->session()->get('store.customer_id');

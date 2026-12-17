@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Admin\AuthenticationController;
 use App\Http\Controllers\Api\Admin\CatalogController;
 use App\Http\Controllers\Api\Admin\CatalogResource;
@@ -9,9 +7,12 @@ use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\Admin\InvoiceController;
 use App\Http\Controllers\Api\Admin\OrderController;
 use App\Http\Controllers\Api\Admin\VoucherController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductCatalogController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Middleware\RequireAdministrator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -20,9 +21,11 @@ Route::get('/user', function (Request $request) {
 Route::get('/health', function () {
     return response()->json([
         'status' => true,
-        'message' => 'API is running'
+        'message' => 'API is running',
     ]);
 });
+
+Route::post('payments/webhook', [PaymentController::class, 'webhook'])->middleware('throttle:180,1,payos-webhook-');
 
 Route::get('/san-pham', [ProductCatalogController::class, 'index']);
 Route::get('/san-pham/{productId}', [ProductCatalogController::class, 'show'])->whereNumber('productId');
