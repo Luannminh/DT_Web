@@ -7,6 +7,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use PayOS\Exceptions\APIException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class PaymentService
@@ -234,6 +235,10 @@ class PaymentService
 
     private function logFailure(object $attempt, Throwable $e): void
     {
-        Log::warning('Không thể đồng bộ payOS', ['payment' => $attempt->id, 'type' => $e::class]);
+        Log::warning('Không thể đồng bộ payOS', [
+            'payment' => $attempt->id, 'type' => $e::class,
+            'status' => $e instanceof HttpExceptionInterface ? $e->getStatusCode() : null,
+            'source' => basename($e->getFile()).':'.$e->getLine(),
+        ]);
     }
 }
