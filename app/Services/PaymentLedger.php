@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use Carbon\CarbonImmutable;
+use DateTimeImmutable;
+use DateTimeZone;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -34,8 +36,7 @@ class PaymentLedger
                     ->where(fn ($query) => $query->where('da_nhan', '>', 0)->orWhereNotNull('can_doi_soat'))->exists();
 
             foreach ($transactions as $tx) {
-                $this->checkTransaction($tx);
-                $date = CarbonImmutable::createFromFormat('Y-m-d H:i:s', $tx['transactionDateTime'], 'Asia/Ho_Chi_Minh');
+                $date = $this->transactionTime($tx);
                 $inserted = DB::table('giao_dich_thanh_toan')->insertOrIgnore([
                     'id_thanh_toan' => $payment->id, 'ma_giao_dich' => $tx['reference'],
                     'so_tien' => $tx['amount'], 'ngay_giao_dich' => $date->toIso8601String(),
@@ -105,12 +106,24 @@ class PaymentLedger
         }, 3);
     }
 
-    private function checkTransaction(mixed $tx): void
+    private function transactionTime(mixed $tx): CarbonImmutable
     {
         abort_unless(is_array($tx) && is_int($tx['amount'] ?? null) && $tx['amount'] > 0
             && is_string($tx['reference'] ?? null) && trim($tx['reference']) !== '' && strlen($tx['reference']) <= 255
-            && is_string($tx['transactionDateTime'] ?? null)
-            && CarbonImmutable::canBeCreatedFromFormat($tx['transactionDateTime'], 'Y-m-d H:i:s'),
+            && is_string($tx['transactionDateTime'] ?? null),
             422, 'Thông tin giao dịch không hợp lệ.');
+
+        // Webhooks may use local wall time, while paymentRequests->get returns ISO 8601.
+        $value = $tx['transactionDateTime'];
+        $format = match (true) {
+            preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $value) === 1 => 'Y-m-d H:i:s',
+            preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-](?:(?:0\d|1[0-3]):[0-5]\d|14:00))$/D', $value) === 1 => str_contains($value, '.') ? 'Y-m-d\TH:i:s.uP' : 'Y-m-d\TH:i:sP',
+            default => abort(422, 'Định dạng thời gian giao dịch không hợp lệ.'),
+        };
+        $zone = new DateTimeZone('Asia/Ho_Chi_Minh');
+        $date = DateTimeImmutable::createFromFormat('!'.$format, $value, $zone);
+        abort_if($date === false || DateTimeImmutable::getLastErrors() !== false, 422, 'Thời gian giao dịch không hợp lệ.');
+
+        return CarbonImmutable::instance($date)->setTimezone($zone);
     }
 }

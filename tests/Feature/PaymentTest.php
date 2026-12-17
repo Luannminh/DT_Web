@@ -116,6 +116,36 @@ class PaymentTest extends TestCase
             'status' => $status, 'transactions' => $transactions]);
     }
 
+    public function test_reconciliation_accepts_payos_iso_timestamp_and_deduplicates_local_time_webhook(): void
+    {
+        $this->start();
+        $paidAt = now('Asia/Ho_Chi_Minh')->startOfSecond();
+        $tx = ['transactionDateTime' => $paidAt->toIso8601String()] + $this->tx();
+        $this->handler->append($this->remote('PAID', [$tx]));
+        $this->artisan('payos:sync', ['code' => (string) $this->code()])->assertSuccessful();
+        $this->assertDatabaseHas('don_hang', [
+            'trang_thai_thanh_toan' => 'PAID', 'ngay_thanh_toan' => $paidAt->toIso8601String(),
+            'trang_thai' => 'PENDING',
+        ]);
+        $this->postJson(self::HOOK, $this->payload(['transactionDateTime' => $paidAt->format('Y-m-d H:i:s')]))->assertOk();
+        $this->assertDatabaseHas('thanh_toan', ['trang_thai' => 'PAID', 'da_nhan' => 120000, 'can_doi_soat' => null]);
+        $this->assertDatabaseCount('giao_dich_thanh_toan', 1);
+        $this->assertDatabaseCount('lich_su_trang_thai_don_hang', 1);
+    }
+
+    public function test_webhook_interprets_utc_and_rejects_invalid_calendar_dates(): void
+    {
+        $this->start();
+        foreach (['2026-02-30T12:00:00+07:00', 'tomorrow', '2026-12-17T21:37:55+28:90'] as $invalid) {
+            $this->postJson(self::HOOK, $this->payload(['transactionDateTime' => $invalid]))->assertUnprocessable();
+        }
+        $this->assertDatabaseCount('giao_dich_thanh_toan', 0);
+        $paidAt = now('UTC')->startOfSecond();
+        $this->postJson(self::HOOK, $this->payload(['transactionDateTime' => $paidAt->toISOString()]))->assertOk();
+        $this->assertDatabaseHas('don_hang', ['trang_thai_thanh_toan' => 'PAID',
+            'ngay_thanh_toan' => $paidAt->setTimezone('Asia/Ho_Chi_Minh')->toIso8601String()]);
+    }
+
     public function test_concurrent_creation_claims_one_link_and_uses_trusted_return_url(): void
     {
         $this->handler->append(function () {

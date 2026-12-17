@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
+import usePaymentRefresh, { waitingForPayment } from '../hooks/usePaymentRefresh';
 import { requestMessage } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 
@@ -213,6 +214,9 @@ export default function AdminOperations({ resource, request, expire }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
+    const watchingOrder = resource === 'don-hang' && waitingForPayment(detail?.order);
+    const paymentRevision = usePaymentRefresh(resource === 'don-hang' && !busy
+        && (watchingOrder || result?.data.some(waitingForPayment)));
 
     function handleError(error) {
         if ([401, 403].includes(error.response?.status)) expire();
@@ -224,7 +228,7 @@ export default function AdminOperations({ resource, request, expire }) {
             .then(data => { setResult(data); if (page > data.last_page) setPage(data.last_page); })
             .catch(error => { if (!controller.signal.aborted) handleError(error); });
         return () => controller.abort();
-    }, [resource, page, query, status, revision]);
+    }, [resource, page, query, status, revision, paymentRevision]);
     useEffect(() => {
         setDetail(null);
         if (!id) return;
@@ -233,6 +237,14 @@ export default function AdminOperations({ resource, request, expire }) {
             .then(setDetail).catch(error => { if (!controller.signal.aborted) handleError(error); });
         return () => controller.abort();
     }, [resource, id, historyPage]);
+    useEffect(() => {
+        if (!paymentRevision || !watchingOrder || !id || busy || String(detail.order.id) !== id) return;
+        const controller = new AbortController();
+        request(`don-hang/${id}`, { signal: controller.signal })
+            .then(next => { if (!controller.signal.aborted) setDetail(next); })
+            .catch(error => { if (!controller.signal.aborted) handleError(error); });
+        return () => controller.abort();
+    }, [paymentRevision, watchingOrder, id, busy]);
     useEffect(() => {
         if (resource !== 'lo-hang' || !creating) return;
         const controller = new AbortController();

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
+import usePaymentRefresh, { waitingForPayment } from '../hooks/usePaymentRefresh';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import AddressFields, { addressLabel, Field, newAddress } from '../components/storefront/AddressFields';
@@ -238,13 +239,18 @@ export function CustomerAccount({ refreshCart }) {
 export function OrderPage({ code, success = false }) {
     const [data, setData] = useState(null);
     const [error, setError] = useState('');
+    const paymentRevision = usePaymentRefresh(waitingForPayment(data?.order));
     useEffect(() => {
         const controller = new AbortController();
-        shop(`don-hang/${encodeURIComponent(code)}`, { signal: controller.signal }).then(setData).catch(error => {
+        shop(`don-hang/${encodeURIComponent(code)}`, { signal: controller.signal }).then(next => {
+            if (controller.signal.aborted) return;
+            setData(next);
+            setError('');
+        }).catch(error => {
             if (!controller.signal.aborted) setError(requestMessage(error));
         });
         return () => controller.abort();
-    }, [code]);
+    }, [code, paymentRevision]);
 
     if (success && data && data.order.phuong_thuc_thanh_toan !== 'PAYOS') {
         return <main className="dt-order-success">

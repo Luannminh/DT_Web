@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class VoucherTest extends TestCase
@@ -56,8 +57,8 @@ class VoucherTest extends TestCase
             CREATE TABLE giao_dich_kho (id_bien_the, id_lo_hang, id_don_hang, id_quan_tri_vien, loai_giao_dich,
                 so_luong_thay_doi INTEGER, ton_truoc, ton_sau, ghi_chu);
             CREATE TABLE chi_tiet_don_hang (id INTEGER PRIMARY KEY, id_don_hang, id_bien_the, ten_san_pham,
-                ten_bien_the, ma_sku, don_vi_tinh, so_luong, don_gia, so_luong_quy_doi);
-            CREATE TABLE lich_su_trang_thai_don_hang (id INTEGER PRIMARY KEY, id_don_hang, id_quan_tri_vien, trang_thai, ghi_chu);
+                ten_bien_the, ma_sku, don_vi_tinh, so_luong, don_gia, so_luong_quy_doi, thanh_tien AS (so_luong * don_gia));
+            CREATE TABLE lich_su_trang_thai_don_hang (id INTEGER PRIMARY KEY, id_don_hang, id_quan_tri_vien, trang_thai, ghi_chu, ngay_tao);
             CREATE TABLE quan_tri_vien (id, ho_ten);
             CREATE TABLE hoa_don (id, id_don_hang);
         SQL);
@@ -249,6 +250,12 @@ class VoucherTest extends TestCase
         Http::assertSentCount(5);
     }
 
+<<<<<<< HEAD
+=======
+<<<<<<< Updated upstream
+    public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(): void
+=======
+>>>>>>> be-api-payment
     public function test_shipping_only_recalculates_the_discount_when_ghn_changes_its_fee(): void
     {
         $this->admin();
@@ -269,9 +276,16 @@ class VoucherTest extends TestCase
         $this->assertDatabaseHas('khuyen_mai', ['ma' => 'SHIP', 'so_lan_da_dung' => 1]);
     }
 
+<<<<<<< HEAD
     #[\PHPUnit\Framework\Attributes\TestWith([false, 114000])]
     #[\PHPUnit\Framework\Attributes\TestWith([true, 102000])]
     public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(bool $withShipping, int $total): void
+=======
+    #[TestWith([false, 114000])]
+    #[TestWith([true, 102000])]
+    public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(bool $withShipping, int $total): void
+>>>>>>> Stashed changes
+>>>>>>> be-api-payment
     {
         (require database_path('migrations/2026_12_17_130000_create_payments.php'))->up();
         $this->admin();
@@ -312,6 +326,19 @@ class VoucherTest extends TestCase
         $this->assertDatabaseCount('thanh_toan', 1);
         $this->assertDatabaseHas('khuyen_mai', ['so_lan_da_dung' => 1]);
         $this->postJson('/api/admin/don-hang/1/thu-cod')->assertConflict();
+        $gateway->shouldReceive('get')->once()->andReturnUsing(fn ($code) => [
+            'orderCode' => $code, 'amount' => $total, 'amountPaid' => $total, 'id' => 'test',
+            'status' => 'PAID', 'transactions' => [[
+                'reference' => 'test-iso', 'amount' => $total,
+                'transactionDateTime' => now('Asia/Ho_Chi_Minh')->toIso8601String(),
+            ]],
+        ]);
+        $this->artisan('payos:sync')->assertSuccessful();
+        $this->getJson('/api/cua-hang/don-hang/'.$result->json('order.ma_don_hang'))
+            ->assertOk()->assertJsonPath('order.trang_thai_thanh_toan', 'PAID');
+        $this->getJson('/api/admin/don-hang')->assertOk()->assertJsonPath('data.0.trang_thai_thanh_toan', 'PAID');
+        $this->getJson('/api/admin/don-hang/1')->assertOk()->assertJsonPath('order.trang_thai_thanh_toan', 'PAID')
+            ->assertJsonPath('payments.0.da_nhan', $total)->assertJsonCount(1, 'transactions');
         Http::assertSentCount(4);
     }
 
