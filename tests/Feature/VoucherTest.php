@@ -6,6 +6,7 @@ use App\Models\Administrator;
 use App\Services\StoreCart;
 use App\Services\StoreOtp;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -25,6 +26,7 @@ class VoucherTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['services.ghn.enabled' => false]);
         $this->travelTo(now()->setDate(2026, 6, 1));
         config(['database.default' => 'voucher_test', 'database.connections.voucher_test' => [
             'driver' => 'sqlite', 'database' => ':memory:',
@@ -35,6 +37,7 @@ class VoucherTest extends TestCase
                 muc_giam_toi_da INTEGER, gioi_han_su_dung INTEGER, so_lan_da_dung INTEGER DEFAULT 0,
                 ngay_bat_dau TEXT, ngay_ket_thuc TEXT, dang_hoat_dong INTEGER DEFAULT 1, ngay_cap_nhat TEXT);
             CREATE TABLE don_hang (id INTEGER PRIMARY KEY, ma_don_hang TEXT UNIQUE, id_khach_hang, ten_khach_hang,
+                tinh_thanh, phuong_xa, ghn_province_id INTEGER, ghn_ward_id INTEGER,
                 sdt_khach_hang, email_khach_hang, dia_chi_giao_hang, tien_hang, id_khuyen_mai INTEGER, ma_khuyen_mai,
                 tien_giam_gia, phi_van_chuyen, phuong_thuc_thanh_toan, ngay_tao, ngay_cap_nhat, ngay_huy, ly_do_huy,
                 trang_thai DEFAULT 'PENDING', trang_thai_thanh_toan DEFAULT 'UNPAID',
@@ -60,12 +63,12 @@ class VoucherTest extends TestCase
         Sanctum::actingAs($admin, ['admin']);
     }
 
-    private function cart(): void
+    private function cart(int $price = 100000): void
     {
         $this->withSession(['store.cart' => ['1:LE' => ['quantity' => 1]]]);
         $this->partialMock(StoreCart::class)->shouldReceive('present')->andReturn(collect([[
-            'variant_id' => 1, 'quantity' => 1, 'factor' => 1, 'stock' => 2, 'price' => 100000,
-            'subtotal' => 100000, 'name' => 'A', 'variant' => 'B', 'sku' => 'C', 'label' => 'LE',
+            'variant_id' => 1, 'quantity' => 1, 'factor' => 1, 'stock' => 2, 'weight_grams' => 250, 'price' => $price,
+            'subtotal' => $price, 'name' => 'A', 'variant' => 'B', 'sku' => 'C', 'label' => 'LE',
         ]]));
     }
 
@@ -101,6 +104,98 @@ class VoucherTest extends TestCase
             $this->patchJson(self::ADMIN.'/1', [$key => self::VOUCHER[$key] ?? ($key === 'dang_hoat_dong' ? true : 0)])->assertOk();
         }
         $this->assertDatabaseHas('khuyen_mai', ['so_lan_da_dung' => 0]);
+    }
+
+    private function fakeGhn(): void
+    {
+        config(['services.ghn.enabled' => true, 'services.ghn.token' => 'test', 'services.ghn.shop_id' => 9]);
+        Http::preventStrayRequests();
+        Http::fake([
+            '*/province/all?*' => Http::response(['code' => 200, 'data' => [['_id' => 10, 'name' => 'Hồ Chí Minh']]]),
+            '*/ward/all-by-province-id?*' => Http::response(['code' => 200, 'data' => [['_id' => 20, 'name' => 'Phường Vũng Tàu']]]),
+            '*/shipping-order/fee' => Http::sequence()
+                ->push(['code' => 200, 'data' => ['total' => 23100]])
+                ->push(['code' => 200, 'data' => ['total' => 24000]])
+                ->push(['code' => 200, 'data' => ['total' => 24000]]),
+        ]);
+    }
+
+    public function test_free_shipping_uses_subtotal_before_discount_and_ghn_still_requires_an_address(): void
+    {
+        $this->admin();
+        $this->cart(1_000_000);
+        $this->postJson(self::ADMIN, self::VOUCHER)->assertCreated();
+        $this->postJson(self::PLACE.'/bao-gia', self::CART)
+            ->assertJsonPath('discounted_subtotal', 990000)->assertJsonPath('shipping', ['standard' => 0]);
+
+        $this->fakeGhn();
+        $this->postJson(self::PLACE.'/bao-gia', self::CART)->assertJsonPath('shipping', []);
+        Http::assertNothingSent();
+        $this->postJson(self::PLACE.'/bao-gia', self::CART + [
+            'address' => '15 Thùy Vân', 'province_id' => 10, 'ward_id' => 20,
+        ])->assertJsonPath('shipping', ['standard' => 0]);
+    }
+
+    public function test_ghn_requotes_before_placing_a_discounted_order(): void
+    {
+        $this->admin();
+        $this->cart();
+        $this->mock(StoreOtp::class)->shouldIgnoreMissing();
+        $this->postJson(self::ADMIN, self::VOUCHER)->assertCreated();
+        $this->fakeGhn();
+        $this->postJson(self::PLACE.'/bao-gia', self::CART)->assertJsonPath('shipping', []);
+        Http::assertNothingSent();
+        $this->getJson(self::PLACE.'/khu-vuc')->assertJsonPath('areas.10', 'Hồ Chí Minh');
+        $data = self::CART + ['address' => '15 Thùy Vân', 'province_id' => 10, 'ward_id' => 20];
+        $this->postJson(self::PLACE.'/bao-gia', ['ward_id' => 21] + $data)->assertJsonValidationErrors('ward_id');
+        $this->postJson(self::PLACE.'/bao-gia', $data)->assertJsonPath('shipping.standard', 23100);
+        $address = '15 Thùy Vân, Phường Vũng Tàu, Hồ Chí Minh';
+        Http::assertSent(fn ($request) => $request->method() === 'POST' && $request->hasHeader('ShopId', '9')
+            && $request->hasHeader('Token', 'test') && $request['weight'] === 250 && $request['to_address_v2'] === $address
+            && $request['is_new_to_address'] && $request['to_ward_id_v2'] === 20);
+        $order = $data + ['name' => 'Test', 'phone' => '0900000000', 'payment' => 'COD',
+            'request_id' => (string) Str::uuid(), 'shipping' => 'standard', 'expected_total' => 114000];
+        $this->postJson(self::PLACE, ['expected_total' => 113100] + $order)->assertJsonValidationErrors('expected_total');
+        $this->assertDatabaseCount('don_hang', 0);
+        $this->assertDatabaseHas('khuyen_mai', ['so_lan_da_dung' => 0]);
+        $this->postJson(self::PLACE, $order)->assertCreated()->assertJsonPath('order.tong_tien', 114000);
+        $this->assertDatabaseHas('don_hang', [
+            'dia_chi_giao_hang' => $address, 'phi_van_chuyen' => 24000, 'ghn_province_id' => 10,
+            'ghn_ward_id' => 20, 'tinh_thanh' => 'Hồ Chí Minh', 'phuong_xa' => 'Phường Vũng Tàu',
+        ]);
+        $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
+        $this->postJson(self::PLACE, $order)->assertCreated();
+        Http::assertSentCount(5);
+    }
+
+    public function test_checkout_only_saves_the_new_default_once_after_matching_the_price(): void
+    {
+        DB::unprepared(<<<'SQL'
+            CREATE TABLE khach_hang (id INTEGER PRIMARY KEY, ho_ten, email, so_dien_thoai, diem_tich_luy, dang_hoat_dong);
+            INSERT INTO khach_hang VALUES (1, 'An', NULL, '0900000000', 0, 1);
+            CREATE TABLE dia_chi_khach_hang (id INTEGER PRIMARY KEY, id_khach_hang, dia_chi, ten_nguoi_nhan,
+                so_dien_thoai, tinh_thanh, phuong_xa, la_mac_dinh, ghn_province_id, ghn_ward_id);
+            INSERT INTO dia_chi_khach_hang (id_khach_hang, dia_chi, la_mac_dinh) VALUES (1, 'Cũ', 1);
+            CREATE TABLE gio_hang (id INTEGER PRIMARY KEY, id_khach_hang INTEGER UNIQUE, ngay_cap_nhat);
+            INSERT INTO gio_hang VALUES (1, 1, NULL);
+            CREATE TABLE chi_tiet_gio_hang (id_gio_hang, id_bien_the INTEGER, don_vi_tinh, so_luong);
+            INSERT INTO chi_tiet_gio_hang VALUES (1, 1, 'LE', 1);
+        SQL);
+        $this->cart();
+        $this->withSession(['store.customer_id' => 1]);
+        $order = ['items' => ['1:LE'], 'name' => 'An', 'phone' => '0900000000', 'payment' => 'COD',
+            'request_id' => (string) Str::uuid(), 'shipping' => 'standard', 'expected_total' => 120000,
+            'save_address' => true, 'make_default' => true, 'address' => '15 Thùy Vân',
+            'phuong_xa' => 'Phường Vũng Tàu', 'tinh_thanh' => 'Hồ Chí Minh'];
+        $this->postJson(self::PLACE, ['expected_total' => 2000] + $order)->assertJsonValidationErrors('expected_total');
+        $this->assertDatabaseCount('dia_chi_khach_hang', 1);
+        $this->postJson(self::PLACE, $order)->assertCreated();
+        $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
+        $this->postJson(self::PLACE, $order)->assertCreated();
+        $this->assertDatabaseCount('dia_chi_khach_hang', 2);
+        $this->assertDatabaseHas('dia_chi_khach_hang', ['dia_chi' => 'Cũ', 'la_mac_dinh' => 0]);
+        $this->assertDatabaseHas('dia_chi_khach_hang', ['dia_chi' => '15 Thùy Vân', 'la_mac_dinh' => 1]);
+        $this->assertDatabaseHas('don_hang', ['dia_chi_giao_hang' => '15 Thùy Vân, Phường Vũng Tàu, Hồ Chí Minh']);
     }
 
     public function test_order_rollback_retry_and_cancellation(): void

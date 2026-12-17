@@ -14,6 +14,14 @@ return [
     |
     */
 
+    'ghn' => [
+        'enabled' => env('GHN_ENABLED', false),
+        'sandbox' => env('GHN_SANDBOX', true),
+        'token' => env('GHN_TOKEN'),
+        'shop_id' => (int) env('GHN_SHOP_ID'),
+        'unit_weight' => (int) env('GHN_DEFAULT_UNIT_WEIGHT_GRAMS', 0),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

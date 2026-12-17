@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import Icon from '../components/Icon';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
-import { ErrorMessage, Field, ShopHeading } from './ShoppingPages';
+import AddressFields, { addressLabel, Field, newAddress } from '../components/storefront/AddressFields';
+import { ErrorMessage, ShopHeading } from './ShoppingPages';
 
 const statusLabels = {
     PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', PROCESSING: 'Đang chuẩn bị',
@@ -61,7 +62,6 @@ export function CustomerLogin({ refreshCart }) {
     </main>;
 }
 
-const emptyAddress = { ten_nguoi_nhan: '', so_dien_thoai: '', dia_chi: '', la_mac_dinh: false };
 const accountSections = {
     'tong-quan': 'Tổng quan', 'don-hang': 'Đơn hàng của tôi', 'dia-chi': 'Sổ địa chỉ', 'diem-thuong': 'Lịch sử điểm thưởng',
 };
@@ -185,7 +185,7 @@ export function CustomerAccount({ refreshCart }) {
                         <h2>Địa chỉ giao hàng</h2>
                         {data.addresses.map(item => <div className="dt-address-row" key={item.id}>
                             <strong>{item.ten_nguoi_nhan}</strong>{item.la_mac_dinh && <small> · Mặc định</small>}
-                            <p>{item.dia_chi} · {item.so_dien_thoai}</p>
+                            <p>{addressLabel(item)} · {item.so_dien_thoai}</p>
                             <button className="dt-text-button" type="button" onClick={() => setAddress(item)}>Sửa</button>
                         </div>)}
                         {data.addresses.length === 0 && <p>Chưa có địa chỉ.</p>}
@@ -194,16 +194,14 @@ export function CustomerAccount({ refreshCart }) {
                             const { id, ...payload } = address;
                             act(id ? `dia-chi/${id}` : 'dia-chi', id ? 'patch' : 'post', payload, 'Đã lưu địa chỉ.');
                         }}>
-                            <Field label="Tên người nhận" required value={address.ten_nguoi_nhan} onChange={event => setAddress({ ...address, ten_nguoi_nhan: event.target.value })} />
-                            <Field label="Số điện thoại" type="tel" required pattern="0[0-9]{9}" value={address.so_dien_thoai} onChange={event => setAddress({ ...address, so_dien_thoai: event.target.value })} />
-                            <Field label="Địa chỉ" required value={address.dia_chi} onChange={event => setAddress({ ...address, dia_chi: event.target.value })} />
+                            <AddressFields value={address} onChange={setAddress} ghn={data.ghn} disabled={busy} />
                             <label className="dt-shop-option"><input type="checkbox" checked={address.la_mac_dinh} onChange={event => setAddress({ ...address, la_mac_dinh: event.target.checked })} /> Đặt làm địa chỉ mặc định</label>
-                            <button className="dt-button" disabled={busy}>Lưu địa chỉ</button>
+                            <button className="dt-button" disabled={busy || (data.ghn && !address.ghn_ward_id)}>Lưu địa chỉ</button>
                             <button className="dt-outline-button" type="button" onClick={() => setAddress(null)}>Hủy</button>
                             {address.id && <button className="dt-text-button" disabled={busy} type="button" onClick={() => {
                                 if (window.confirm('Xóa địa chỉ giao hàng này?')) act(`dia-chi/${address.id}`, 'delete', null, 'Đã xóa địa chỉ.');
                             }}>Xóa địa chỉ</button>}
-                        </form> : <button type="button" className="dt-outline-button" onClick={() => setAddress({ ...emptyAddress, ten_nguoi_nhan: data.customer.ho_ten, so_dien_thoai: data.customer.so_dien_thoai ?? '' })}>Thêm địa chỉ</button>}
+                        </form> : <button type="button" className="dt-outline-button" onClick={() => setAddress(newAddress(data.customer))}>Thêm địa chỉ</button>}
                     </section>}
                     {section === 'don-hang' && <section className="dt-shop-card dt-shop-form">
                         <form className="dt-account-search" role="search" key={query} onSubmit={event => {

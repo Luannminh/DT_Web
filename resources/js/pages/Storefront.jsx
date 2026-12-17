@@ -155,7 +155,8 @@ export default function Storefront() {
                 <HomePage products={products} categories={categories} status={status} onShop={openCatalog} onProductAction={orderProduct} />
             )}
             {screen === '/gio-hang' && <CartPage cart={cart} cartError={cartError} changeCart={changeCart} />}
-            {screen === '/dat-hang' && <CheckoutPage key={search} customer={cart?.customer} refreshCart={refreshCart} />}
+            {screen === '/dat-hang' && !cart && !cartError && <p className="dt-shell" role="status">Đang tải giỏ hàng…</p>}
+            {screen === '/dat-hang' && (cart || cartError) && <CheckoutPage key={search} customer={cart?.customer} refreshCart={refreshCart} />}
             {screen === '/dang-nhap' && <CustomerLogin refreshCart={refreshCart} />}
             {screen === '/tai-khoan' && <CustomerAccount refreshCart={refreshCart} />}
             {orderRoute && <OrderPage key={orderRoute.params.code} code={orderRoute.params.code} />}

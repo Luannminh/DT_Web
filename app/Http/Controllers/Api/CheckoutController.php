@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Services\DeliveryAddress;
+use App\Services\GhnShipping;
 use App\Services\StoreCart;
 use App\Services\StoreOtp;
 use App\Services\VoucherService;
@@ -13,7 +15,24 @@ use Illuminate\Validation\ValidationException;
 
 class CheckoutController
 {
-    public function __construct(private VoucherService $vouchers) {}
+    private const FREE_SHIPPING_THRESHOLD = 1_000_000;
+
+    public function __construct(
+        private VoucherService $vouchers,
+        private GhnShipping $ghn,
+        private DeliveryAddress $addresses,
+    ) {}
+
+    public function areas(Request $request): array
+    {
+        $data = $request->validate(['province_id' => 'sometimes|integer|min:1']);
+        $province = $data['province_id'] ?? null;
+        if ($province && ! isset($this->ghn->areas()[$province])) {
+            throw ValidationException::withMessages(['province_id' => 'Tỉnh/thành không hợp lệ.']);
+        }
+
+        return ['areas' => $this->ghn->areas($province)];
+    }
 
     public function checkVoucher(Request $request, StoreCart $cart): array
     {
@@ -24,13 +43,25 @@ class CheckoutController
 
     public function quote(Request $request, StoreCart $cart): array
     {
-        $data = $request->validate($this->selectionRules());
+        $withAddress = $this->ghn->enabled() && $request->hasAny(['address', 'province_id', 'ward_id']);
+        $data = $request->validate($this->selectionRules() + ($withAddress ? $this->addresses->rules() : []));
         $items = $this->selection($cart->storedItems($request, $cart->customer($request)), $data['items']);
 
-        $summary = $this->summary($cart->present($items), $data['ma_khuyen_mai'] ?? null);
+        $lines = $cart->present($items);
+        $summary = $this->summary($lines, $data['ma_khuyen_mai'] ?? null);
+        $fee = null;
+        if ($withAddress) {
+            $cart->checkStock($lines);
+            $address = $this->addresses->resolve($data);
+            $fee = $this->ghn->fee($this->addresses->full($address), $address['ghn_ward_id'], $this->ghn->weight($lines));
+        }
         unset($summary['id_khuyen_mai']);
 
-        return $summary;
+        return $summary + [
+            'items' => $lines->values(),
+            'ghn' => $this->ghn->enabled(),
+            'shipping' => $this->shippingRates($summary['subtotal'], $fee),
+        ];
     }
 
     public function sendCode(Request $request, StoreOtp $otp, StoreCart $cart)
@@ -40,24 +71,63 @@ class CheckoutController
         $items = $this->selection($cart->storedItems($request, null), $data['items']);
         $cart->checkStock($cart->present($items));
 
+        $this->addresses->resolve($data);
+
         return response()->json($otp->issue($request, 'checkout', $data['phone']))->header('Cache-Control', 'no-store');
     }
 
     public function place(Request $request, StoreCart $cart, StoreOtp $otp)
     {
         $data = $request->validate($this->deliveryRules() + $this->selectionRules() + [
-            'shipping' => 'required|in:standard,express',
+            'shipping' => $this->ghn->enabled() ? 'required|in:standard' : 'required|in:standard,express',
             'payment' => 'required|in:COD',
             'otp' => 'nullable|digits:6',
             'request_id' => 'required|uuid',
             'expected_total' => 'required|integer|min:0',
+            'save_address' => 'sometimes|boolean',
+            'make_default' => 'sometimes|boolean',
         ]);
         $customer = $cart->customer($request);
         $actor = $customer ? 'customer:'.$customer->id : 'guest:'.$request->session()->getId();
         $code = 'DH'.strtoupper(substr(hash_hmac('sha256', $actor.'|'.$data['request_id'], config('app.key')), 0, 24));
-        $order = DB::transaction(function () use ($request, $data, $cart, $otp, $customer, $code) {
+
+        // A completed GHN order can be retried after the cart was emptied.
+        $order = $this->ghn->enabled()
+            ? DB::table('don_hang')->where('ma_don_hang', $code)->first($this->orderFields())
+            : null;
+        $order ??= $this->createOrder($request, $cart, $otp, $customer, $data, $code);
+
+        if ($customer === null) {
+            if (! $request->session()->has('store.orders.'.$code)) {
+                $request->session()->put('store.cart', $cart->storedItems($request, null)->except($data['items'])->all());
+                $request->session()->put('store.orders.'.$code, true);
+            }
+            $otp->forget($request, 'checkout');
+        }
+
+        return response()->json(['order' => $order], 201);
+    }
+
+    private function createOrder(Request $request, StoreCart $cart, StoreOtp $otp, ?object $customer, array $data, string $code): object
+    {
+        // Keep network calls outside stock locks.
+        $address = $this->addresses->resolve($data);
+        $fullAddress = $this->addresses->full($address);
+        $weight = $fee = null;
+        if ($this->ghn->enabled()) {
+            $items = $this->selection($cart->storedItems($request, $customer), $data['items']);
+            $lines = $cart->present($items);
+            $cart->checkStock($lines);
+            $weight = $this->ghn->weight($lines);
+            $fee = $this->ghn->fee($fullAddress, $address['ghn_ward_id'], $weight);
+        }
+
+        return DB::transaction(function () use (
+            $request, $data, $cart, $otp, $customer, $code, $weight, $fee, $address, $fullAddress
+        ) {
             $cartId = $customer ? $cart->cartId($customer->id) : null;
             $orders = DB::table('don_hang')->where('ma_don_hang', $code);
+            // Another session may have placed the order while GHN was responding.
             if ($existing = $orders->first($this->orderFields())) {
                 return $existing;
             }
@@ -69,18 +139,29 @@ class CheckoutController
             $lines = $cart->present($stored, lock: true);
             $cart->checkStock($lines);
             $summary = $this->summary($lines, $data['ma_khuyen_mai'] ?? null, redeem: true);
-            $shipping = $summary['shipping'][$data['shipping']] ?? null;
-            if ($shipping === null || $summary['discounted_subtotal'] + $shipping !== (int) $data['expected_total']) {
+            $shipping = $this->shippingRates($summary['subtotal'], $fee)[$data['shipping']] ?? null;
+            if (($weight !== null && $this->ghn->weight($lines) !== $weight)
+                || $shipping === null || $summary['discounted_subtotal'] + $shipping !== (int) $data['expected_total']) {
                 throw ValidationException::withMessages(['expected_total' => 'Giá hoặc phí giao hàng đã thay đổi. Vui lòng kiểm tra lại.']);
             }
 
+            if ($customer && ($data['save_address'] ?? false)) {
+                $this->addresses->write($customer->id, null, $address + [
+                    'ten_nguoi_nhan' => $data['name'], 'so_dien_thoai' => $data['phone'],
+                    'la_mac_dinh' => $data['make_default'] ?? false,
+                ]);
+            }
             $orderId = DB::table('don_hang')->insertGetId([
                 'ma_don_hang' => $code,
                 'id_khach_hang' => $customer?->id,
                 'ten_khach_hang' => $data['name'],
                 'sdt_khach_hang' => $data['phone'],
                 'email_khach_hang' => $data['email'] ?? null,
-                'dia_chi_giao_hang' => $data['address'],
+                'dia_chi_giao_hang' => $fullAddress,
+                'tinh_thanh' => $address['tinh_thanh'],
+                'phuong_xa' => $address['phuong_xa'],
+                'ghn_province_id' => $address['ghn_province_id'] ?? null,
+                'ghn_ward_id' => $address['ghn_ward_id'] ?? null,
                 'tien_hang' => $summary['subtotal'],
                 'id_khuyen_mai' => $summary['id_khuyen_mai'],
                 'ma_khuyen_mai' => $summary['ma_khuyen_mai'],
@@ -110,16 +191,6 @@ class CheckoutController
 
             return $orders->first($this->orderFields());
         }, 3);
-        if ($customer === null) {
-            $items = $cart->storedItems($request, null);
-            if (! $request->session()->has('store.orders.'.$code)) {
-                $request->session()->put('store.cart', $items->except($data['items'])->all());
-            }
-            $request->session()->put('store.orders.'.$code, true);
-            $otp->forget($request, 'checkout');
-        }
-
-        return response()->json(['order' => $order], 201);
     }
 
     public function index(Request $request, StoreCart $cart)
@@ -220,8 +291,7 @@ class CheckoutController
 
         return $voucher + [
             'discounted_subtotal' => $subtotal - $voucher['tien_giam_gia'],
-            'items' => $lines->values(), 'subtotal' => $subtotal,
-            'shipping' => $subtotal >= 1000000 ? ['standard' => 0] : ['standard' => 20000, 'express' => 30000],
+            'subtotal' => $subtotal,
         ];
     }
 
@@ -234,10 +304,22 @@ class CheckoutController
         ];
     }
 
+    private function shippingRates(int $subtotal, ?int $ghnFee): array
+    {
+        if ($this->ghn->enabled() && $ghnFee === null) {
+            return [];
+        }
+        if ($subtotal >= self::FREE_SHIPPING_THRESHOLD) {
+            return ['standard' => 0];
+        }
+
+        return $ghnFee !== null ? ['standard' => $ghnFee] : ['standard' => 20000, 'express' => 30000];
+    }
+
     private function deliveryRules(): array
     {
-        return [
-            'address' => 'required|string|max:1000', 'name' => 'required|string|max:255',
+        return $this->addresses->rules() + [
+            'name' => 'required|string|max:255',
             'phone' => ['required', CustomerController::PHONE_RULE], 'email' => 'nullable|email|max:255',
         ];
     }

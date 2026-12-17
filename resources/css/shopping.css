@@ -41,7 +41,6 @@
 .dt-checkout-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: clamp(12px, 3vw, 28px); align-items: start; }
 .dt-shop-form { padding: clamp(15px, 3vw, 24px); }
 .dt-shop-form h2 { margin: 0 0 15px; font: 700 23px/1.25 Lora, Georgia, serif; }
-.dt-shop-form form + form { margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--dt-line); }
 .dt-shop-form legend { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
 .dt-shop-form fieldset { margin: 14px 0; }
 .dt-shop-option { display: block; margin-bottom: 7px; }
@@ -83,6 +82,9 @@
 .dt-account-history ol { margin-bottom: 0; padding-left: 22px; }
 .dt-account-history li { padding-block: 5px; }
 .dt-account-history time { margin-left: 9px; color: var(--dt-muted); }
+.dt-address-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0 14px; }
+.dt-address-pair > *, .dt-shop-field { min-width: 0; }
+.dt-address-note { color: var(--dt-muted); margin: 0 0 12px; font-size: .94rem; }
 .dt-address-row { margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--dt-line); }
 .dt-address-row p { margin: 2px 0; }
 .dt-page-controls { display: flex; align-items: center; justify-content: center; gap: 9px; }
