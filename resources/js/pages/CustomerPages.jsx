@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
+import usePaymentRefresh, { waitingForPayment } from '../hooks/usePaymentRefresh';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
-import { ErrorMessage, Field, ShopHeading } from './ShoppingPages';
+import AddressFields, { addressLabel, Field, newAddress } from '../components/storefront/AddressFields';
+import { ErrorMessage, ShopHeading } from './ShoppingPages';
 
 const statusLabels = {
     PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', PROCESSING: 'Đang chuẩn bị',
@@ -61,7 +63,6 @@ export function CustomerLogin({ refreshCart }) {
     </main>;
 }
 
-const emptyAddress = { ten_nguoi_nhan: '', so_dien_thoai: '', dia_chi: '', la_mac_dinh: false };
 const accountSections = {
     'tong-quan': 'Tổng quan', 'don-hang': 'Đơn hàng của tôi', 'dia-chi': 'Sổ địa chỉ', 'diem-thuong': 'Lịch sử điểm thưởng',
 };
@@ -185,7 +186,7 @@ export function CustomerAccount({ refreshCart }) {
                         <h2>Địa chỉ giao hàng</h2>
                         {data.addresses.map(item => <div className="dt-address-row" key={item.id}>
                             <strong>{item.ten_nguoi_nhan}</strong>{item.la_mac_dinh && <small> · Mặc định</small>}
-                            <p>{item.dia_chi} · {item.so_dien_thoai}</p>
+                            <p>{addressLabel(item)} · {item.so_dien_thoai}</p>
                             <button className="dt-text-button" type="button" onClick={() => setAddress(item)}>Sửa</button>
                         </div>)}
                         {data.addresses.length === 0 && <p>Chưa có địa chỉ.</p>}
@@ -194,16 +195,14 @@ export function CustomerAccount({ refreshCart }) {
                             const { id, ...payload } = address;
                             act(id ? `dia-chi/${id}` : 'dia-chi', id ? 'patch' : 'post', payload, 'Đã lưu địa chỉ.');
                         }}>
-                            <Field label="Tên người nhận" required value={address.ten_nguoi_nhan} onChange={event => setAddress({ ...address, ten_nguoi_nhan: event.target.value })} />
-                            <Field label="Số điện thoại" type="tel" required pattern="0[0-9]{9}" value={address.so_dien_thoai} onChange={event => setAddress({ ...address, so_dien_thoai: event.target.value })} />
-                            <Field label="Địa chỉ" required value={address.dia_chi} onChange={event => setAddress({ ...address, dia_chi: event.target.value })} />
+                            <AddressFields value={address} onChange={setAddress} ghn={data.ghn} disabled={busy} />
                             <label className="dt-shop-option"><input type="checkbox" checked={address.la_mac_dinh} onChange={event => setAddress({ ...address, la_mac_dinh: event.target.checked })} /> Đặt làm địa chỉ mặc định</label>
-                            <button className="dt-button" disabled={busy}>Lưu địa chỉ</button>
+                            <button className="dt-button" disabled={busy || (data.ghn && !address.ghn_ward_id)}>Lưu địa chỉ</button>
                             <button className="dt-outline-button" type="button" onClick={() => setAddress(null)}>Hủy</button>
                             {address.id && <button className="dt-text-button" disabled={busy} type="button" onClick={() => {
                                 if (window.confirm('Xóa địa chỉ giao hàng này?')) act(`dia-chi/${address.id}`, 'delete', null, 'Đã xóa địa chỉ.');
                             }}>Xóa địa chỉ</button>}
-                        </form> : <button type="button" className="dt-outline-button" onClick={() => setAddress({ ...emptyAddress, ten_nguoi_nhan: data.customer.ho_ten, so_dien_thoai: data.customer.so_dien_thoai ?? '' })}>Thêm địa chỉ</button>}
+                        </form> : <button type="button" className="dt-outline-button" onClick={() => setAddress(newAddress(data.customer))}>Thêm địa chỉ</button>}
                     </section>}
                     {section === 'don-hang' && <section className="dt-shop-card dt-shop-form">
                         <form className="dt-account-search" role="search" key={query} onSubmit={event => {
@@ -237,18 +236,23 @@ export function CustomerAccount({ refreshCart }) {
     </main>;
 }
 
-export function OrderPage({ code, success }) {
+export function OrderPage({ code, success = false }) {
     const [data, setData] = useState(null);
     const [error, setError] = useState('');
+    const paymentRevision = usePaymentRefresh(waitingForPayment(data?.order));
     useEffect(() => {
         const controller = new AbortController();
-        shop(`don-hang/${encodeURIComponent(code)}`, { signal: controller.signal }).then(setData).catch(error => {
+        shop(`don-hang/${encodeURIComponent(code)}`, { signal: controller.signal }).then(next => {
+            if (controller.signal.aborted) return;
+            setData(next);
+            setError('');
+        }).catch(error => {
             if (!controller.signal.aborted) setError(requestMessage(error));
         });
         return () => controller.abort();
-    }, [code]);
+    }, [code, paymentRevision]);
 
-    if (success && data) {
+    if (success && data && data.order.phuong_thuc_thanh_toan !== 'PAYOS') {
         return <main className="dt-order-success">
             <span className="dt-success-check"><Icon name="check" /></span>
             <h1>Đặt hàng thành công!</h1>
@@ -266,8 +270,14 @@ export function OrderPage({ code, success }) {
             {data && <section className="dt-shop-card dt-shop-form dt-shop-narrow">
                 <h2>#{data.order.ma_don_hang}</h2>
                 <p role="status">{statusLabels[data.order.trang_thai]}</p>
+                {data.order.phuong_thuc_thanh_toan === 'PAYOS' && <p>
+                    payOS · {data.order.trang_thai_thanh_toan === 'PAID' ? 'Đã thanh toán' : 'Chưa xác nhận thanh toán'}<br />
+                    <Link className="dt-outline-button" to={'/thanh-toan/' + code}>Xem thanh toán</Link>
+                </p>}
                 {data.items.map(item => <p className="dt-order-line" key={item.id}><span>{item.ten_san_pham} · {item.ten_bien_the} × {item.so_luong}</span><strong>{formatPrice(item.thanh_tien)}</strong></p>)}
-                <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{formatPrice(data.order.phi_van_chuyen)}</strong></p>
+                {data.order.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm tiền hàng {data.order.ma_khuyen_mai}</span><strong>−{formatPrice(data.order.tien_giam_gia)}</strong></p>}
+                <p className="dt-order-line"><span>Phí vận chuyển</span><strong>{formatPrice(Number(data.order.phi_van_chuyen) + Number(data.order.tien_giam_van_chuyen ?? 0))}</strong></p>
+                {data.order.tien_giam_van_chuyen > 0 && <p className="dt-order-line"><span>Giảm phí vận chuyển {data.order.ma_khuyen_mai_van_chuyen}</span><strong>−{formatPrice(data.order.tien_giam_van_chuyen)}</strong></p>}
                 <p className="dt-order-line"><strong>Tổng cộng</strong><strong className="dt-money">{formatPrice(data.order.tong_tien)}</strong></p>
                 {data.history.length > 0 && <section className="dt-account-history">
                     <h2>Lịch sử đơn hàng</h2>

@@ -2,6 +2,8 @@
 
 Dự án sử dụng Laravel kết hợp React.js và Blade trong cùng một project. PostgreSQL được sử dụng để phát triển và kiểm thử trên máy local; Supabase là cơ sở dữ liệu dự kiến sử dụng khi triển khai online.
 
+Xem [hướng dẫn thanh toán COD và payOS](docs/payos.md) để chuẩn bị schema cửa hàng, cấu hình webhook, chạy đối soát và kiểm thử bằng mock.
+
 ## 1. Công nghệ sử dụng
 
 | Thành phần | Công nghệ |

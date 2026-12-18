@@ -5,6 +5,7 @@ import Icon from '../components/Icon';
 import { requestMessage } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import AdminOperations, { operations } from './AdminOperations';
+import AdminVouchers from './AdminVouchers';
 import '../../css/admin.css';
 
 const configurations = {
@@ -34,6 +35,11 @@ const configurations = {
     },
 };
 
+const pages = {
+    ...configurations,
+    ...operations,
+    'khuyen-mai': { title: 'Voucher', icon: 'ticket' },
+};
 const tokenKey = 'dtnest.admin.token';
 
 function adminRequest(token, path, options = {}) {
@@ -274,7 +280,8 @@ export default function Admin() {
             navigate('/admin/san-pham', { replace: true });
         }} />;
     }
-    if (!configurations[page] && !operations[page]) return <Navigate to="/admin/san-pham" replace />;
+    if (!Object.hasOwn(pages, page)) return <Navigate to="/admin/san-pham" replace />;
+    const ManagementPage = page === 'khuyen-mai' ? AdminVouchers : AdminOperations;
 
     return <div className="adm-shell">
         <header className="adm-top"><AdminBrand /><div><strong>{admin?.ho_ten ?? 'Admin'}</strong><button type="button" className="adm-neutral" onClick={async () => {
@@ -287,13 +294,13 @@ export default function Admin() {
             }
         }}>Đăng xuất</button></div></header>
         <nav className="adm-sidebar" aria-label="Quản lý cửa hàng">
-            {Object.entries({ ...configurations, ...operations }).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
+            {Object.entries(pages).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
         </nav>
         <main className="adm-main">
             {error && <p className="adm-error" role="alert">{error}</p>}
-            {!admin ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : operations[page]
-                ? <AdminOperations key={page} resource={page} request={(path, options) => adminRequest(token, path, options)} expire={expire} />
-                : <AdminCatalog key={page} token={token} resource={page} expire={expire} />}
+            {!admin ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : configurations[page]
+                ? <AdminCatalog key={page} token={token} resource={page} expire={expire} />
+                : <ManagementPage key={page} resource={page} request={(path, options) => adminRequest(token, path, options)} expire={expire} />}
         </main>
     </div>;
 }

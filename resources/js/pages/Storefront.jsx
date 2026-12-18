@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
 import HomePage from './HomePage';
@@ -14,12 +14,15 @@ import { catalogUrl, formatPrice, productCategories, productUrl } from '../store
 import '../../css/storefront.css';
 import '../../css/shopping.css';
 
+const PaymentPage = lazy(() => import('./PaymentPage'));
+
 export default function Storefront() {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
     const isCatalog = pathname === '/san-pham' || pathname === '/san-pham/';
     const detailRoute = useMatch('/san-pham/:slug');
     const orderRoute = useMatch('/don-hang/:code');
+    const paymentRoute = useMatch('/thanh-toan/:code');
     const successRoute = useMatch('/dat-hang/thanh-cong/:code');
     const screen = pathname.replace(/\/$/, '') || '/';
     const [catalog, setCatalog] = useState({ products: [], status: 'loading' });
@@ -155,10 +158,14 @@ export default function Storefront() {
                 <HomePage products={products} categories={categories} status={status} onShop={openCatalog} onProductAction={orderProduct} />
             )}
             {screen === '/gio-hang' && <CartPage cart={cart} cartError={cartError} changeCart={changeCart} />}
-            {screen === '/dat-hang' && <CheckoutPage key={search} customer={cart?.customer} refreshCart={refreshCart} />}
+            {screen === '/dat-hang' && !cart && !cartError && <p className="dt-shell" role="status">Đang tải giỏ hàng…</p>}
+            {screen === '/dat-hang' && (cart || cartError) && <CheckoutPage key={search} customer={cart?.customer} refreshCart={refreshCart} />}
             {screen === '/dang-nhap' && <CustomerLogin refreshCart={refreshCart} />}
             {screen === '/tai-khoan' && <CustomerAccount refreshCart={refreshCart} />}
             {orderRoute && <OrderPage key={orderRoute.params.code} code={orderRoute.params.code} />}
+            {paymentRoute && <Suspense fallback={<p className="dt-shell" role="status">Đang tải thanh toán…</p>}>
+                <PaymentPage key={paymentRoute.params.code} code={paymentRoute.params.code} />
+            </Suspense>}
             {successRoute && <OrderPage key={successRoute.params.code} code={successRoute.params.code} success />}
             <StoreFooter onHome={goHome} onShop={() => openCatalog()} onInfo={openInfo} />
 
