@@ -18,6 +18,39 @@ Lấy `GHN_SHOP_ID` từ trường `_id` của cửa hàng đang hoạt động 
 
 Khi `GHN_ENABLED=false`, cửa hàng vẫn dùng bảng phí cũ. Khi đã bật, nếu GHN gặp lỗi hoặc thiếu cấu hình, hệ thống dừng báo giá và cho khách thử lại. Chưa tạo vận đơn GHN.
 
+## Lỗi 503 khi tải tỉnh/thành hoặc phường/xã trên máy mới
+
+Nếu `GET /api/cua-hang/dat-hang/khu-vuc` trả về 503 kèm thông báo “Chưa thể lấy thông tin giao hàng từ GHN. Vui lòng thử lại.”, hãy kiểm tra kết nối HTTPS từ PHP. Laravel dùng chung thông báo này cho nhiều lỗi. Cấu hình chứng chỉ của PHP trên từng máy không được đồng bộ khi `git pull`.
+
+### Kiểm tra kết nối
+
+Trong thư mục dự án, chạy `php artisan tinker` rồi nhập lần lượt hai dòng sau. Lệnh gọi trực tiếp GHN theo môi trường đang cấu hình, không gửi token và không dùng bộ nhớ đệm của ứng dụng.
+
+```php
+$url = 'https://'.(config('services.ghn.sandbox') ? 'dev-' : '').'online-gateway.ghn.vn/shiip/public-api/v3/master-data/province/all';
+Http::withoutRedirecting()->connectTimeout(3)->timeout(8)->get($url, ['limit' => 200])->status();
+```
+
+- Nếu thấy `cURL error 60`, chẳng hạn `self-signed certificate in certificate chain (19)`, PHP không xác minh được chuỗi chứng chỉ. Làm theo các bước bên dưới.
+- Nếu nhận được mã HTTP, PHP đã thiết lập được kết nối HTTPS. Mã 401 hoặc 403 có thể xuất hiện vì lệnh thử không gửi token.
+
+### Cập nhật chứng chỉ tin cậy cho PHP trên Windows/XAMPP
+
+1. Gõ `exit` để thoát Tinker. Chạy `php --ini` và xem dòng `Loaded Configuration File` để tìm `php.ini` mà PHP dòng lệnh đang dùng. Nếu chạy qua Apache, kiểm tra cả `php.ini` của Apache vì hai cấu hình có thể khác nhau.
+2. Tải [cacert.pem từ cURL](https://curl.se/ca/cacert.pem) và lưu vào `C:\xampp\php\extras\ssl\cacert.pem`. Nếu cài XAMPP ở nơi khác, thay đường dẫn cho phù hợp.
+3. Mở `php.ini`, tìm hai dòng dưới đây, bỏ dấu `;` ở đầu dòng nếu có và đặt đường dẫn tuyệt đối đến tệp vừa tải.
+
+   ```ini
+   curl.cainfo="C:\xampp\php\extras\ssl\cacert.pem"
+   openssl.cafile="C:\xampp\php\extras\ssl\cacert.pem"
+   ```
+
+4. Lưu tệp, khởi động lại `php artisan serve` hoặc Apache, rồi mở phiên Tinker mới để thử lại. Trên trang đặt hàng, kiểm tra xem có chọn được cả tỉnh/thành và phường/xã không.
+
+Nếu vẫn gặp lỗi 60, kiểm tra xem proxy hoặc phần mềm bảo mật có đang kiểm tra HTTPS hay không. Nếu mạng nội bộ dùng chứng chỉ riêng, liên hệ quản trị viên để lấy chứng chỉ gốc đáng tin cậy. Giữ bật [xác minh chứng chỉ TLS](https://curl.se/docs/sslcerts.html) để bảo vệ token GHN.
+
+Nếu **ứng dụng** báo “Cửa hàng chưa kết nối được với tài khoản GHN”, kiểm tra `GHN_TOKEN` và `GHN_SHOP_ID` có thuộc cùng tài khoản và đúng môi trường `GHN_SANDBOX` hay không. Chạy `php artisan config:clear` sau khi sửa `.env`.
+
 ## Dữ liệu hàng hóa
 
 Trước khi triển khai lên database mới, chạy [SQL địa chỉ và GHN](../database/sql/bo_sung_thong_tin_ghn.sql) trên PostgreSQL đã có các bảng cửa hàng. Form cần các cột tên và mã khu vực kể cả khi tắt GHN. Script bỏ qua cột đã có.
