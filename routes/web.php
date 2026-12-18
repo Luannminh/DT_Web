@@ -40,6 +40,7 @@ Route::prefix('api/cua-hang')->group(function () {
     Route::post('dat-hang/bao-gia', [CheckoutController::class, 'quote'])->middleware('throttle:30,1,shop-quote-')->block();
     Route::post('khuyen-mai/kiem-tra', [CheckoutController::class, 'checkVoucher'])->middleware('throttle:30,1,shop-quote-')->block();
     Route::post('dat-hang/otp', [CheckoutController::class, 'sendCode'])->middleware('throttle:5,1,shop-checkout-otp-')->block();
+<<<<<<< HEAD
     Route::post('dat-hang/tra-cuu', [CheckoutController::class, 'recover'])->middleware('throttle:15,1,shop-recover-')->block();
     Route::post('dat-hang', [CheckoutController::class, 'place'])->middleware('throttle:15,1,shop-checkout-')->block(60, 30);
     Route::prefix('thanh-toan/{code}')->where(['code' => 'DH[A-F0-9]{24}'])->controller(PaymentController::class)->group(function () {
@@ -47,6 +48,12 @@ Route::prefix('api/cua-hang')->group(function () {
         Route::post('huy', 'cancel')->middleware('throttle:6,1,payment-action-')->block(30, 20);
         Route::post('thu-lai', 'retry')->middleware('throttle:6,1,payment-action-')->block(30, 20);
     });
+=======
+    Route::post('dat-hang', [CheckoutController::class, 'place'])->middleware('throttle:15,1,shop-checkout-')->block();
+    Route::post('tra-cuu-don-hang/otp', [CheckoutController::class, 'sendLookupCode'])->middleware('throttle:5,1,shop-order-lookup-otp-')->block();
+    Route::post('tra-cuu-don-hang/xac-minh', [CheckoutController::class, 'verifyLookupCode'])->middleware('throttle:12,1,shop-order-lookup-verify-')->block();
+    Route::get('tra-cuu-don-hang', [CheckoutController::class, 'lookupOrders'])->block();
+>>>>>>> 473d842beebd9f818fb10fde1f68ee26699bbc23
     Route::get('don-hang', [CheckoutController::class, 'index'])->block();
     Route::get('don-hang/{code}', [CheckoutController::class, 'show'])->where('code', '[A-Za-z0-9_-]+')->block();
 });

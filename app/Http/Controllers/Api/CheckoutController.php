@@ -9,6 +9,7 @@ use App\Services\StoreCart;
 use App\Services\StoreOtp;
 use App\Services\VoucherService;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 class CheckoutController
 {
+<<<<<<< HEAD
     private const FREE_SHIPPING_THRESHOLD = 1_000_000;
 
     public function __construct(
@@ -42,6 +44,11 @@ class CheckoutController
 
         return $this->quote($request, $cart);
     }
+=======
+    private const LOOKUP_OTP = 'order-lookup';
+
+    private const LOOKUP_ACCESS_SECONDS = 900;
+>>>>>>> 473d842beebd9f818fb10fde1f68ee26699bbc23
 
     public function quote(Request $request, StoreCart $cart): array
     {
@@ -255,17 +262,89 @@ class CheckoutController
         return $orders->orderByDesc('id')->paginate(10, $this->orderFields())->withQueryString();
     }
 
-    public function show(Request $request, StoreCart $cart, string $code): array
+    public function sendLookupCode(Request $request, StoreOtp $otp): JsonResponse
     {
-        $order = $cart->ownedOrder($request, $code, $this->orderFields());
+        $data = $request->validate([
+            'phone' => ['nullable', 'required_without:code', 'prohibits:code', 'string', CustomerController::PHONE_RULE],
+            'code' => ['nullable', 'required_without:phone', 'string', 'max:255', 'regex:/\A[A-Za-z0-9_-]+\z/'],
+        ]);
 
-        return [
+        $code = $data['code'] ?? null;
+        $orders = DB::table('don_hang')->whereNull('id_khach_hang');
+        $phone = $code === null
+            ? $orders->where('sdt_khach_hang', $data['phone'])->value('sdt_khach_hang')
+            : $orders->where('ma_don_hang', $code)->value('sdt_khach_hang');
+
+        // A lookup with no match gets the same challenge response and cannot grant access.
+        $challenge = $otp->issue($request, self::LOOKUP_OTP, $phone);
+        $request->session()->forget('store.order_lookup.access');
+        $request->session()->put('store.order_lookup.challenge', ['phone' => $phone, 'code' => $code]);
+
+        return response()->json($challenge)->header('Cache-Control', 'no-store');
+    }
+
+    public function verifyLookupCode(Request $request, StoreOtp $otp): JsonResponse
+    {
+        $data = $request->validate(['otp' => 'required|digits:6']);
+        $challenge = $request->session()->get('store.order_lookup.challenge');
+        if (! isset($challenge['phone'])) {
+            throw ValidationException::withMessages(['otp' => 'Mã OTP không hợp lệ hoặc đã hết hạn.']);
+        }
+
+        $otp->verify($request, self::LOOKUP_OTP, $challenge['phone'], $data['otp']);
+        $otp->forget($request, self::LOOKUP_OTP);
+        $request->session()->forget('store.order_lookup.challenge');
+        $request->session()->put('store.order_lookup.access', $challenge + [
+            'expires_at' => time() + self::LOOKUP_ACCESS_SECONDS,
+        ]);
+
+        return response()->json(['expires_in' => self::LOOKUP_ACCESS_SECONDS])->header('Cache-Control', 'no-store');
+    }
+
+    public function lookupOrders(Request $request): JsonResponse
+    {
+        $access = $this->lookupAccess($request) ?? abort(401, 'Vui lòng xác minh OTP để tra cứu đơn hàng.');
+        $orders = DB::table('don_hang')->whereNull('id_khach_hang')->where('sdt_khach_hang', $access['phone']);
+        if ($access['code'] !== null) {
+            $orders->where('ma_don_hang', $access['code']);
+        }
+
+        return response()->json($orders->orderByDesc('id')->paginate(10, $this->orderFields()))
+            ->header('Cache-Control', 'no-store');
+    }
+
+    public function show(Request $request, StoreCart $cart, string $code): JsonResponse
+    {
+<<<<<<< HEAD
+        $order = $cart->ownedOrder($request, $code, $this->orderFields());
+=======
+        $customer = $cart->customer($request);
+        $access = $this->lookupAccess($request);
+        $order = DB::table('don_hang')->where('ma_don_hang', $code)
+            ->first([...$this->orderFields(), 'id_khach_hang', 'sdt_khach_hang']);
+        $lookupMatches = $order && $access && $access['phone'] === $order->sdt_khach_hang
+            && ($access['code'] === null || $access['code'] === $order->ma_don_hang);
+        abort_unless($order && (
+            ($customer && $order->id_khach_hang === $customer->id)
+            || ($order->id_khach_hang === null && ($request->session()->has('store.orders.'.$code) || $lookupMatches))
+        ), 404, 'Không tìm thấy đơn hàng.');
+        unset($order->id_khach_hang, $order->sdt_khach_hang);
+>>>>>>> 473d842beebd9f818fb10fde1f68ee26699bbc23
+
+        return response()->json([
             'order' => $order,
             'items' => DB::table('chi_tiet_don_hang')->where('id_don_hang', $order->id)
                 ->orderBy('id')->get(['id', 'ten_san_pham', 'ten_bien_the', 'so_luong', 'don_gia', 'thanh_tien']),
             'history' => DB::table('lich_su_trang_thai_don_hang')->where('id_don_hang', $order->id)
                 ->orderBy('id')->get(['id', 'trang_thai', 'ngay_tao'])->unique('trang_thai')->reverse()->values(),
-        ];
+        ])->header('Cache-Control', 'no-store');
+    }
+
+    private function lookupAccess(Request $request): ?array
+    {
+        $access = $request->session()->get('store.order_lookup.access');
+
+        return ($access['expires_at'] ?? 0) > time() ? $access : null;
     }
 
     private function allocateStock(int $orderId, int $variantId, int $quantity): void
