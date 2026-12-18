@@ -37,6 +37,9 @@ Route::prefix('api/cua-hang')->group(function () {
     Route::post('dat-hang/bao-gia', [CheckoutController::class, 'quote'])->block();
     Route::post('dat-hang/otp', [CheckoutController::class, 'sendCode'])->middleware('throttle:5,1,shop-checkout-otp-')->block();
     Route::post('dat-hang', [CheckoutController::class, 'place'])->middleware('throttle:15,1,shop-checkout-')->block();
+    Route::post('tra-cuu-don-hang/otp', [CheckoutController::class, 'sendLookupCode'])->middleware('throttle:5,1,shop-order-lookup-otp-')->block();
+    Route::post('tra-cuu-don-hang/xac-minh', [CheckoutController::class, 'verifyLookupCode'])->middleware('throttle:12,1,shop-order-lookup-verify-')->block();
+    Route::get('tra-cuu-don-hang', [CheckoutController::class, 'lookupOrders'])->block();
     Route::get('don-hang', [CheckoutController::class, 'index'])->block();
     Route::get('don-hang/{code}', [CheckoutController::class, 'show'])->where('code', '[A-Za-z0-9_-]+')->block();
 });
