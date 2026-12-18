@@ -250,12 +250,6 @@ class VoucherTest extends TestCase
         Http::assertSentCount(5);
     }
 
-<<<<<<< HEAD
-=======
-<<<<<<< Updated upstream
-    public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(): void
-=======
->>>>>>> be-api-payment
     public function test_shipping_only_recalculates_the_discount_when_ghn_changes_its_fee(): void
     {
         $this->admin();
@@ -276,16 +270,9 @@ class VoucherTest extends TestCase
         $this->assertDatabaseHas('khuyen_mai', ['ma' => 'SHIP', 'so_lan_da_dung' => 1]);
     }
 
-<<<<<<< HEAD
-    #[\PHPUnit\Framework\Attributes\TestWith([false, 114000])]
-    #[\PHPUnit\Framework\Attributes\TestWith([true, 102000])]
-    public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(bool $withShipping, int $total): void
-=======
     #[TestWith([false, 114000])]
     #[TestWith([true, 102000])]
     public function test_payos_uses_saved_ghn_fee_discount_and_price_once_and_never_creates_a_shipment(bool $withShipping, int $total): void
->>>>>>> Stashed changes
->>>>>>> be-api-payment
     {
         (require database_path('migrations/2026_12_17_130000_create_payments.php'))->up();
         $this->admin();

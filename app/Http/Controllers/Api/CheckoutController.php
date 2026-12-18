@@ -17,8 +17,11 @@ use Illuminate\Validation\ValidationException;
 
 class CheckoutController
 {
-<<<<<<< HEAD
     private const FREE_SHIPPING_THRESHOLD = 1_000_000;
+
+    private const LOOKUP_OTP = 'order-lookup';
+
+    private const LOOKUP_ACCESS_SECONDS = 900;
 
     public function __construct(
         private VoucherService $vouchers,
@@ -44,11 +47,6 @@ class CheckoutController
 
         return $this->quote($request, $cart);
     }
-=======
-    private const LOOKUP_OTP = 'order-lookup';
-
-    private const LOOKUP_ACCESS_SECONDS = 900;
->>>>>>> 473d842beebd9f818fb10fde1f68ee26699bbc23
 
     public function quote(Request $request, StoreCart $cart): array
     {
@@ -315,9 +313,6 @@ class CheckoutController
 
     public function show(Request $request, StoreCart $cart, string $code): JsonResponse
     {
-<<<<<<< HEAD
-        $order = $cart->ownedOrder($request, $code, $this->orderFields());
-=======
         $customer = $cart->customer($request);
         $access = $this->lookupAccess($request);
         $order = DB::table('don_hang')->where('ma_don_hang', $code)
@@ -329,7 +324,6 @@ class CheckoutController
             || ($order->id_khach_hang === null && ($request->session()->has('store.orders.'.$code) || $lookupMatches))
         ), 404, 'Không tìm thấy đơn hàng.');
         unset($order->id_khach_hang, $order->sdt_khach_hang);
->>>>>>> 473d842beebd9f818fb10fde1f68ee26699bbc23
 
         return response()->json([
             'order' => $order,

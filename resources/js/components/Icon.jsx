@@ -29,13 +29,8 @@ import youtube from 'bootstrap-icons/icons/youtube.svg?inline';
 
 const icons = {
     arrowCounterclockwise, arrowLeft, arrowRight, boxes, boxSeam, cart, cartCheckFill, cartPlus, check,
-<<<<<<< HEAD
-    chevronLeft, chevronRight, clipboardCheck, dash, facebook, grid, image,
-    instagram, layers, person, plus, receipt, shieldCheck, ticket, trash, truck, x, youtube,
-=======
     chevronLeft, chevronRight, clipboardCheck, dash, eye, facebook, grid, image,
-    instagram, layers, person, plus, receipt, shieldCheck, truck, x, youtube,
->>>>>>> 473d842beebd9f818fb10fde1f68ee26699bbc23
+    instagram, layers, person, plus, receipt, shieldCheck, ticket, trash, truck, x, youtube,
 };
 
 export default function Icon({ name }) {
