@@ -2,11 +2,9 @@
 
 Dự án sử dụng Laravel kết hợp React.js và Blade trong cùng một project. PostgreSQL được sử dụng để phát triển và kiểm thử trên máy local; Supabase là cơ sở dữ liệu dự kiến sử dụng khi triển khai online.
 
-<<<<<<< Updated upstream
-=======
+
 Mặc định, cửa hàng dùng bảng phí vận chuyển có sẵn và thu tiền khi giao hàng (COD). Để tính phí theo địa chỉ và cho khách thanh toán QR, xem [tính phí vận chuyển với GHN](docs/ghn.md) và [thanh toán COD và payOS](docs/payos.md).
 
->>>>>>> Stashed changes
 ## 1. Công nghệ sử dụng
 
 | Thành phần | Công nghệ |
