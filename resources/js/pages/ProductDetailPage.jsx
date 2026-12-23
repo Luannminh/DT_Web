@@ -75,8 +75,9 @@ function ProductInformation({ product }) {
 function ProductOverview({ product, onOrder }) {
     const images = product.images ?? [];
     const variants = product.variants ?? [];
-    const [activeImage, setActiveImage] = useState(images[0]);
     const [variant, setVariant] = useState(variants[0]);
+    const photoFor = item => images.find(image => image.alt === `${product.name} - ${item?.name}`);
+    const [activeImage, setActiveImage] = useState(() => photoFor(variant) ?? images[0]);
     const stock = Math.max(0, Number(variant?.stock ?? 0));
     const [quantity, setQuantity] = useState(stock > 0 ? 1 : 0);
     const [busy, setBusy] = useState(false);
@@ -138,7 +139,7 @@ function ProductOverview({ product, onOrder }) {
                                         checked={item === variant}
                                         onChange={() => {
                                             setVariant(item);
-                                            const photo = images.find(image => image.alt === `${product.name} - ${item.name}`);
+                                            const photo = photoFor(item);
                                             if (photo) setActiveImage(photo);
                                             setQuantity(item.stock > 0 ? 1 : 0);
                                         }}

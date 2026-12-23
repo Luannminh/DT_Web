@@ -1092,87 +1092,21 @@
         "images": [
             {
                 "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08820.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
+                "alt": "Okinawa - Rong nho tách nước - Hộp 100g (5 gói)",
                 "is_primary": true,
                 "position": 1
             },
             {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08821.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC08812.jpg",
+                "alt": "Okinawa - Rong nho tách nước - Hộp 240g (12 gói)",
                 "is_primary": false,
                 "position": 2
             },
             {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08822.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
+                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00902.jpg",
+                "alt": "Okinawa - Rong nho tách nước - Túi zip 100g",
                 "is_primary": false,
                 "position": 3
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08823.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 4
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08824.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 5
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 100gr/DSC08825.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 6
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC08812.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 7
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC09611.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 8
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC09612.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 9
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Hộp 240gr/DSC09614.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 10
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00902.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 11
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00903.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 12
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00904.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 13
-            },
-            {
-                "url": "/image/AnhSanPham/Rong nho tách nước Okinawa/Túi zip 100gr/Bản sao của Bản sao của DSC00905.jpg",
-                "alt": "Okinawa - Rong nho tách nước",
-                "is_primary": false,
-                "position": 14
             }
         ],
         "variants": [

@@ -461,6 +461,7 @@
     transition: transform .35s ease;
 }
 
+.dt-product[data-product-slug="okinawa-rong-nho-tach-nuoc"] .dt-product__media img,
 .dt-product[data-product-slug="khanest-yen-chung-duong-phen"] .dt-product__media img,
 .dt-product[data-product-slug="khanest-yen-tre-em-canxi"] .dt-product__media img,
 .dt-product[data-product-slug="khanest-yen-tre-em-taurine-lysine"] .dt-product__media img,

@@ -166,24 +166,13 @@ WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
             'ytt4.jpg'
         ]),
         ('okinawa-rong-nho-tach-nuoc', 'Rong nho tách nước Okinawa/Hộp 100gr', 1, ARRAY[
-            'DSC08820.jpg',
-            'DSC08821.jpg',
-            'DSC08822.jpg',
-            'DSC08823.jpg',
-            'DSC08824.jpg',
-            'DSC08825.jpg'
+            'DSC08820.jpg'
         ]),
         ('okinawa-rong-nho-tach-nuoc', 'Rong nho tách nước Okinawa/Hộp 240gr', 2, ARRAY[
-            'DSC08812.jpg',
-            'DSC09611.jpg',
-            'DSC09612.jpg',
-            'DSC09614.jpg'
+            'DSC08812.jpg'
         ]),
         ('okinawa-rong-nho-tach-nuoc', 'Rong nho tách nước Okinawa/Túi zip 100gr', 3, ARRAY[
-            'Bản sao của Bản sao của DSC00902.jpg',
-            'Bản sao của Bản sao của DSC00903.jpg',
-            'Bản sao của Bản sao của DSC00904.jpg',
-            'Bản sao của Bản sao của DSC00905.jpg'
+            'Bản sao của Bản sao của DSC00902.jpg'
         ]),
  ('thach-thanh-rong-nho', 'OKINAWA Thạch rong nho 3 vị', 1, ARRAY[
             'DSC01975.jpg',
@@ -240,7 +229,9 @@ WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
 ),
 anh_nguon AS (
     SELECT sp.id AS id_san_pham,
-           sp.ten AS van_ban_thay_the,
+           CASE WHEN tm.duong_dan = 'okinawa-rong-nho-tach-nuoc' THEN
+               sp.ten || ' - ' || (ARRAY['Hộp 100g (5 gói)', 'Hộp 240g (12 gói)', 'Túi zip 100g'])[tm.thu_tu_nhom]
+           ELSE sp.ten END AS van_ban_thay_the,
            '/image/AnhSanPham/' || tm.ten_thu_muc || '/' || tep.ten AS url_hinh_anh,
            tm.thu_tu_nhom,
            tep.thu_tu AS thu_tu_tap_tin
