@@ -6,13 +6,13 @@ const slides = [
     { ...promotions[0], id: 'rong-nho-premium', category: '' },
     {
         id: 'khanh-hoa-pure', title: 'Yến sào Khánh Hòa nguyên chất',
-        description: 'Tuyển chọn tinh túy thiên nhiên, nâng niu sức khỏe mỗi ngày.',
-        image: '/image/storefront/yen-tho-800g.jpg', imageAlt: 'Tổ yến thiên nhiên Khánh Hòa', category: 'yen-tinh-che',
+        artwork: true, image: '/image/background/banner_02.png',
+        imageAlt: 'Tổ yến chưng tươi DTNEST – Tinh túy từ thiên nhiên', category: 'yen-tinh-che',
     },
     {
         id: 'corporate-gifts', title: 'Bộ quà tặng sức khỏe doanh nghiệp',
-        description: 'Trao gửi lời chúc an khang bằng món quà được chăm chút từ tâm.',
-        image: '/image/storefront/gift-box.jpg', imageAlt: 'Bộ quà tặng yến sào cao cấp', category: 'qua-bieu',
+        artwork: true, image: '/image/background/banner_03.png',
+        imageAlt: 'Chè tổ yến ngũ vị Premium DTNEST – Trao gửi lời chúc an khang', category: 'qua-bieu',
     },
 ];
 

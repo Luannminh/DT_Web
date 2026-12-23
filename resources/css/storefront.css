@@ -461,6 +461,14 @@
     transition: transform .35s ease;
 }
 
+.dt-product[data-product-slug="khanest-yen-chung-duong-phen"] .dt-product__media img,
+.dt-product[data-product-slug="khanest-yen-tre-em-canxi"] .dt-product__media img,
+.dt-product[data-product-slug="khanest-yen-tre-em-taurine-lysine"] .dt-product__media img,
+.dt-product[data-product-slug="dtnest-yen-tuoi"] .dt-product__media img,
+.dt-product[data-product-slug="dtnest-sua-yen-tre-em"] .dt-product__media img {
+    mix-blend-mode: normal;
+}
+
 .dt-product__overlay {
     position: absolute;
     inset: auto 0 0;
@@ -1155,12 +1163,21 @@
     .dt-category-grid .dt-category, .dt-category-grid .dt-category__photo img { transition: none; }
 }
 
+@media (min-width: 541px) and (max-width: 800px) {
+    .dt-hero--artwork .dt-hero__cta { bottom: 7%; }
+}
+
 @media (max-width: 540px) {
     .dt-shell { width: calc(100% - 28px); }
     .dt-nav { justify-content: flex-start; gap: 6px 14px; }
     .dt-hero { aspect-ratio: auto; min-height: 196px; padding-bottom: 48px; }
     .dt-hero__arrow { top: calc((100% - 48px) / 2); }
     .dt-hero__cta { bottom: 9px; }
+    .dt-hero--artwork { min-height: 0; padding-bottom: 56px; }
+    .dt-hero--artwork .dt-hero__slides { position: relative; aspect-ratio: 2164 / 727; }
+    .dt-hero--artwork .dt-hero__arrow { top: calc(100% - 28px); }
+    .dt-hero--artwork .dt-hero__cta { left: 15%; }
+    .dt-hero--artwork .dt-hero__dots { inset: auto 15% 24px auto; }
     .dt-hero__feature { bottom: 48px; }
     .dt-hero__feature > div { padding-left: 25%; padding-bottom: 0; }
     .dt-hero__feature h1 { font-size: 1.5rem; }

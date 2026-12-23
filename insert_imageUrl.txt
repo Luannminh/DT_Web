@@ -9,41 +9,31 @@ WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
         ('khanest-yen-chung-duong-phen', 'Khanest - Tổ yến chưng đường phèn/Hũ lẻ', 1, ARRAY[
             '5.png',
             'DSC01686.jpg',
-            'DSC09593.jpg',
-            'DSC09594.jpg',
-            'DSC09595.jpg'
+            'DSC09593.jpg'
         ]),
         ('khanest-yen-chung-duong-phen', 'Khanest - Tổ yến chưng đường phèn/Lốc', 2, ARRAY[
-            'DSC01677.jpg',
-            'DSC01679.jpg'
+            'hop-2.jpg',
+            'DSC01677.jpg'
         ]),
         ('khanest-yen-chung-duong-phen', 'Khanest - Tổ yến chưng đường phèn/Hộp quà', 3, ARRAY[
-            'DSC01672.jpg',
-            'DSC01674.jpg'
+            'DSC01672.jpg'
         ]),
         ('khanest-yen-tre-em-taurine-lysine', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Hũ lẻ', 1, ARRAY[
             'DSC01648.jpg',
             'DSC09623.jpg',
-            'DSC09624.jpg',
-            'DSC09625.jpg',
             'DSC09626.jpg'
         ]),
         ('khanest-yen-tre-em-taurine-lysine', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Taurin Lysine/Lốc', 2, ARRAY[
             'DSC09627.jpg',
-            'DSC09629.jpg',
             'DSC09631.jpg'
         ]),
 ('khanest-yen-tre-em-canxi', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Hũ lẻ', 1, ARRAY[
             'DSC01655.jpg',
             'DSC09633.jpg',
-            'DSC09634.jpg',
-            'DSC09635.jpg',
-            'DSC09636.jpg',
             'DSC09637.jpg'
         ]),
         ('khanest-yen-tre-em-canxi', 'TPBS Khanest -  Tổ yến chưng dành cho trẻ em Canxi/Lốc', 2, ARRAY[
             'DSC09638.jpg',
-            'DSC09640.jpg',
             'DSC09642.jpg'
         ]),
         ('dtnest-yen-chung-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Hũ lẻ', 1, ARRAY[
@@ -165,20 +155,14 @@ WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
         ]),
         ('dtnest-sua-yen-tre-em', 'TPBS DTNEST Yến sữa dành cho trẻ em/Hũ lẻ', 1, ARRAY[
             'DSC08848.jpg',
-            'DSC08849.jpg',
-            'DSC08850.jpg',
             'DSC08851.jpg',
             'DSC08854.jpg'
         ]),
         ('dtnest-sua-yen-tre-em', 'TPBS DTNEST Yến sữa dành cho trẻ em/Khay', 2, ARRAY[
-            'DSC08864.jpg',
-            'DSC08866.jpg',
             'DSC08869.jpg'
         ]),
         ('dtnest-yen-tuoi', 'DTNEST Yến thố 800g', 1, ARRAY[
             'DSC00043.jpg',
-            'DSC00044.jpg',
-            'DSC00045.jpg',
             'ytt4.jpg'
         ]),
         ('okinawa-rong-nho-tach-nuoc', 'Rong nho tách nước Okinawa/Hộp 100gr', 1, ARRAY[

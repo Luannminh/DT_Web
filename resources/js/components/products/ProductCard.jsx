@@ -62,7 +62,7 @@ export default function ProductCard({ product, showActions = false, showBestsell
     }
 
     return (
-        <article className="dt-product">
+        <article className="dt-product" data-product-slug={product.slug}>
             <div className="dt-product__media">
                 <Link className="dt-product__media-link" to={detailUrl} aria-label={product.name} tabIndex={-1}>
                     {showBestseller && <span className="dt-product__bestseller">Bán chạy · Đã bán {Number(product.sold_quantity ?? 0).toLocaleString('vi-VN')}</span>}

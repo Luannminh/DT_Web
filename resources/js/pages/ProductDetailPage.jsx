@@ -138,6 +138,8 @@ function ProductOverview({ product, onOrder }) {
                                         checked={item === variant}
                                         onChange={() => {
                                             setVariant(item);
+                                            const photo = images.find(image => image.alt === `${product.name} - ${item.name}`);
+                                            if (photo) setActiveImage(photo);
                                             setQuantity(item.stock > 0 ? 1 : 0);
                                         }}
                                     />
