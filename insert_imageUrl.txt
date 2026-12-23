@@ -50,8 +50,6 @@ WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
         ]),
         ('dtnest-hop-qua-yen-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Hộp quà', 1, ARRAY[
             'DSC08831.jpg',
-            'DSC08837.jpg',
-            'DSC08838.jpg',
             'DSC08839.jpg'
         ]),
         ('dtnest-yen-tre-em', 'TPBS DTNEST Tổ yến chưng dành cho trẻ em/Hũ lẻ', 1, ARRAY[
@@ -234,6 +232,8 @@ anh_nguon AS (
                    WHEN 2 THEN 'Khay màng co 6 hũ'
                    WHEN 3 THEN (ARRAY['Lốc 6 hũ', 'Hộp quà'])[tep.thu_tu]
                END
+           WHEN tm.duong_dan = 'dtnest-hop-qua-yen-duong-phen' THEN
+               sp.ten || ' - ' || (ARRAY['Mặt trước', 'Mặt sau'])[tep.thu_tu]
            ELSE sp.ten END AS van_ban_thay_the,
            '/image/AnhSanPham/' || tm.ten_thu_muc || '/' || tep.ten AS url_hinh_anh,
            tm.thu_tu_nhom,

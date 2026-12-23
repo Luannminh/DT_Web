@@ -371,27 +371,15 @@
         "images": [
             {
                 "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08831.jpg",
-                "alt": "DTNest - Hộp quà yến chưng đường phèn",
+                "alt": "DTNest - Hộp quà yến chưng đường phèn - Mặt trước",
                 "is_primary": true,
                 "position": 1
             },
             {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08837.jpg",
-                "alt": "DTNest - Hộp quà yến chưng đường phèn",
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08839.jpg",
+                "alt": "DTNest - Hộp quà yến chưng đường phèn - Mặt sau",
                 "is_primary": false,
                 "position": 2
-            },
-            {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08838.jpg",
-                "alt": "DTNest - Hộp quà yến chưng đường phèn",
-                "is_primary": false,
-                "position": 3
-            },
-            {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hộp quà/DSC08839.jpg",
-                "alt": "DTNest - Hộp quà yến chưng đường phèn",
-                "is_primary": false,
-                "position": 4
             }
         ],
         "variants": [

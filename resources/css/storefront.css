@@ -461,6 +461,7 @@
     transition: transform .35s ease;
 }
 
+.dt-product[data-product-slug="dtnest-hop-qua-yen-duong-phen"] .dt-product__media img,
 .dt-product[data-product-slug="dtnest-yen-chung-duong-phen"] .dt-product__media img,
 .dt-product[data-product-slug="thach-mem-rong-nho-4-vi"] .dt-product__media img,
 .dt-product[data-product-slug="thach-thanh-rong-nho"] .dt-product__media img,
