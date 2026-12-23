@@ -35,7 +35,7 @@
 .adm-login .adm-brand { display: flex; flex-direction: column; text-align: center; color: var(--adm-red); }
 .adm-login .adm-brand img { width: 46px; height: 50px; }
 .adm-login label, .adm-field-grid label { display: grid; gap: 6px; font-weight: 600; }
-.adm-shell input:not([type=checkbox]), .adm-shell textarea, .adm-shell select, .adm-login input {
+.adm-shell input:not([type=checkbox], [type=radio]), .adm-shell textarea, .adm-shell select, .adm-login input {
     width: 100%; min-width: 0; padding: 10px 12px; color: inherit; background: #fffdf8;
     border: 1px solid #e8d4bb; border-radius: 6px; font: inherit;
 }
@@ -118,6 +118,19 @@
 .adm-gallery img { background: white; width: 100%; aspect-ratio: 4/3; object-fit: contain; border-radius: 8px; }
 .adm-gallery .adm-actions { margin-top: 10px; flex-wrap: wrap; }
 .adm-gallery button { padding: 6px 10px; }
+.adm-shell .adm-icon-button { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; font-size: 18px; }
+.adm-icon-button:hover, .adm-icon-button:focus-visible { color: var(--adm-red); background: #f9e5df; }
+.adm-image-skus { margin-top: 12px; font-size: var(--dt-text-secondary); cursor: auto; }
+.adm-image-skus summary { font-weight: 650; color: var(--adm-red); cursor: pointer; }
+.adm-image-skus label, .adm-photo-picker label { display: flex; align-items: center; gap: 8px; padding: 8px; overflow-wrap: anywhere; cursor: pointer; }
+.adm-image-skus input, .adm-photo-picker input { flex: none; accent-color: var(--adm-red); }
+.adm-assigned, .adm-photo-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.adm-assigned .adm-badge { white-space: normal; overflow-wrap: anywhere; }
+.adm-photo-picker { margin-bottom: 16px; }
+.adm-photo-picker legend { font-size: inherit; font-weight: 650; }
+.adm-photo-picker label { border: 1px solid var(--adm-line); border-radius: 8px; min-height: 76px; }
+.adm-photo-picker label:has(:checked) { border-color: var(--adm-red); background: #fff5e3; }
+.adm-photo-picker img { width: 58px; height: 58px; object-fit: contain; }
 .adm-field-grid label, .adm-heading h1, .adm-expand strong { min-width: 0; overflow-wrap: anywhere; }
 .adm-product-list .adm-actions { flex-wrap: wrap; }
 @media (max-width: 900px) {

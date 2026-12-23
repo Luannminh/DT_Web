@@ -98,7 +98,7 @@ class ProductCatalogController extends Controller
 
         $images = $this->productImages()
             ->where('id_san_pham', $product->id)
-            ->get(['url_hinh_anh as url', 'van_ban_thay_the as alt']);
+            ->get(['id', 'url_hinh_anh as url', 'van_ban_thay_the as alt']);
 
         $variants = $this->activeVariants()
             ->where('id_san_pham', $product->id)
@@ -107,6 +107,7 @@ class ProductCatalogController extends Controller
             ->get([
                 'id',
                 'ten_bien_the as name',
+                'id_anh_chinh as image_id',
                 'don_vi_tinh as unit',
                 'gia_ban_le as price',
                 'available_stock as stock',

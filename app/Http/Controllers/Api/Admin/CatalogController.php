@@ -115,6 +115,9 @@ class CatalogController extends Controller
 
         try {
             $record = DB::transaction(function () use ($resource, $data) {
+                if ($resource === CatalogResource::Variant && isset($data['id_anh_chinh'])) {
+                    $this->validateVariantImage($data['id_san_pham'], $data['id_anh_chinh']);
+                }
                 if ($resource === CatalogResource::Image && ($data['la_anh_chinh'] ?? false)) {
                     $this->clearPrimaryImage((int) $data['id_san_pham']);
                 }
@@ -142,6 +145,9 @@ class CatalogController extends Controller
 
         try {
             $record = DB::transaction(function () use ($resource, $query, $existing, $data) {
+                if ($resource === CatalogResource::Variant && isset($data['id_anh_chinh'])) {
+                    $this->validateVariantImage($existing->id_san_pham, $data['id_anh_chinh']);
+                }
                 if ($resource === CatalogResource::Category && isset($data['id_danh_muc_cha'])) {
                     $this->validateCategoryParent((int) $existing->id, (int) $data['id_danh_muc_cha']);
                 }
@@ -212,6 +218,15 @@ class CatalogController extends Controller
             throw ValidationException::withMessages([
                 'id_danh_muc_cha' => 'Danh mục cha không thể là chính nó hoặc danh mục con của nó.',
             ]);
+        }
+    }
+
+    private function validateVariantImage(int $productId, int $imageId): void
+    {
+        $image = DB::table('hinh_anh_san_pham')->where('id_san_pham', $productId)
+            ->where('id', $imageId)->sharedLock()->first(['id']);
+        if (! $image) {
+            throw ValidationException::withMessages(['id_anh_chinh' => 'Hãy chọn ảnh thuộc sản phẩm này.']);
         }
     }
 

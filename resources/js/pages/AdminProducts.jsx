@@ -6,6 +6,17 @@ import { formatPrice, productUrl } from '../storefront/catalog';
 import { StockForm } from './AdminOperations';
 import { RecordForm } from './AdminRecordForm';
 
+export function EditButton({ label, onClick, disabled }) {
+    return <button type="button" title={label} aria-label={label} className="adm-neutral adm-icon-button"
+        disabled={disabled} onClick={onClick}><Icon name="pencil" /></button>;
+}
+
+export function VisibilityButton({ active, name, onClick, disabled }) {
+    const label = `${active ? 'Ẩn' : 'Hiện lại'} ${name}`;
+    return <button type="button" title={label} aria-label={label} className="adm-neutral adm-icon-button"
+        disabled={disabled} onClick={onClick}><Icon name={active ? 'eye' : 'eyeSlash'} /></button>;
+}
+
 function StockBadge({ variant }) {
     const amount = Number(variant.available_stock);
     const low = amount <= variant.nguong_ton_thap;
@@ -43,17 +54,21 @@ export function ProductRows({ rows, onOpen, onToggle, busy }) {
                         {low > 0 && <small className="adm-low-text">{low} sắp hết</small>}</> : 'Không có SKU đang bán'}</td>
                     <td><span className={row.dang_hoat_dong ? 'adm-badge is-on' : 'adm-badge'}>{row.dang_hoat_dong ? 'Hiển thị' : 'Đã ẩn'}</span></td>
                     <td><div className="adm-actions">
-                        <button className="adm-neutral" disabled={busy} onClick={() => onOpen(row)}>Sửa</button>
-                        <button className="adm-warn" disabled={busy} onClick={() => onToggle(row)}>{row.dang_hoat_dong ? 'Ẩn' : 'Hiện lại'}</button>
+                        <EditButton label={`Sửa ${row.ten}`} disabled={busy} onClick={() => onOpen(row)} />
+                        <VisibilityButton active={row.dang_hoat_dong} name={row.ten} disabled={busy} onClick={() => onToggle(row, 'san-pham')} />
                     </div></td>
                 </tr>
                 {open && row.variants.map(item => <tr className="adm-sku-row" key={item.id}>
                     <td><strong>{item.ten_bien_the}</strong><small>{item.ma_sku}</small></td>
                     <td>{formatPrice(item.gia_ban_le)}</td>
                     <td><StockBadge variant={item} /></td>
-                    <td>{item.dang_hoat_dong ? 'Đã bật' : 'Đã ẩn'}</td>
-                    <td><button className="adm-neutral" disabled={busy}
-                        onClick={() => onOpen({ id: row.id, tab: 'variants', variantId: item.id })}>Sửa SKU</button></td>
+                    <td><span className={item.dang_hoat_dong ? 'adm-badge is-on' : 'adm-badge'}>{item.dang_hoat_dong ? 'Đã bật' : 'Đã ẩn'}</span></td>
+                    <td><div className="adm-actions">
+                        <EditButton label={`Sửa biến thể ${item.ma_sku}`} disabled={busy}
+                            onClick={() => onOpen({ id: row.id, tab: 'variants', variantId: item.id })} />
+                        <VisibilityButton active={item.dang_hoat_dong} name={`biến thể ${item.ma_sku}`} disabled={busy}
+                            onClick={() => onToggle(item, 'bien-the')} />
+                    </div></td>
                 </tr>)}
                 {open && <tr className="adm-sku-row"><td colSpan={5}><div className="adm-actions">
                     <button className="adm-neutral" onClick={() => onOpen({ id: row.id, tab: 'variants', add: true })}>+ Biến thể</button>
@@ -65,7 +80,7 @@ export function ProductRows({ rows, onOpen, onToggle, busy }) {
     </table>;
 }
 
-function VariantList({ variants, edit, save }) {
+function VariantList({ variants, images, edit, save }) {
     return <>
         <div className="adm-heading">
             <h2>Biến thể & giá</h2>
@@ -73,14 +88,17 @@ function VariantList({ variants, edit, save }) {
         </div>
         {!variants.length && <p>Thêm quy cách đầu tiên để thiết lập giá bán và nhập kho.</p>}
         {variants.map(item => <div className="adm-variant" key={item.id}>
-            <div><strong>{item.ten_bien_the}</strong><small>{item.ma_sku} · {item.don_vi_tinh}</small></div>
+            <div className="adm-row-name">
+                {item.id_anh_chinh && <img src={images.find(image => image.id === item.id_anh_chinh)?.url_hinh_anh} alt="" />}
+                <span><strong>{item.ten_bien_the}</strong><small>{item.ma_sku} · {item.don_vi_tinh}</small></span>
+            </div>
             <div>{formatPrice(item.gia_ban_le)}{item.gia_thung && <small>Thùng · {formatPrice(item.gia_thung)}</small>}</div>
             <StockBadge variant={item} />
+            {!item.dang_hoat_dong && <span className="adm-badge">Đã ẩn</span>}
             <div className="adm-actions">
-                <button className="adm-neutral" onClick={() => edit(item)}>Sửa</button>
-                <button className="adm-warn" onClick={() => save(`bien-the/${item.id}`, 'patch', { dang_hoat_dong: !item.dang_hoat_dong })}>
-                    {item.dang_hoat_dong ? 'Ẩn' : 'Hiện lại'}
-                </button>
+                <EditButton label={`Sửa biến thể ${item.ma_sku}`} onClick={() => edit(item)} />
+                <VisibilityButton active={item.dang_hoat_dong} name={`biến thể ${item.ma_sku}`}
+                    onClick={() => save(`bien-the/${item.id}`, 'patch', { dang_hoat_dong: !item.dang_hoat_dong })} />
             </div>
         </div>)}
     </>;
@@ -116,9 +134,10 @@ function Gallery({ product, edit, save }) {
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} />
         </label>
         {warning && <p className="adm-error" role="alert">{warning}</p>}
-        <p>Kéo thả hoặc dùng mũi tên để sắp xếp. Ảnh chính luôn xuất hiện đầu tiên trên cửa hàng.</p>
+        <p>Kéo thả để sắp xếp. Chọn “Ảnh chính cho biến thể” để gán ảnh cho từng SKU. Biến thể chưa gán ảnh dùng ảnh chính của sản phẩm.</p>
         <div className="adm-gallery">{images.map((image, index) => {
             const path = `hinh-anh/${image.id}`;
+            const assigned = product.variants.filter(item => item.id_anh_chinh === image.id);
             return <article className="adm-card" key={image.id} draggable
                 onDragStart={event => event.dataTransfer.setData('application/x-image-id', String(image.id))}
                 onDragOver={event => event.preventDefault()} onDrop={event => {
@@ -130,12 +149,22 @@ function Gallery({ product, edit, save }) {
                     <button className="adm-neutral" aria-label="Đưa ảnh về trước" disabled={!index} onClick={() => move(index, index - 1)}>←</button>
                     <button className="adm-neutral" aria-label="Đưa ảnh ra sau" disabled={index === images.length - 1} onClick={() => move(index, index + 1)}>→</button>
                     {image.la_anh_chinh ? <span className="adm-badge is-on">Ảnh chính</span>
-                        : <button className="adm-neutral" onClick={() => save(path, 'patch', { la_anh_chinh: true })}>Đặt chính</button>}
+                        : <button className="adm-neutral" title="Đặt làm ảnh chính của sản phẩm" onClick={() => save(path, 'patch', { la_anh_chinh: true })}>Đặt chính</button>}
                 </div>
+                {product.variants.length > 0 && <details className="adm-image-skus">
+                    <summary>Ảnh chính cho biến thể</summary>
+                    {product.variants.map(item => <label key={item.id}>
+                        <input type="checkbox" checked={item.id_anh_chinh === image.id}
+                            onChange={event => save(`bien-the/${item.id}`, 'patch', { id_anh_chinh: event.target.checked ? image.id : null })} />
+                        <span>{item.ten_bien_the} · {item.ma_sku}{!item.dang_hoat_dong && ' (đã ẩn)'}</span>
+                    </label>)}
+                </details>}
+                {assigned.length > 0 && <div className="adm-assigned">{assigned.map(item => <span className="adm-badge is-on" key={item.id}>{item.ma_sku}</span>)}</div>}
                 <div className="adm-actions">
-                    <button className="adm-neutral" onClick={() => edit(image)}>Sửa</button>
+                    <EditButton label={`Sửa ảnh ${index + 1}`} onClick={() => edit(image)} />
                     <button className="adm-warn" onClick={() => {
-                        if (window.confirm('Gỡ ảnh này khỏi sản phẩm?')) save(path, 'delete');
+                        const note = assigned.length ? ` ${assigned.length} biến thể sẽ dùng lại ảnh mặc định.` : '';
+                        if (window.confirm('Gỡ ảnh này khỏi sản phẩm?' + note)) save(path, 'delete');
                     }}>Gỡ ảnh</button>
                 </div>
             </article>;
@@ -216,6 +245,14 @@ export function ProductEditor({ initial, categories, request, expire, onClose })
         setNotice('');
         try {
             const response = await request(path, { method, data });
+            if (tab === 'images' && path.startsWith('bien-the/')) {
+                setProduct(current => ({
+                    ...current,
+                    variants: current.variants.map(item => item.id === response.id ? { ...item, id_anh_chinh: response.id_anh_chinh } : item),
+                }));
+                setNotice('Đã cập nhật ảnh chính của biến thể.');
+                return;
+            }
             if (!id) {
                 setId(response.id);
                 setTab('variants');
@@ -258,12 +295,12 @@ export function ProductEditor({ initial, categories, request, expire, onClose })
                 : tab === 'general' ? <RecordForm key="general" resource="san-pham" categories={categories} record={product ?? { dang_hoat_dong: false }}
                     busy={busy} error={error} onDirty={() => setDirty(true)}
                     onSubmit={data => save(id ? `san-pham/${id}` : 'san-pham', id ? 'patch' : 'post', data)} />
-                : editing && tab !== 'stock' ? <RecordForm key={child} resource={child} record={editing} productId={id} onClose={() => leave(tab)}
+                : editing && tab !== 'stock' ? <RecordForm key={child} resource={child} record={editing} productId={id} images={product.images} onClose={() => leave(tab)}
                     busy={busy} error={error} onDirty={() => setDirty(true)}
                     onSubmit={data => save(editing.id ? `${child}/${editing.id}` : child, editing.id ? 'patch' : 'post', data)} />
                 : <div className="adm-editor adm-card">
                     {error && <p role="alert" className="adm-error">{error}</p>}
-                    {tab === 'variants' && <VariantList variants={product.variants} edit={edit} save={save} />}
+                    {tab === 'variants' && <VariantList variants={product.variants} images={product.images} edit={edit} save={save} />}
                     {tab === 'images' && <Gallery product={product} edit={edit} save={save} />}
                     {tab === 'stock' && (editing ? <div onChange={() => setDirty(true)}>
                         <div className="adm-heading"><h2>Nhập lô hàng</h2><button className="adm-neutral" onClick={() => leave(tab)}>Đóng</button></div>

@@ -28,7 +28,7 @@ export const configurations = {
     },
 };
 
-export function RecordForm({ resource, config = configurations[resource], record, categories, products, onSubmit, onClose, busy, error, productId, onDirty }) {
+export function RecordForm({ resource, config = configurations[resource], record, categories, products, onSubmit, onClose, busy, error, productId, images, onDirty }) {
     const [slug, setSlug] = useState(record.duong_dan ?? '');
     const [manualSlug, setManualSlug] = useState(Boolean(record.id));
     return <div className="adm-editor adm-card">
@@ -44,6 +44,7 @@ export function RecordForm({ resource, config = configurations[resource], record
                 else if (value !== '' || record[key] != null) data[key] = value === '' ? null : value;
             }
             if (productId && !record.id) data.id_san_pham = productId;
+            if (form.has('id_anh_chinh')) data.id_anh_chinh = form.get('id_anh_chinh') || null;
             onSubmit(data);
         }}>
             <div className="adm-field-grid">
@@ -73,6 +74,14 @@ export function RecordForm({ resource, config = configurations[resource], record
                     </label>;
                 })}
             </div>
+            {resource === 'bien-the' && images?.length > 0 && <fieldset className="adm-photo-picker">
+                <legend>Ảnh chính của biến thể</legend>
+                <label><input type="radio" name="id_anh_chinh" value="" defaultChecked={!record.id_anh_chinh} />Theo sản phẩm</label>
+                {images.map((image, index) => <label key={image.id}>
+                    <input type="radio" name="id_anh_chinh" value={image.id} defaultChecked={image.id === record.id_anh_chinh} />
+                    <img src={image.url_hinh_anh} alt={`Ảnh ${index + 1} · ${image.van_ban_thay_the || 'Sản phẩm'}`} />
+                </label>)}
+            </fieldset>}
             {error && <p className="adm-error" role="alert">{error}</p>}
             <button className="adm-primary" type="submit" disabled={busy}>{busy ? 'Đang lưu…' : resource === 'san-pham' && !record.id ? 'Lưu và thêm biến thể' : 'Lưu thay đổi'}</button>
         </form>

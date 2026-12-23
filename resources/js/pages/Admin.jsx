@@ -7,7 +7,7 @@ import { requestMessage } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import AdminOperations, { operations } from './AdminOperations';
 import { configurations, RecordForm } from './AdminRecordForm';
-import { ProductEditor, ProductRows } from './AdminProducts';
+import { EditButton, ProductEditor, ProductRows, VisibilityButton } from './AdminProducts';
 import '../../css/admin.css';
 
 const tokenKey = 'dtnest.admin.token';
@@ -162,8 +162,9 @@ function AdminCatalog({ token, resource, expire }) {
         {!result && !error && <p role="status">Đang tải dữ liệu…</p>}
         {result && <>
             <div className="adm-card adm-table">
-                {isProduct ? <ProductRows rows={result.data} onOpen={setEditor} busy={busy} onToggle={row => mutate(
-                    `san-pham/${row.id}`, 'patch', { dang_hoat_dong: !row.dang_hoat_dong }, row.dang_hoat_dong ? 'Đã ẩn sản phẩm.' : 'Đã hiện sản phẩm.'
+                {isProduct ? <ProductRows rows={result.data} onOpen={setEditor} busy={busy} onToggle={(row, type) => mutate(
+                    `${type}/${row.id}`, 'patch', { dang_hoat_dong: !row.dang_hoat_dong },
+                    `${row.dang_hoat_dong ? 'Đã ẩn' : 'Đã hiện'} ${type === 'bien-the' ? 'biến thể ' + row.ma_sku : 'sản phẩm ' + row.ten}.`
                 )} /> : <table><thead><tr><th scope="col">{config.title}</th><th scope="col">{resource === 'bien-the' || resource === 'hinh-anh' ? 'Sản phẩm' : 'Danh mục'}</th>
                     {hasPrice && <th scope="col">Giá bán</th>}<th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
                     <tbody>{result.data.map(row => <tr key={row.id}>
@@ -176,12 +177,13 @@ function AdminCatalog({ token, resource, expire }) {
                         {hasPrice && <td>{formatPrice(row.price ?? row.gia_ban_le)}</td>}
                         <td><span className={`adm-badge ${(row.dang_hoat_dong ?? row.la_anh_chinh) ? 'is-on' : ''}`}>{resource === 'hinh-anh' ? (row.la_anh_chinh ? 'Ảnh chính' : 'Ảnh phụ') : (row.dang_hoat_dong ? 'Hiển thị' : 'Đã ẩn')}</span></td>
                         <td><div className="adm-actions">
-                            <button type="button" className="adm-neutral" onClick={() => { setEditor(row); setFormError(''); }}>Sửa</button>
+                            <EditButton label={`Sửa ${config.singular} #${row.id}`} disabled={busy} onClick={() => { setEditor(row); setFormError(''); }} />
                             {resource === 'hinh-anh'
                                 ? <button type="button" className="adm-warn" disabled={busy} onClick={() => {
                                     if (window.confirm('Xóa bản ghi ảnh này?')) mutate(`${resource}/${row.id}`, 'delete', null, 'Đã xóa ảnh.');
                                 }}>Xóa</button>
-                                : <button type="button" className="adm-warn" disabled={busy} onClick={() => mutate(`${resource}/${row.id}`, 'patch', { dang_hoat_dong: !row.dang_hoat_dong }, row.dang_hoat_dong ? 'Đã ẩn bản ghi.' : 'Đã hiện bản ghi.')}>{row.dang_hoat_dong ? 'Ẩn' : 'Hiện lại'}</button>}
+                                : <VisibilityButton active={row.dang_hoat_dong} name={`${config.singular} #${row.id}`} disabled={busy}
+                                    onClick={() => mutate(`${resource}/${row.id}`, 'patch', { dang_hoat_dong: !row.dang_hoat_dong }, row.dang_hoat_dong ? 'Đã ẩn bản ghi.' : 'Đã hiện bản ghi.')} />}
                         </div></td>
                     </tr>)}</tbody></table>}
                 {result.data.length === 0 && <p className="adm-table-caption">Không tìm thấy bản ghi.</p>}

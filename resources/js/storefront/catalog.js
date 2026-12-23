@@ -29,6 +29,10 @@ export function productUrl(slug) {
     return '/san-pham/' + encodeURIComponent(slug);
 }
 
+export function variantImage(images, variant) {
+    return images.find(image => image.id === variant?.image_id) ?? images[0];
+}
+
 export function productCategories(products) {
     const categories = new Map();
     for (const product of products) {

@@ -12,11 +12,13 @@ import chevronRight from 'bootstrap-icons/icons/chevron-right.svg?inline';
 import clipboardCheck from 'bootstrap-icons/icons/clipboard-check.svg?inline';
 import dash from 'bootstrap-icons/icons/dash.svg?inline';
 import eye from 'bootstrap-icons/icons/eye.svg?inline';
+import eyeSlash from 'bootstrap-icons/icons/eye-slash.svg?inline';
 import facebook from 'bootstrap-icons/icons/facebook.svg?inline';
 import grid from 'bootstrap-icons/icons/grid.svg?inline';
 import image from 'bootstrap-icons/icons/image.svg?inline';
 import instagram from 'bootstrap-icons/icons/instagram.svg?inline';
 import layers from 'bootstrap-icons/icons/layers.svg?inline';
+import pencil from 'bootstrap-icons/icons/pencil.svg?inline';
 import person from 'bootstrap-icons/icons/person.svg?inline';
 import plus from 'bootstrap-icons/icons/plus.svg?inline';
 import receipt from 'bootstrap-icons/icons/receipt.svg?inline';
@@ -27,8 +29,8 @@ import youtube from 'bootstrap-icons/icons/youtube.svg?inline';
 
 const icons = {
     arrowCounterclockwise, arrowLeft, arrowRight, boxes, boxSeam, cart, cartCheckFill, cartPlus, check,
-    chevronLeft, chevronRight, clipboardCheck, dash, eye, facebook, grid, image,
-    instagram, layers, person, plus, receipt, shieldCheck, truck, x, youtube,
+    chevronLeft, chevronRight, clipboardCheck, dash, eye, eyeSlash, facebook, grid, image,
+    instagram, layers, pencil, person, plus, receipt, shieldCheck, truck, x, youtube,
 };
 
 export default function Icon({ name }) {

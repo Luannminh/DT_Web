@@ -17,7 +17,7 @@ class AdminProductsTest extends TestCase
         parent::setUp();
         $this->travelTo(now()->parse('2026-12-22 18:00:00 UTC'));
         config(['database.default' => 'catalog_test', 'database.connections.catalog_test' => [
-            'driver' => 'sqlite', 'database' => ':memory:',
+            'driver' => 'sqlite', 'database' => ':memory:', 'foreign_key_constraints' => true,
         ]]);
         DB::unprepared(<<<'SQL'
             CREATE TABLE danh_muc (id INTEGER PRIMARY KEY, ten, duong_dan, dang_hoat_dong, thu_tu, url_hinh_anh);
@@ -42,6 +42,7 @@ class AdminProductsTest extends TestCase
             INSERT INTO lo_hang (id_bien_the, ma_lo, han_su_dung, so_luong_con_lai)
                 VALUES (1,'A','2026-12-22',7), (1,'B','2026-12-23',3), (2,'C','2026-12-24',5), (3,'D','2026-12-24',4);
         SQL);
+        (require database_path('migrations/2026_12_23_120000_add_variant_primary_image.php'))->up();
     }
 
     private function login(): void
@@ -87,6 +88,49 @@ class AdminProductsTest extends TestCase
         $this->patchJson('/api/admin/san-pham/3', ['dang_hoat_dong' => true])->assertOk();
         $this->getJson('/api/san-pham/3')->assertOk()->assertJsonPath('variants.0.stock', 6);
         $this->assertDatabaseHas('giao_dich_kho', ['id_bien_the' => 5, 'ton_sau' => 6]);
+    }
+
+    public function test_hiding_a_variant_preserves_inventory_and_excludes_it_from_sales(): void
+    {
+        $this->login();
+        $this->patchJson('/api/admin/bien-the/1', ['dang_hoat_dong' => false])->assertOk();
+        $this->getJson('/api/admin/san-pham/1')->assertJsonPath('variants.0.dang_hoat_dong', 0)
+            ->assertJsonPath('variants.0.so_luong_ton', 10);
+        $this->getJson('/api/san-pham/1')->assertJsonCount(2, 'variants')->assertJsonPath('variants.0.id', 2);
+        $this->getJson('/api/san-pham')->assertJsonPath('0.quantity', 2)->assertJsonPath('0.price', 200);
+        $cart = fn () => app(StoreCart::class)->present(collect([['variant_id' => 1, 'unit' => 'LE', 'quantity' => 1]]))->first();
+        $this->assertSame(0, $cart()['stock']);
+        $this->patchJson('/api/admin/bien-the/1', ['dang_hoat_dong' => true])->assertOk();
+        $this->assertSame(3, $cart()['stock']);
+        $this->getJson('/api/san-pham/1')->assertJsonPath('variants.0.id', 1);
+    }
+
+    public function test_variant_photos_are_scoped_to_the_product_and_fall_back_when_detached_or_deleted(): void
+    {
+        $this->login();
+        DB::table('hinh_anh_san_pham')->insert([
+            ['id_san_pham' => 1, 'url_hinh_anh' => '/image/main.png', 'la_anh_chinh' => true],
+            ['id_san_pham' => 1, 'url_hinh_anh' => '/image/variant.png', 'la_anh_chinh' => false],
+            ['id_san_pham' => 2, 'url_hinh_anh' => '/image/other.png', 'la_anh_chinh' => true],
+        ]);
+        $this->patchJson('/api/admin/bien-the/1', ['id_anh_chinh' => 3])->assertUnprocessable()->assertJsonValidationErrors('id_anh_chinh');
+        $this->postJson('/api/admin/bien-the', [
+            'id_san_pham' => 1, 'ma_sku' => 'NEW', 'ten_bien_the' => 'Hộp', 'don_vi_tinh' => 'Hộp', 'gia_ban_le' => 999,
+            'id_anh_chinh' => 3,
+        ])->assertUnprocessable()->assertJsonValidationErrors('id_anh_chinh');
+        $this->patchJson('/api/admin/bien-the/1', ['id_anh_chinh' => 2])->assertOk();
+        $this->patchJson('/api/admin/bien-the/2', ['id_anh_chinh' => 2])->assertOk();
+        $this->getJson('/api/san-pham/1')->assertJsonPath('image_url', '/image/main.png')
+            ->assertJsonPath('images.1.id', 2)->assertJsonPath('variants.0.image_id', 2)->assertJsonPath('variants.1.image_id', 2);
+        $cart = fn () => app(StoreCart::class)->present(collect([1, 2])->map(fn ($id) => [
+            'variant_id' => $id, 'unit' => 'LE', 'quantity' => 1,
+        ]))->pluck('image_url')->all();
+        $this->assertSame(['/image/variant.png', '/image/variant.png'], $cart());
+        $this->patchJson('/api/admin/bien-the/1', ['id_anh_chinh' => null])->assertOk();
+        $this->assertSame(['/image/main.png', '/image/variant.png'], $cart());
+        $this->deleteJson('/api/admin/hinh-anh/2')->assertNoContent();
+        $this->assertSame(['/image/main.png', '/image/main.png'], $cart());
+        $this->getJson('/api/san-pham/1')->assertJsonPath('variants.1.image_id', null);
     }
 
     public function test_image_upload_authorization_validation_order_and_primary(): void
