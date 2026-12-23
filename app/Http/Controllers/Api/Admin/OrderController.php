@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
-use App\Services\StockLedger;
-use App\Services\VoucherService;
+use App\Services\OrderCancellationService;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,6 +10,8 @@ use Illuminate\Validation\Rule;
 
 class OrderController
 {
+    public function __construct(private OrderCancellationService $cancellation) {}
+
     private const NEXT = [
         'PENDING' => 'CONFIRMED', 'CONFIRMED' => 'PROCESSING',
         'PROCESSING' => 'SHIPPING', 'SHIPPING' => 'DELIVERED',
@@ -42,7 +43,7 @@ class OrderController
         $order = $this->order($id)->first() ?? abort(404, 'Không tìm thấy đơn hàng.');
         $next = self::NEXT[$order->trang_thai] ?? null;
         $states = $next === null ? [] : [$next];
-        if ($this->canCancel($order)) {
+        if ($this->cancellation->canCancel($order, admin: true)) {
             $states[] = 'CANCELLED';
         }
 
@@ -63,7 +64,7 @@ class OrderController
         ];
     }
 
-    public function transition(Request $request, StockLedger $ledger, string $id): array
+    public function transition(Request $request, string $id): array
     {
         $data = $request->validate([
             'trang_thai' => ['required', Rule::in([...array_values(self::NEXT), 'CANCELLED'])],
@@ -71,7 +72,13 @@ class OrderController
         ]);
         $query = $this->order($id);
         $admin = $request->user('sanctum')->id;
-        DB::transaction(function () use ($query, $admin, $data, $ledger) {
+        if ($data['trang_thai'] === 'CANCELLED') {
+            $this->cancellation->cancel($query, $data['ghi_chu'], $admin);
+
+            return $this->show($id);
+        }
+
+        DB::transaction(function () use ($query, $admin, $data) {
             $order = $query->lockForUpdate()->first() ?? abort(404, 'Không tìm thấy đơn hàng.');
             $state = $data['trang_thai'];
             if ($state === $order->trang_thai) {
@@ -81,20 +88,9 @@ class OrderController
             $changes = match ($state) {
                 'CONFIRMED' => ['ngay_xac_nhan' => now()],
                 'DELIVERED' => ['ngay_giao' => now()],
-                'CANCELLED' => ['ngay_huy' => now(), 'ly_do_huy' => $note],
                 default => [],
             };
-            if ($state === 'CANCELLED') {
-                abort_unless($this->canCancel($order), 409, 'Đơn này không thể hủy ở trạng thái hiện tại.');
-                $this->releaseStock($order->id, $admin, $note, $ledger);
-                foreach ([$order->id_khuyen_mai, $order->id_khuyen_mai_van_chuyen] as $voucherId) {
-                    if ($voucherId !== null) {
-                        app(VoucherService::class)->release($voucherId);
-                    }
-                }
-            } else {
-                abort_unless((self::NEXT[$order->trang_thai] ?? null) === $state, 409, 'Không thể chuyển sang trạng thái này.');
-            }
+            abort_unless((self::NEXT[$order->trang_thai] ?? null) === $state, 409, 'Không thể chuyển sang trạng thái này.');
             $query->update($changes + ['trang_thai' => $state, 'ngay_cap_nhat' => now()]);
             $this->record($order->id, $admin, $state, $note);
         }, 3);
@@ -118,36 +114,11 @@ class OrderController
         return $this->show($id);
     }
 
-    private function releaseStock(int $order, int $admin, string $reason, StockLedger $ledger): void
-    {
-        $allocations = DB::table('giao_dich_kho')->where('id_don_hang', $order)
-            ->where('loai_giao_dich', 'EXPORT')->where('so_luong_thay_doi', '<', 0)
-            ->select('id_bien_the', 'id_lo_hang')->selectRaw('-SUM(so_luong_thay_doi) as quantity')
-            ->groupBy('id_bien_the', 'id_lo_hang')->orderBy('id_bien_the')->orderBy('id_lo_hang')->get();
-        if ($allocations->isEmpty()) {
-            return;
-        }
-        $variants = DB::table('bien_the_san_pham')->whereIn('id', $allocations->pluck('id_bien_the')->unique()->all())
-            ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-        foreach ($allocations as $allocation) {
-            $lot = DB::table('lo_hang')->where('id', $allocation->id_lo_hang)->where('id_bien_the', $allocation->id_bien_the)
-                ->lockForUpdate()->first();
-            abort_unless($lot !== null, 409, 'Thiếu lô gốc để hoàn tồn cho đơn này.');
-            $ledger->change($variants[$allocation->id_bien_the], $lot, (int) $allocation->quantity, 'RETURN', $admin, $reason, $order);
-        }
-    }
-
     private function record(int $order, int $admin, string $state, ?string $note): void
     {
         DB::table('lich_su_trang_thai_don_hang')->insert([
             'id_don_hang' => $order, 'id_quan_tri_vien' => $admin, 'trang_thai' => $state, 'ghi_chu' => $note,
         ]);
-    }
-
-    private function canCancel(object $order): bool
-    {
-        return in_array($order->trang_thai, ['PENDING', 'CONFIRMED', 'PROCESSING'], true)
-            && in_array($order->trang_thai_thanh_toan, ['UNPAID', 'FAILED'], true);
     }
 
     private function canMarkPaid(object $order): bool

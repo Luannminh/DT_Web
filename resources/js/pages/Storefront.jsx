@@ -6,6 +6,7 @@ import ProductDetailPage from './ProductDetailPage';
 import ProductsPage from './ProductsPage';
 import { CartPage, CheckoutPage } from './ShoppingPages';
 import { CustomerAccount, CustomerLogin, OrderPage } from './CustomerPages';
+import OrderLookupPage from './OrderLookupPage';
 import StoreFooter from '../components/storefront/StoreFooter';
 import StoreHeader from '../components/storefront/StoreHeader';
 import { getProduct, listProducts } from '../services/products';
@@ -118,6 +119,8 @@ export default function Storefront() {
     function goHome(event) {
         event?.preventDefault();
         navigate('/');
+        // The path does not change on the home page, so scroll back up here.
+        if (screen === '/') window.scrollTo(0, 0);
     }
 
     function openCatalog(nextCategory = '', nextQuery = '') {
@@ -137,6 +140,7 @@ export default function Storefront() {
                 categories={categories}
                 isCatalog={isCatalog || Boolean(detailRoute)}
                 isHome={screen === '/'}
+                isLookup={screen === '/tra-cuu-don'}
                 category={product?.category?.slug ?? category}
                 onAccount={() => navigate(cart?.customer ? '/tai-khoan' : '/dang-nhap')}
             />
@@ -162,11 +166,17 @@ export default function Storefront() {
             {screen === '/dat-hang' && (cart || cartError) && <CheckoutPage key={search} customer={cart?.customer} refreshCart={refreshCart} />}
             {screen === '/dang-nhap' && <CustomerLogin refreshCart={refreshCart} />}
             {screen === '/tai-khoan' && <CustomerAccount refreshCart={refreshCart} />}
+<<<<<<< HEAD
             {orderRoute && <OrderPage key={orderRoute.params.code} code={orderRoute.params.code} />}
             {paymentRoute && <Suspense fallback={<p className="dt-shell" role="status">Đang tải thanh toán…</p>}>
                 <PaymentPage key={paymentRoute.params.code} code={paymentRoute.params.code} />
             </Suspense>}
             {successRoute && <OrderPage key={successRoute.params.code} code={successRoute.params.code} success />}
+=======
+            {screen === '/tra-cuu-don' && <OrderLookupPage customer={cart?.customer} />}
+            {orderRoute && <OrderPage key={orderRoute.params.code} code={orderRoute.params.code} customer={cart?.customer} />}
+            {successRoute && <OrderPage key={successRoute.params.code} code={successRoute.params.code} success customer={cart?.customer} />}
+>>>>>>> origin/main
             <StoreFooter onHome={goHome} onShop={() => openCatalog()} onInfo={openInfo} />
 
             {(isCatalog || detailRoute || screen === '/') && (

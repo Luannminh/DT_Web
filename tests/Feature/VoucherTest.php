@@ -11,10 +11,19 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\TestWith;
+<<<<<<< HEAD
+=======
+use Tests\Concerns\CreatesOrderTables;
+>>>>>>> origin/main
 use Tests\TestCase;
 
 class VoucherTest extends TestCase
 {
+<<<<<<< HEAD
+=======
+    use CreatesOrderTables;
+
+>>>>>>> origin/main
     private const ADMIN = '/api/admin/khuyen-mai';
 
     private const CHECK = '/api/cua-hang/khuyen-mai/kiem-tra';
@@ -36,6 +45,7 @@ class VoucherTest extends TestCase
         parent::setUp();
         config(['services.ghn.enabled' => false]);
         $this->travelTo(now()->setDate(2026, 6, 1));
+<<<<<<< HEAD
         config(['database.default' => 'voucher_test', 'database.connections.voucher_test' => [
             'driver' => 'sqlite', 'database' => ':memory:',
         ]]);
@@ -63,6 +73,9 @@ class VoucherTest extends TestCase
             CREATE TABLE hoa_don (id, id_don_hang);
         SQL);
         (require database_path('migrations/2026_12_17_150000_add_shipping_vouchers.php'))->up();
+=======
+        $this->createOrderTables();
+>>>>>>> origin/main
     }
 
     private function admin(): void
@@ -154,7 +167,13 @@ class VoucherTest extends TestCase
         $this->assertEquals(0, DB::table('khuyen_mai')->sum('so_lan_da_dung'));
     }
 
+<<<<<<< HEAD
     public function test_both_vouchers_rollback_replay_and_release_once_on_cancellation(): void
+=======
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_both_vouchers_rollback_replay_and_release_once_on_cancellation(bool $byCustomer): void
+>>>>>>> origin/main
     {
         $this->admin();
         $this->cart();
@@ -177,9 +196,24 @@ class VoucherTest extends TestCase
         $this->withSession(['store.cart' => ['1:LE' => ['quantity' => 1]]]);
         session()->save();
         $this->postJson(self::CHECK, self::SHIPPING + ['items' => ['1:LE']])->assertJsonValidationErrors('ma_khuyen_mai_van_chuyen');
+<<<<<<< HEAD
         for ($i = 0; $i < 2; $i++) {
             $this->patchJson('/api/admin/don-hang/1/trang-thai', ['trang_thai' => 'CANCELLED', 'ghi_chu' => 'Test'])->assertOk();
         }
+=======
+        $code = DB::table('don_hang')->value('ma_don_hang');
+        for ($i = 0; $i < 2; $i++) {
+            if ($byCustomer) {
+                $this->postJson("/api/cua-hang/don-hang/$code/huy", ['ly_do_huy' => 'Đặt nhầm'])
+                    ->assertOk()->assertJsonPath('order.trang_thai', 'CANCELLED')->assertJsonPath('order.can_cancel', false);
+            } else {
+                $this->patchJson('/api/admin/don-hang/1/trang-thai', ['trang_thai' => 'CANCELLED', 'ghi_chu' => 'Test'])->assertOk();
+            }
+        }
+        $this->assertSame(1, DB::table('giao_dich_kho')->where('loai_giao_dich', 'RETURN')->count());
+        $this->assertDatabaseHas('lo_hang', ['id' => 1, 'so_luong_con_lai' => 2]);
+        $this->assertDatabaseHas('bien_the_san_pham', ['id' => 1, 'so_luong_ton' => 2]);
+>>>>>>> origin/main
         $this->assertSame(2, DB::table('khuyen_mai')->where('so_lan_da_dung', 0)->count());
         $this->deleteJson(self::ADMIN.'/2')->assertConflict();
     }

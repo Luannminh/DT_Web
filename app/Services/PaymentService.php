@@ -117,6 +117,43 @@ class PaymentService
         return $this->view($order->id);
     }
 
+<<<<<<< HEAD
+=======
+    // Never create a payment link just to cancel it. The caller rechecks this
+    // attempt under the order lock after all network calls have completed.
+    public function prepareOrderCancellation(int $orderId): int
+    {
+        $attempt = $this->latest($orderId);
+        if (! $attempt->ngay_gui || in_array($attempt->trang_thai, ['CANCELLED', 'FAILED'], true)) {
+            return $attempt->id;
+        }
+
+        abort_unless($this->sync($attempt), 503, 'Chưa xác minh được trạng thái tại payOS.');
+        $state = $this->view($orderId);
+        abort_if($state['id'] != $attempt->id || $state['received'] > 0 || $state['review'],
+            409, 'Thanh toán đã thay đổi hoặc cần đối soát.');
+        if ($state['status'] === 'PENDING') {
+            abort_unless($state['canCancel'] && $this->cancelLink($attempt),
+                409, 'Chưa thể đóng yêu cầu thanh toán. Vui lòng kiểm tra lại.');
+        }
+
+        return $attempt->id;
+    }
+
+    public function finishOrderCancellation(int $orderId, int $attemptId): void
+    {
+        $attempt = $this->latest($orderId);
+        abort_unless($attempt->id == $attemptId, 409, 'Yêu cầu thanh toán đã thay đổi. Vui lòng tải lại.');
+        if ($attempt->trang_thai === 'PENDING') {
+            // start() needs the same order lock before it can claim an unsent request.
+            abort_if($attempt->ngay_gui || $attempt->payment_link_id, 409, 'Yêu cầu thanh toán đang được xử lý.');
+            $this->attempts($orderId)->where('id', $attemptId)->update([
+                'trang_thai' => 'CANCELLED', 'ngay_cap_nhat' => now()->toIso8601String(),
+            ]);
+        }
+    }
+
+>>>>>>> origin/main
     private function cancelLink(object $attempt): bool
     {
         try {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Services\DeliveryAddress;
 use App\Services\GhnShipping;
+use App\Services\OrderCancellationService;
 use App\Services\PaymentService;
 use App\Services\StoreCart;
 use App\Services\StoreOtp;
@@ -28,6 +29,7 @@ class CheckoutController
         private GhnShipping $ghn,
         private DeliveryAddress $addresses,
         private PaymentService $payments,
+        private OrderCancellationService $cancellations,
     ) {}
 
     public function areas(Request $request): array
@@ -130,6 +132,7 @@ class CheckoutController
         }
 
         $payment = $order->phuong_thuc_thanh_toan === 'PAYOS' ? $this->payments->start($order) : null;
+        $order->can_cancel = $this->cancellations->canCancel($order);
 
         return response()->json(['order' => $order, 'payment' => $payment], 201)->header('Cache-Control', 'no-store');
     }
@@ -257,7 +260,10 @@ class CheckoutController
             });
         }
 
-        return $orders->orderByDesc('id')->paginate(10, $this->orderFields())->withQueryString();
+        $page = $orders->orderByDesc('id')->paginate(10, $this->orderFields())->withQueryString();
+        $this->markCancellable($page->getCollection());
+
+        return $page;
     }
 
     public function sendLookupCode(Request $request, StoreOtp $otp): JsonResponse
@@ -307,23 +313,54 @@ class CheckoutController
             $orders->where('ma_don_hang', $access['code']);
         }
 
-        return response()->json($orders->orderByDesc('id')->paginate(10, $this->orderFields()))
-            ->header('Cache-Control', 'no-store');
+        $page = $orders->orderByDesc('id')->paginate(10, $this->orderFields());
+        $this->markCancellable($page->getCollection());
+
+        return response()->json($page)->header('Cache-Control', 'no-store');
+    }
+
+    private function markCancellable(Collection $orders): void
+    {
+        $ids = $this->cancellations->cancellableIds($orders);
+        foreach ($orders as $order) {
+            $order->can_cancel = $ids->contains($order->id);
+        }
+    }
+
+    private function accessibleOrder(Request $request, StoreCart $cart, string $code): Builder
+    {
+        $customer = $cart->customer($request);
+        $sessionOrder = $request->session()->has('store.orders.'.$code);
+        $access = $this->lookupAccess($request);
+        $phone = $access && ($access['code'] === null || $access['code'] === $code) ? $access['phone'] : null;
+        abort_unless($customer || $sessionOrder || $phone !== null, 404, 'Không tìm thấy đơn hàng.');
+
+        return DB::table('don_hang')->where('ma_don_hang', $code)
+            ->where(function (Builder $scope) use ($customer, $sessionOrder, $phone) {
+                if ($customer) {
+                    $scope->where('id_khach_hang', $customer->id);
+                }
+                if ($sessionOrder) {
+                    $scope->orWhereNull('id_khach_hang');
+                } elseif ($phone !== null) {
+                    $scope->orWhere(fn (Builder $guest) => $guest->whereNull('id_khach_hang')->where('sdt_khach_hang', $phone));
+                }
+            });
+    }
+
+    public function cancel(Request $request, StoreCart $cart, string $code): JsonResponse
+    {
+        $data = $request->validate(['ly_do_huy' => 'required|string|max:1000']);
+        $this->cancellations->cancel($this->accessibleOrder($request, $cart, $code), $data['ly_do_huy']);
+
+        return $this->show($request, $cart, $code);
     }
 
     public function show(Request $request, StoreCart $cart, string $code): JsonResponse
     {
-        $customer = $cart->customer($request);
-        $access = $this->lookupAccess($request);
-        $order = DB::table('don_hang')->where('ma_don_hang', $code)
-            ->first([...$this->orderFields(), 'id_khach_hang', 'sdt_khach_hang']);
-        $lookupMatches = $order && $access && $access['phone'] === $order->sdt_khach_hang
-            && ($access['code'] === null || $access['code'] === $order->ma_don_hang);
-        abort_unless($order && (
-            ($customer && $order->id_khach_hang === $customer->id)
-            || ($order->id_khach_hang === null && ($request->session()->has('store.orders.'.$code) || $lookupMatches))
-        ), 404, 'Không tìm thấy đơn hàng.');
-        unset($order->id_khach_hang, $order->sdt_khach_hang);
+        $order = $this->accessibleOrder($request, $cart, $code)->first($this->orderFields())
+            ?? abort(404, 'Không tìm thấy đơn hàng.');
+        $order->can_cancel = $this->cancellations->canCancel($order);
 
         return response()->json([
             'order' => $order,
@@ -428,6 +465,10 @@ class CheckoutController
     {
         return ['id', 'ma_don_hang', 'trang_thai', 'trang_thai_thanh_toan', 'phuong_thuc_thanh_toan',
             'tien_hang', 'ma_khuyen_mai', 'tien_giam_gia', 'phi_van_chuyen', 'ma_khuyen_mai_van_chuyen',
+<<<<<<< HEAD
             'tien_giam_van_chuyen', 'tong_tien', 'ngay_tao'];
+=======
+            'tien_giam_van_chuyen', 'tong_tien', 'ngay_tao', 'ngay_huy'];
+>>>>>>> origin/main
     }
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useMatch, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import Icon from '../components/Icon';
+import publishHeight from '../components/publishHeight';
 import { requestMessage } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import AdminOperations, { operations } from './AdminOperations';
@@ -41,6 +42,8 @@ const pages = {
     'khuyen-mai': { title: 'Voucher', icon: 'ticket' },
 };
 const tokenKey = 'dtnest.admin.token';
+const topBarRef = publishHeight('--adm-top-height');
+const navBarRef = publishHeight('--adm-nav-height');
 
 function adminRequest(token, path, options = {}) {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -284,7 +287,7 @@ export default function Admin() {
     const ManagementPage = page === 'khuyen-mai' ? AdminVouchers : AdminOperations;
 
     return <div className="adm-shell">
-        <header className="adm-top"><AdminBrand /><div><strong>{admin?.ho_ten ?? 'Admin'}</strong><button type="button" className="adm-neutral" onClick={async () => {
+        <header className="adm-top" ref={topBarRef}><AdminBrand /><div><strong>{admin?.ho_ten ?? 'Admin'}</strong><button type="button" className="adm-neutral" onClick={async () => {
             try {
                 await adminRequest(token, 'logout', { method: 'post' });
                 expire();
@@ -293,8 +296,13 @@ export default function Admin() {
                 else setError(requestMessage(error));
             }
         }}>Đăng xuất</button></div></header>
+<<<<<<< HEAD
         <nav className="adm-sidebar" aria-label="Quản lý cửa hàng">
             {Object.entries(pages).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
+=======
+        <nav className="adm-sidebar" aria-label="Quản lý cửa hàng" ref={navBarRef}>
+            {Object.entries({ ...configurations, ...operations }).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
+>>>>>>> origin/main
         </nav>
         <main className="adm-main">
             {error && <p className="adm-error" role="alert">{error}</p>}
