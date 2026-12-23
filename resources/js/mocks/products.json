@@ -271,69 +271,39 @@
         "images": [
             {
                 "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08847.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "alt": "DTNest - Yến chưng đường phèn 70ml - Hũ 70ml",
                 "is_primary": true,
                 "position": 1
             },
             {
                 "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08840.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "alt": "DTNest - Yến chưng đường phèn 70ml - Hộp 70ml",
                 "is_primary": false,
                 "position": 2
             },
             {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08841.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08857.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml - Hũ lẻ",
                 "is_primary": false,
                 "position": 3
             },
             {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08844.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Khay/DSC01660.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml - Khay màng co 6 hũ",
                 "is_primary": false,
                 "position": 4
             },
             {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Hũ lẻ/DSC08857.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08827.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml - Lốc 6 hũ",
                 "is_primary": false,
                 "position": 5
             },
             {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Khay/DSC01657.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
+                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08828.jpg",
+                "alt": "DTNest - Yến chưng đường phèn 70ml - Hộp quà",
                 "is_primary": false,
                 "position": 6
-            },
-            {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Khay/DSC01658.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
-                "is_primary": false,
-                "position": 7
-            },
-            {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Khay/DSC01660.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
-                "is_primary": false,
-                "position": 8
-            },
-            {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08827.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
-                "is_primary": false,
-                "position": 9
-            },
-            {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08828.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
-                "is_primary": false,
-                "position": 10
-            },
-            {
-                "url": "/image/AnhSanPham/DTNEST Tổ yến chưng đường phèn/Lốc/DSC08829.jpg",
-                "alt": "DTNest - Yến chưng đường phèn 70ml",
-                "is_primary": false,
-                "position": 11
             }
         ],
         "variants": [

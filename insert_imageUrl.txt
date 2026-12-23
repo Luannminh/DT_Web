@@ -39,19 +39,14 @@ WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
         ('dtnest-yen-chung-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Hũ lẻ', 1, ARRAY[
             'DSC08847.jpg',
             'DSC08840.jpg',
-            'DSC08841.jpg',
-            'DSC08844.jpg',
             'DSC08857.jpg'
         ]),
         ('dtnest-yen-chung-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Khay', 2, ARRAY[
-            'DSC01657.jpg',
-            'DSC01658.jpg',
             'DSC01660.jpg'
         ]),
         ('dtnest-yen-chung-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Lốc', 3, ARRAY[
             'DSC08827.jpg',
-            'DSC08828.jpg',
-            'DSC08829.jpg'
+            'DSC08828.jpg'
         ]),
         ('dtnest-hop-qua-yen-duong-phen', 'DTNEST Tổ yến chưng đường phèn/Hộp quà', 1, ARRAY[
             'DSC08831.jpg',
@@ -233,6 +228,12 @@ anh_nguon AS (
                sp.ten || ' - ' || (ARRAY['Hộp kèm ba vị', 'Hộp 15 cây', 'Vị dâu', 'Vị táo xanh', 'Vị xoài', 'Túi lưới'])[tep.thu_tu]
            WHEN tm.duong_dan = 'thach-mem-rong-nho-4-vi' THEN
                sp.ten || ' - ' || (ARRAY['Hộp kèm túi xoài và dâu', 'Mặt trước hộp', 'Vị cam', 'Vị dâu', 'Vị vải', 'Vị xoài'])[tep.thu_tu]
+           WHEN tm.duong_dan = 'dtnest-yen-chung-duong-phen' THEN
+               sp.ten || ' - ' || CASE tm.thu_tu_nhom
+                   WHEN 1 THEN (ARRAY['Hũ 70ml', 'Hộp 70ml', 'Hũ lẻ'])[tep.thu_tu]
+                   WHEN 2 THEN 'Khay màng co 6 hũ'
+                   WHEN 3 THEN (ARRAY['Lốc 6 hũ', 'Hộp quà'])[tep.thu_tu]
+               END
            ELSE sp.ten END AS van_ban_thay_the,
            '/image/AnhSanPham/' || tm.ten_thu_muc || '/' || tep.ten AS url_hinh_anh,
            tm.thu_tu_nhom,
