@@ -76,7 +76,7 @@ function ProductOverview({ product, onOrder }) {
     const images = product.images ?? [];
     const variants = product.variants ?? [];
     const [activeImage, setActiveImage] = useState(images[0]);
-    const [variant, setVariant] = useState(variants[0]);
+    const [variant, setVariant] = useState(() => variants.find(item => item.stock > 0) ?? variants[0]);
     const stock = Math.max(0, Number(variant?.stock ?? 0));
     const [quantity, setQuantity] = useState(stock > 0 ? 1 : 0);
     const [busy, setBusy] = useState(false);

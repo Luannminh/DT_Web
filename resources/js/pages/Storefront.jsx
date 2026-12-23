@@ -111,7 +111,8 @@ export default function Storefront() {
 
     async function orderProduct(product, buyNow, quantity = 1, variantId = null) {
         const { variants } = await getProduct(product.id);
-        const variant = variants.find(item => String(item.id) === String(variantId)) ?? variants[0];
+        const variant = variantId == null ? variants.find(item => item.stock > 0)
+            : variants.find(item => String(item.id) === String(variantId));
         if (variant) await orderVariant(variant.id, quantity, buyNow);
         else navigate(productUrl(product.slug));
     }

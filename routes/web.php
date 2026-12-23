@@ -6,6 +6,18 @@ use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ShoppingController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+
+// Also serve product uploads on installations without a public/storage symlink.
+Route::get('/storage/products/{file}', function (string $file) {
+    $disk = Storage::disk('public');
+    abort_unless($disk->exists('products/'.$file), 404);
+
+    return $disk->response('products/'.$file, headers: [
+        'X-Content-Type-Options' => 'nosniff',
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+    ]);
+})->where('file', '[a-zA-Z0-9]{40}\.(jpg|jpeg|png|webp)');
 
 Route::view('/', 'app');
 Route::view('/san-pham', 'app');

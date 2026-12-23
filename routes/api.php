@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\CatalogResource;
 use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\Admin\InvoiceController;
 use App\Http\Controllers\Api\Admin\OrderController;
+use App\Http\Controllers\Api\Admin\ProductImageController;
 use App\Http\Controllers\Api\Admin\VoucherController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductCatalogController;
@@ -69,6 +70,9 @@ Route::prefix('admin')->group(function () {
             Route::post('{id}/phat-hanh', 'issue')->whereNumber('id');
             Route::post('{id}/huy', 'cancel')->whereNumber('id');
         });
+
+        Route::post('san-pham/{id}/tai-anh', [ProductImageController::class, 'upload'])->whereNumber('id');
+        Route::patch('san-pham/{id}/thu-tu-anh', [ProductImageController::class, 'reorder'])->whereNumber('id');
 
         Route::prefix('{resource}')
             ->where(['resource' => implode('|', array_column(CatalogResource::cases(), 'value'))])

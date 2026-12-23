@@ -31,7 +31,7 @@ export default function ProductCard({ product, showActions = false, showBestsell
     const visibleImages = (detail?.images ?? []).slice(thumbnailStart, thumbnailStart + 4);
 
     async function openDetails() {
-        setQuantity(1);
+        setQuantity(selectedVariant && !Number(selectedVariant.stock) ? 0 : 1);
         setThumbnailStart(0);
         setActiveImage(detail?.images?.[0]?.url ?? image);
         detailDialog.current?.showModal();
@@ -40,7 +40,9 @@ export default function ProductCard({ product, showActions = false, showBestsell
             try {
                 const result = await getProduct(product.id);
                 setDetail(result);
-                setSelectedVariant(result.variants?.[0] ?? null);
+                const initial = result.variants?.find(item => item.stock > 0) ?? result.variants?.[0];
+                setSelectedVariant(initial ?? null);
+                setQuantity(initial?.stock > 0 ? 1 : 0);
                 setActiveImage(result.images?.[0]?.url ?? image);
             } catch { setDetail(null); } finally { setDetailLoading(false); }
         }
