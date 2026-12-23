@@ -1174,57 +1174,39 @@
         "images": [
             {
                 "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/DSC01975.jpg",
-                "alt": "Thạch thanh rong nho",
+                "alt": "Thạch thanh rong nho - Hộp kèm ba vị",
                 "is_primary": true,
                 "position": 1
             },
             {
-                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00894.jpg",
-                "alt": "Thạch thanh rong nho",
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00896.jpg",
+                "alt": "Thạch thanh rong nho - Hộp 15 cây",
                 "is_primary": false,
                 "position": 2
             },
             {
-                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00896.jpg",
-                "alt": "Thạch thanh rong nho",
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00894.jpg",
+                "alt": "Thạch thanh rong nho - Vị dâu",
                 "is_primary": false,
                 "position": 3
             },
             {
                 "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00897.jpg",
-                "alt": "Thạch thanh rong nho",
+                "alt": "Thạch thanh rong nho - Vị táo xanh",
                 "is_primary": false,
                 "position": 4
             },
             {
-                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00899.jpg",
-                "alt": "Thạch thanh rong nho",
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00900.jpg",
+                "alt": "Thạch thanh rong nho - Vị xoài",
                 "is_primary": false,
                 "position": 5
             },
             {
-                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00900.jpg",
-                "alt": "Thạch thanh rong nho",
+                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/DSC01706.jpg",
+                "alt": "Thạch thanh rong nho - Túi lưới",
                 "is_primary": false,
                 "position": 6
-            },
-            {
-                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/Bản sao của Bản sao của DSC00901.jpg",
-                "alt": "Thạch thanh rong nho",
-                "is_primary": false,
-                "position": 7
-            },
-            {
-                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/DSC01706.jpg",
-                "alt": "Thạch thanh rong nho",
-                "is_primary": false,
-                "position": 8
-            },
-            {
-                "url": "/image/AnhSanPham/OKINAWA Thạch rong nho 3 vị/f57d3bea-0e55-4001-9871-76473fd07bc6.jfif",
-                "alt": "Thạch thanh rong nho",
-                "is_primary": false,
-                "position": 9
             }
         ],
         "variants": [

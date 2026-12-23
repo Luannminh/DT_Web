@@ -176,14 +176,11 @@ WITH thu_muc (duong_dan, ten_thu_muc, thu_tu_nhom, ten_tap_tin) AS (
         ]),
  ('thach-thanh-rong-nho', 'OKINAWA Thạch rong nho 3 vị', 1, ARRAY[
             'DSC01975.jpg',
-            'Bản sao của Bản sao của DSC00894.jpg',
             'Bản sao của Bản sao của DSC00896.jpg',
+            'Bản sao của Bản sao của DSC00894.jpg',
             'Bản sao của Bản sao của DSC00897.jpg',
-            'Bản sao của Bản sao của DSC00899.jpg',
             'Bản sao của Bản sao của DSC00900.jpg',
-            'Bản sao của Bản sao của DSC00901.jpg',
-            'DSC01706.jpg',
-            'f57d3bea-0e55-4001-9871-76473fd07bc6.jfif'
+            'DSC01706.jpg'
         ]),
         ('che-yen-chen', 'DTNEST - Chè tổ yến/DTNEST Chè tổ yến ngũ vị', 1, ARRAY[
             'DSC07681.jpg',
@@ -231,6 +228,8 @@ anh_nguon AS (
     SELECT sp.id AS id_san_pham,
            CASE WHEN tm.duong_dan = 'okinawa-rong-nho-tach-nuoc' THEN
                sp.ten || ' - ' || (ARRAY['Hộp 100g (5 gói)', 'Hộp 240g (12 gói)', 'Túi zip 100g'])[tm.thu_tu_nhom]
+           WHEN tm.duong_dan = 'thach-thanh-rong-nho' THEN
+               sp.ten || ' - ' || (ARRAY['Hộp kèm ba vị', 'Hộp 15 cây', 'Vị dâu', 'Vị táo xanh', 'Vị xoài', 'Túi lưới'])[tep.thu_tu]
            ELSE sp.ten END AS van_ban_thay_the,
            '/image/AnhSanPham/' || tm.ten_thu_muc || '/' || tep.ten AS url_hinh_anh,
            tm.thu_tu_nhom,
