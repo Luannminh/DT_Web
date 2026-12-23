@@ -184,9 +184,11 @@ export default function OrderLookupPage({ customer }) {
     return <main className="dt-lookup">
         <ShopHeading title="Tra cứu đơn hàng" />
         <div className="dt-shell dt-shop-body">
-            {step === 'loading' && <p className="text-center" role="status">Đang tải…</p>}
+            {step === 'loading' && <p className="dt-lookup-loading" role="status">Đang tải đơn hàng…</p>}
 
-            {step === 'enter' && <form className="dt-shop-card dt-shop-form dt-shop-narrow" onSubmit={submitTarget} noValidate>
+            {step === 'enter' && <form className="dt-shop-card dt-shop-form dt-shop-narrow dt-lookup-form" onSubmit={submitTarget} noValidate>
+                <h2>Tìm đơn hàng của bạn</h2>
+                <p className="dt-lookup-form__lead">Nhập số điện thoại đã đặt hàng để nhận mã xác minh.</p>
                 {notice && <p className="dt-otp" role="status">{notice}</p>}
                 <fieldset className="dt-lookup-method">
                     <legend className="visually-hidden">Tra cứu bằng</legend>
@@ -210,7 +212,7 @@ export default function OrderLookupPage({ customer }) {
                 </button>
             </form>}
 
-            {step === 'verify' && <form className="dt-shop-card dt-shop-form dt-shop-narrow" onSubmit={verify} noValidate>
+            {step === 'verify' && <form className="dt-shop-card dt-shop-form dt-shop-narrow dt-lookup-form" onSubmit={verify} noValidate>
                 <h2>Nhập mã OTP</h2>
                 <p className="dt-lookup-target">
                     {challenge.method === 'phone' ? 'Tra cứu đơn của số ' : 'Tra cứu đơn #'}<strong>{challenge.value}</strong>.
