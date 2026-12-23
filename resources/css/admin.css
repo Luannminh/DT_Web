@@ -89,7 +89,6 @@
 .adm-summary dt { color: #653d2c; font-size: var(--dt-text-secondary); line-height: 1.45; }
 .adm-summary dd { margin: 3px 0 0; overflow-wrap: anywhere; line-height: 1.45; }
 .adm-actions a { text-decoration: none; }
-<<<<<<< HEAD
 .adm-vouchers { container-type: inline-size; }
 .adm-vouchers .adm-filters select { width: auto; }
 .adm-vouchers .adm-table-caption { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
@@ -122,13 +121,11 @@
 @media (max-width: 600px) {
     .adm-vouchers .adm-field-grid { grid-template-columns: 1fr; }
 }
-=======
 /* Pinned top bar and menu (Admin.jsx sets their heights). Focused fields stop below them. */
 :root:has(.adm-shell) { scroll-padding-top: var(--adm-top-height, 0px); }
 .adm-top { position: sticky; top: 0; z-index: 1020; }
 .adm-top :is(a, button) { scroll-margin-block: calc(-1 * var(--adm-top-height, 0px)) var(--adm-top-height, 0px); }
 .adm-sidebar { position: sticky; top: var(--adm-top-height, 0px); align-self: start; height: calc(100dvh - var(--adm-top-height, 0px)); overflow-y: auto; }
->>>>>>> origin/main
 @media (max-width: 690px) {
     .adm-shell { display: block; }
     /* On phones only the menu stays pinned, so it does not cover too much of the screen. */

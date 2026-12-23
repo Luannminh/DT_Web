@@ -358,8 +358,12 @@ class CheckoutController
 
     public function show(Request $request, StoreCart $cart, string $code): JsonResponse
     {
-        $order = $this->accessibleOrder($request, $cart, $code)->first($this->orderFields())
+        $order = $this->accessibleOrder($request, $cart, $code)->first([...$this->orderFields(), 'id_khach_hang'])
             ?? abort(404, 'Không tìm thấy đơn hàng.');
+        // A guest lookup grants order access, but payOS requires the original checkout session.
+        $order->can_view_payment = $order->phuong_thuc_thanh_toan === 'PAYOS'
+            && ($order->id_khach_hang !== null || $request->session()->has('store.orders.'.$code));
+        unset($order->id_khach_hang);
         $order->can_cancel = $this->cancellations->canCancel($order);
 
         return response()->json([

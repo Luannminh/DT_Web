@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
+import AddressFields, { addressLabel, Field, newAddress } from '../components/storefront/AddressFields';
 import usePaymentRefresh, { waitingForPayment } from '../hooks/usePaymentRefresh';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import { formatDate, methodLabels, orderError, paymentLabels, statusLabels } from '../storefront/orders';
-import { ErrorMessage, Field, ShopHeading } from './ShoppingPages';
+import { ErrorMessage, ShopHeading } from './ShoppingPages';
 
 export function CustomerLogin({ refreshCart }) {
     const navigate = useNavigate();
@@ -286,9 +287,11 @@ export function OrderPage({ code, success, customer }) {
     const [version, setVersion] = useState(0);
     const [actionError, setActionError] = useState('');
     const [message, setMessage] = useState('');
+    const paymentRevision = usePaymentRefresh(waitingForPayment(data?.order));
     useEffect(() => {
         const controller = new AbortController();
         shop(`don-hang/${encodeURIComponent(code)}`, { signal: controller.signal }).then(result => {
+            if (controller.signal.aborted) return;
             setData(result);
             setError('');
         }).catch(error => {
@@ -300,7 +303,7 @@ export function OrderPage({ code, success, customer }) {
             setError(orderError(error));
         });
         return () => controller.abort();
-    }, [code, version]);
+    }, [code, version, paymentRevision]);
 
     if (success && data && data.order.phuong_thuc_thanh_toan !== 'PAYOS') {
         return <main className="dt-order-success">
@@ -342,6 +345,7 @@ export function OrderPage({ code, success, customer }) {
                         <div><dt>Hình thức</dt><dd>{methodLabels[order.phuong_thuc_thanh_toan]}</dd></div>
                         <div><dt>Thanh toán</dt><dd>{paymentLabels[order.trang_thai_thanh_toan]}</dd></div>
                     </dl>
+                    {order.can_view_payment && <Link className="dt-outline-button" to={'/thanh-toan/' + encodeURIComponent(code)}>Xem thanh toán</Link>}
                     {data.items.map(item => <p className="dt-order-line" key={item.id}><span>{item.ten_san_pham} · {item.ten_bien_the} × {item.so_luong}</span><strong>{formatPrice(item.thanh_tien)}</strong></p>)}
                     {discount > 0 && <>
                         <p className="dt-order-line"><span>Tạm tính</span><strong>{formatPrice(order.tien_hang)}</strong></p>

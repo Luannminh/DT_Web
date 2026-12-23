@@ -296,13 +296,8 @@ export default function Admin() {
                 else setError(requestMessage(error));
             }
         }}>Đăng xuất</button></div></header>
-<<<<<<< HEAD
-        <nav className="adm-sidebar" aria-label="Quản lý cửa hàng">
-            {Object.entries(pages).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
-=======
         <nav className="adm-sidebar" aria-label="Quản lý cửa hàng" ref={navBarRef}>
-            {Object.entries({ ...configurations, ...operations }).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
->>>>>>> origin/main
+            {Object.entries(pages).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
         </nav>
         <main className="adm-main">
             {error && <p className="adm-error" role="alert">{error}</p>}

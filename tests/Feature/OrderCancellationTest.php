@@ -103,6 +103,22 @@ class OrderCancellationTest extends TestCase
         $this->withSession(['store.orders.DH1' => true]);
     }
 
+    public function test_payos_link_requires_ownership_even_when_guest_lookup_allows_cancellation(): void
+    {
+        $this->onlineOrder();
+        $code = 'DH123456789012345678901234';
+        DB::table('don_hang')->update(['ma_don_hang' => $code]);
+        $this->withSession(['store.order_lookup.access' => [
+            'code' => $code, 'phone' => '0900000000', 'expires_at' => time() + 60,
+        ]]);
+        $this->getJson(self::ORDERS.'/'.$code)->assertOk()
+            ->assertJsonPath('order.can_cancel', true)->assertJsonPath('order.can_view_payment', false);
+        $this->getJson('/api/cua-hang/thanh-toan/'.$code)->assertNotFound();
+
+        $this->withSession(['store.orders.'.$code => true])->getJson(self::ORDERS.'/'.$code)->assertOk()
+            ->assertJsonPath('order.can_view_payment', true)->assertJsonMissingPath('order.id_khach_hang');
+    }
+
     #[TestWith([true])]
     #[TestWith([false])]
     public function test_payos_closes_only_existing_links_and_only_once(bool $sent): void

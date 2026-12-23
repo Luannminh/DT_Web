@@ -166,17 +166,12 @@ export default function Storefront() {
             {screen === '/dat-hang' && (cart || cartError) && <CheckoutPage key={search} customer={cart?.customer} refreshCart={refreshCart} />}
             {screen === '/dang-nhap' && <CustomerLogin refreshCart={refreshCart} />}
             {screen === '/tai-khoan' && <CustomerAccount refreshCart={refreshCart} />}
-<<<<<<< HEAD
-            {orderRoute && <OrderPage key={orderRoute.params.code} code={orderRoute.params.code} />}
             {paymentRoute && <Suspense fallback={<p className="dt-shell" role="status">Đang tải thanh toán…</p>}>
                 <PaymentPage key={paymentRoute.params.code} code={paymentRoute.params.code} />
             </Suspense>}
-            {successRoute && <OrderPage key={successRoute.params.code} code={successRoute.params.code} success />}
-=======
             {screen === '/tra-cuu-don' && <OrderLookupPage customer={cart?.customer} />}
             {orderRoute && <OrderPage key={orderRoute.params.code} code={orderRoute.params.code} customer={cart?.customer} />}
             {successRoute && <OrderPage key={successRoute.params.code} code={successRoute.params.code} success customer={cart?.customer} />}
->>>>>>> origin/main
             <StoreFooter onHome={goHome} onShop={() => openCatalog()} onInfo={openInfo} />
 
             {(isCatalog || detailRoute || screen === '/') && (

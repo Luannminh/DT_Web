@@ -54,6 +54,9 @@
 .dt-voucher-input .dt-shop-error, .dt-voucher-input .dt-address-note { grid-column: 1 / -1; margin: 0; }
 .dt-order-line span { overflow-wrap: anywhere; }
 .dt-shop-narrow { width: min(100%, 565px); margin: 0 auto; }
+.dt-payment { overflow-wrap: anywhere; }
+.dt-payment-code { display: inline-block; max-width: 100%; font: 600 0.92rem/1.5 ui-monospace, monospace; }
+.dt-payment .dt-button, .dt-payment .dt-outline-button { max-width: 100%; }
 .dt-shop-error { color: #9a1522; line-height: 1.45; }
 .dt-otp { max-width: var(--dt-measure); padding: 8px 10px; border-radius: 6px; background: #f4e7d0; line-height: 1.5; }
 .dt-order-line { border-bottom: 1px solid var(--dt-line); padding-bottom: 8px; line-height: 1.45; }
@@ -89,6 +92,9 @@
 .dt-account-history ol { margin-bottom: 0; padding-left: 22px; }
 .dt-account-history li { padding-block: 5px; line-height: 1.5; }
 .dt-account-history time { margin-left: 9px; color: var(--dt-muted); font-size: var(--dt-text-secondary); }
+.dt-address-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0 14px; }
+.dt-address-pair > *, .dt-shop-field { min-width: 0; }
+.dt-address-note { color: var(--dt-muted); margin: 0 0 12px; font-size: var(--dt-text-secondary); }
 .dt-address-row { margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--dt-line); }
 .dt-address-row small { font-size: var(--dt-text-secondary); line-height: 1.45; }
 .dt-address-row p { max-width: var(--dt-measure); margin: 2px 0; line-height: var(--dt-leading-body); }
@@ -144,5 +150,6 @@
     .dt-account-nav a { width: auto; flex: 1 0 auto; }
 }
 @media (max-width: 540px) {
+    .dt-payment .dt-button, .dt-payment .dt-outline-button, .dt-payment .dt-text-button { width: 100%; margin-inline: 0; }
     .dt-category-grid .dt-category { flex-basis: calc((100% - var(--category-gap)) / 2); }
 }

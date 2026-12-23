@@ -117,8 +117,6 @@ class PaymentService
         return $this->view($order->id);
     }
 
-<<<<<<< HEAD
-=======
     // Never create a payment link just to cancel it. The caller rechecks this
     // attempt under the order lock after all network calls have completed.
     public function prepareOrderCancellation(int $orderId): int
@@ -153,7 +151,6 @@ class PaymentService
         }
     }
 
->>>>>>> origin/main
     private function cancelLink(object $attempt): bool
     {
         try {
