@@ -465,10 +465,6 @@ class CheckoutController
     {
         return ['id', 'ma_don_hang', 'trang_thai', 'trang_thai_thanh_toan', 'phuong_thuc_thanh_toan',
             'tien_hang', 'ma_khuyen_mai', 'tien_giam_gia', 'phi_van_chuyen', 'ma_khuyen_mai_van_chuyen',
-<<<<<<< HEAD
-            'tien_giam_van_chuyen', 'tong_tien', 'ngay_tao'];
-=======
             'tien_giam_van_chuyen', 'tong_tien', 'ngay_tao', 'ngay_huy'];
->>>>>>> origin/main
     }
 }
