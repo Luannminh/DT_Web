@@ -5,6 +5,8 @@ import Icon from '../components/Icon';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice, productUrl } from '../storefront/catalog';
 
+export { Field };
+
 export function ShopHeading({ title, children = null }) {
     return <header className="dt-shop-heading"><h1>{title}</h1>{children && <p>{children}</p>}</header>;
 }
