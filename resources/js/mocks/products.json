@@ -1530,33 +1530,39 @@
         "images": [
             {
                 "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC00069.jpg",
-                "alt": "Thạch mềm rong nho 4 vị",
+                "alt": "Thạch mềm rong nho 4 vị - Hộp kèm túi xoài và dâu",
                 "is_primary": true,
                 "position": 1
             },
             {
                 "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC00070.jpg",
-                "alt": "Thạch mềm rong nho 4 vị",
+                "alt": "Thạch mềm rong nho 4 vị - Mặt trước hộp",
                 "is_primary": false,
                 "position": 2
             },
             {
                 "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01985.jpg",
-                "alt": "Thạch mềm rong nho 4 vị",
+                "alt": "Thạch mềm rong nho 4 vị - Vị cam",
                 "is_primary": false,
                 "position": 3
             },
             {
-                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01990.jpg",
-                "alt": "Thạch mềm rong nho 4 vị",
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01995.jpg",
+                "alt": "Thạch mềm rong nho 4 vị - Vị dâu",
                 "is_primary": false,
                 "position": 4
             },
             {
-                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01995.jpg",
-                "alt": "Thạch mềm rong nho 4 vị",
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/vi-vai.jpg",
+                "alt": "Thạch mềm rong nho 4 vị - Vị vải",
                 "is_primary": false,
                 "position": 5
+            },
+            {
+                "url": "/image/AnhSanPham/OKINAWA Thạch mềm rong nho 4 vị/Bản sao của Bản sao của DSC01990.jpg",
+                "alt": "Thạch mềm rong nho 4 vị - Vị xoài",
+                "is_primary": false,
+                "position": 6
             }
         ],
         "variants": [
