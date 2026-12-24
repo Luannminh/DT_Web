@@ -6,11 +6,13 @@ import publishHeight from '../components/publishHeight';
 import { requestMessage } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import AdminOperations, { operations } from './AdminOperations';
+import AdminBanners from './AdminBanners';
 import { configurations, RecordForm } from './AdminRecordForm';
 import { EditButton, ProductEditor, ProductRows, VisibilityButton } from './AdminProducts';
 import '../../css/admin.css';
 
 const tokenKey = 'dtnest.admin.token';
+const sections = { ...configurations, banner: { title: 'Banner', icon: 'image' }, ...operations };
 const topBarRef = publishHeight('--adm-top-height');
 const navBarRef = publishHeight('--adm-nav-height');
 
@@ -231,7 +233,7 @@ export default function Admin() {
             navigate('/admin/san-pham', { replace: true });
         }} />;
     }
-    if (!configurations[page] && !operations[page]) return <Navigate to="/admin/san-pham" replace />;
+    if (!sections[page]) return <Navigate to="/admin/san-pham" replace />;
 
     return <div className="adm-shell">
         <header className="adm-top" ref={topBarRef}><AdminBrand /><div><strong>{admin?.ho_ten ?? 'Admin'}</strong><button type="button" className="adm-neutral" onClick={async () => {
@@ -244,11 +246,13 @@ export default function Admin() {
             }
         }}>Đăng xuất</button></div></header>
         <nav className="adm-sidebar" aria-label="Quản lý cửa hàng" ref={navBarRef}>
-            {Object.entries({ ...configurations, ...operations }).filter(([key]) => !['bien-the', 'hinh-anh'].includes(key)).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
+            {Object.entries(sections).filter(([key]) => !['bien-the', 'hinh-anh'].includes(key)).map(([key, item]) => <Link key={key} to={`/admin/${key}`} aria-current={page === key ? 'page' : undefined}><Icon name={item.icon} />{item.title}</Link>)}
         </nav>
         <main className="adm-main">
             {error && <p className="adm-error" role="alert">{error}</p>}
-            {!admin ? <p role="status">Đang kiểm tra phiên đăng nhập…</p> : operations[page]
+            {!admin ? <p role="status">Đang kiểm tra phiên đăng nhập…</p>
+                : page === 'banner' ? <AdminBanners request={(path, options) => adminRequest(token, path, options)} expire={expire} />
+                : operations[page]
                 ? <AdminOperations key={page} resource={page} request={(path, options) => adminRequest(token, path, options)} expire={expire} />
                 : <AdminCatalog key={page} token={token} resource={page} expire={expire} />}
         </main>

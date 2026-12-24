@@ -8,16 +8,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
-// Also serve product uploads on installations without a public/storage symlink.
-Route::get('/storage/products/{file}', function (string $file) {
+// Serve storefront uploads on installations without a public/storage symlink.
+Route::get('/storage/{folder}/{file}', function (string $folder, string $file) {
     $disk = Storage::disk('public');
-    abort_unless($disk->exists('products/'.$file), 404);
+    $path = $folder.'/'.$file;
+    abort_unless($disk->exists($path), 404);
 
-    return $disk->response('products/'.$file, headers: [
+    return $disk->response($path, headers: [
         'X-Content-Type-Options' => 'nosniff',
         'Cache-Control' => 'public, max-age=31536000, immutable',
     ]);
-})->where('file', '[a-zA-Z0-9]{40}\.(jpg|jpeg|png|webp)');
+})->whereIn('folder', ['products', 'banners'])->where('file', '[a-zA-Z0-9]{40}\.(jpg|jpeg|png|webp)');
 
 Route::view('/', 'app');
 Route::view('/san-pham', 'app');
@@ -29,7 +30,7 @@ Route::view('/dang-nhap', 'app');
 Route::view('/tai-khoan', 'app');
 Route::view('/don-hang/{code}', 'app');
 Route::view('/dat-hang/thanh-cong/{code}', 'app');
-Route::view('/admin/{page?}', 'app')->where('page', 'dang-nhap|danh-muc|san-pham|bien-the|hinh-anh|lo-hang|don-hang|hoa-don|khuyen-mai');
+Route::view('/admin/{page?}', 'app')->where('page', 'dang-nhap|danh-muc|san-pham|bien-the|hinh-anh|lo-hang|don-hang|hoa-don|khuyen-mai|banner');
 Route::get('/san-pham/{slug}', function (string $slug) {
     $exists = DB::table('san_pham')
         ->where('duong_dan', $slug)

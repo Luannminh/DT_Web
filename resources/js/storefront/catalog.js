@@ -1,20 +1,3 @@
-export const promotions = [
-    {
-        title: 'Chè tổ yến rong nho Premium',
-        image: '/image/background/banner_01.png',
-        imageAlt: 'Chè tổ yến rong nho Premium DTNEST, cho sức khỏe vững vàng',
-        artwork: true,
-        category: '',
-    },
-    {
-        title: 'Quà tặng cao cấp',
-        description: 'Khám phá các hộp quà yến DTNEST.',
-        image: '/image/storefront/hop-qua-che-yen.jpg',
-        imageAlt: 'Hộp quà chè yến DTNEST',
-        category: 'che-yen',
-    },
-];
-
 export function normalize(text = '') {
     return text.toLowerCase()
         .normalize('NFD')

@@ -30,7 +30,7 @@ function resolveCategory(categories, hints, fallback) {
     return match?.slug ?? fallback;
 }
 
-export default function HomePage({ products, categories, status, onShop, onProductAction }) {
+export default function HomePage({ banners, products, categories, status, onShop, onProductAction }) {
     const featured = featuredProducts(products);
     const storyRef = useRef(null);
 
@@ -53,7 +53,8 @@ export default function HomePage({ products, categories, status, onShop, onProdu
 
     return (
         <main>
-            <HeroBanner onShop={onShop} />
+            {!banners ? <div id="khuyen-mai" className="dt-hero" aria-hidden="true" />
+                : banners.length > 0 && <HeroBanner slides={banners} onShop={onShop} />}
             <div className="dt-shell dt-main">
                 <section id="danh-muc" className="dt-category-section" aria-labelledby="dt-category-title">
                     <header className="dt-category-section__heading">

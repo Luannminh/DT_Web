@@ -11,6 +11,7 @@ import StoreFooter from '../components/storefront/StoreFooter';
 import StoreHeader from '../components/storefront/StoreHeader';
 import { getProduct, listProducts } from '../services/products';
 import { requestMessage, shop } from '../services/shop';
+import api from '../services/api';
 import { catalogUrl, formatPrice, productCategories, productUrl } from '../storefront/catalog';
 import '../../css/storefront.css';
 import '../../css/shopping.css';
@@ -27,8 +28,17 @@ export default function Storefront() {
     const successRoute = useMatch('/dat-hang/thanh-cong/:code');
     const screen = pathname.replace(/\/$/, '') || '/';
     const [catalog, setCatalog] = useState({ products: [], status: 'loading' });
+    const [banners, setBanners] = useState(null);
     const [cart, setCart] = useState(null);
     const [cartError, setCartError] = useState('');
+    useEffect(() => {
+        const controller = new AbortController();
+        api.get('/banner', { signal: controller.signal })
+            .then(({ data }) => setBanners(data))
+            .catch(() => { if (!controller.signal.aborted) setBanners([]); });
+        return () => controller.abort();
+    }, []);
+
     const { products, status } = catalog;
     const categories = productCategories(products);
     const product = detailRoute && products.find(item => item.slug === detailRoute.params.slug);
@@ -136,6 +146,7 @@ export default function Storefront() {
     return (
         <div className="dt-store" id="trang-chu">
             <StoreHeader
+                hasBanners={Boolean(banners?.length)}
                 cartCount={cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0}
                 onHome={goHome}
                 categories={categories}
@@ -160,7 +171,7 @@ export default function Storefront() {
                 />
             )}
             {screen === '/' && (
-                <HomePage products={products} categories={categories} status={status} onShop={openCatalog} onProductAction={orderProduct} />
+                <HomePage banners={banners} products={products} categories={categories} status={status} onShop={openCatalog} onProductAction={orderProduct} />
             )}
             {screen === '/gio-hang' && <CartPage cart={cart} cartError={cartError} changeCart={changeCart} />}
             {screen === '/dat-hang' && !cart && !cartError && <p className="dt-shell" role="status">Đang tải giỏ hàng…</p>}

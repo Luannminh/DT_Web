@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Admin\InvoiceController;
 use App\Http\Controllers\Api\Admin\OrderController;
 use App\Http\Controllers\Api\Admin\ProductImageController;
 use App\Http\Controllers\Api\Admin\VoucherController;
+use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductCatalogController;
 use App\Http\Controllers\Api\ProductController;
@@ -28,6 +29,7 @@ Route::get('/health', function () {
 
 Route::post('payments/webhook', [PaymentController::class, 'webhook'])->middleware('throttle:180,1,payos-webhook-');
 
+Route::get('/banner', [BannerController::class, 'storefront']);
 Route::get('/san-pham', [ProductCatalogController::class, 'index']);
 Route::get('/san-pham/{productId}', [ProductCatalogController::class, 'show'])->whereNumber('productId');
 Route::get('/san-pham/{productId}/danh-gia', [ProductCatalogController::class, 'reviews'])->whereNumber('productId');
@@ -39,6 +41,14 @@ Route::prefix('admin')->group(function () {
     Route::middleware(RequireAdministrator::class)->group(function () {
         Route::get('me', [AuthenticationController::class, 'me']);
         Route::post('logout', [AuthenticationController::class, 'logout']);
+
+        Route::prefix('banner')->controller(BannerController::class)->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'save');
+            Route::patch('thu-tu', 'reorder');
+            Route::patch('{id}', 'save')->whereNumber('id');
+            Route::delete('{id}', 'destroy')->whereNumber('id');
+        });
 
         Route::prefix('khuyen-mai')->controller(VoucherController::class)->group(function () {
             Route::get('/', 'index');
