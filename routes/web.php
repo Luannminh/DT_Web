@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\CustomerVoucherController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ShoppingController;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +49,9 @@ Route::prefix('api/cua-hang')->group(function () {
     Route::post('dang-xuat', [CustomerController::class, 'logout'])->block();
     Route::get('tai-khoan', [CustomerController::class, 'profile'])->block();
     Route::patch('tai-khoan', [CustomerController::class, 'updateProfile'])->block();
+    Route::get('voucher', [CustomerVoucherController::class, 'index'])->block();
+    Route::post('voucher', [CustomerVoucherController::class, 'store'])->middleware('throttle:30,1,shop-voucher-')->block();
+    Route::delete('voucher/{id}', [CustomerVoucherController::class, 'destroy'])->whereNumber('id')->block();
     Route::post('dia-chi', [CustomerController::class, 'address'])->block();
     Route::match(['patch', 'delete'], 'dia-chi/{id}', [CustomerController::class, 'address'])->whereNumber('id')->block();
     Route::get('dat-hang/khu-vuc', [CheckoutController::class, 'areas'])->middleware('throttle:60,1,shop-areas-');

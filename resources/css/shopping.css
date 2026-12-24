@@ -125,8 +125,21 @@
 .dt-address-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 0 14px; }
 .dt-address-pair > *, .dt-shop-field { min-width: 0; }
 .dt-address-note { color: var(--dt-muted); margin: 0 0 12px; font-size: .94rem; }
-.dt-address-row { margin-bottom: 12px; padding-bottom: 9px; border-bottom: 1px solid var(--dt-line); }
-.dt-address-row p { margin: 2px 0; }
+.dt-address-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--dt-line); overflow-wrap: anywhere; }
+.dt-address-row p { margin: 5px 0; }
+.dt-address-default { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: 14px; background: #e3f1df; color: #235331; font-weight: 600; }
+.dt-saved-voucher { grid-column: 1 / -1; font-size: .9rem; }
+.dt-wallet .dt-account-search { justify-content: start; margin-bottom: 10px; }
+.dt-wallet .dt-account-search input { flex: 1 1 180px; }
+.dt-wallet-list { display: grid; gap: 15px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.dt-wallet-item { display: flex; flex-direction: column; gap: 8px; padding: 17px; background: #fffdf6; border: 1px solid var(--dt-line); border-radius: 10px; overflow-wrap: anywhere; }
+.dt-wallet-item strong { color: var(--dt-red); letter-spacing: .04em; }
+.dt-wallet-item .dt-account-heading small { padding: 3px 10px; border-radius: 16px; background: #f4e8d4; }
+.dt-wallet-item h2 { font-size: 1.15rem; margin: 0; }
+.dt-wallet-item p { margin: 0; font-size: .95rem; }
+.dt-wallet-item details p { white-space: pre-line; }
+.dt-wallet-item summary { font-weight: 600; }
+.dt-wallet-actions { margin-top: auto; border-top: 1px dashed var(--dt-line); padding-top: 9px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
 .dt-page-controls { display: flex; align-items: center; justify-content: center; gap: 9px; }
 .dt-order-success { min-height: 480px; display: grid; justify-items: center; align-content: center; text-align: center; gap: 8px; padding: 42px 16px 75px; background: url("/image/background/Sóng vàng DTNEST.png") bottom center / 100% auto no-repeat; }
 .dt-success-check { display: grid; place-items: center; color: white; background: #2f7a4e; border: 5px solid #dcead5; margin-bottom: 9px; border-radius: 50%; width: 63px; height: 63px; font-size: 31px; }

@@ -178,3 +178,36 @@
     .adm-top strong { font-size: 1.125rem; line-height: 1.2; }
 }
 @media (max-width: 480px) { .adm-field-grid { grid-template-columns: 1fr; } }
+
+.adm-vouchers { container-type: inline-size; }
+.adm-vouchers .adm-filters select { width: auto; }
+.adm-vouchers .adm-table-caption { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.adm-vouchers .adm-pagination { margin: 0; }
+.adm-vouchers td { overflow-wrap: anywhere; }
+.adm-vouchers td:first-child { max-width: 240px; }
+.adm-vouchers td:not(:first-child), .adm-vouchers th { white-space: nowrap; }
+.adm-vouchers td small { display: block; margin-top: 4px; color: #695144; }
+.adm-voucher-code { color: var(--adm-red); letter-spacing: .03em; }
+.adm-vouchers progress { display: block; width: 74px; height: 7px; margin-top: 5px; accent-color: var(--adm-red); }
+.adm-vouchers .is-upcoming { color: #725207; background: #ffefc7; }
+.adm-vouchers .is-full { color: #8d1421; background: #f9e5df; }
+.adm-vouchers .adm-actions button { padding: 7px 10px; }
+.adm-vouchers dialog { width: min(720px, 94vw); max-height: 92dvh; color: inherit; padding: clamp(16px, 3vw, 28px); overflow-wrap: anywhere; }
+.adm-vouchers dialog::backdrop { background: #32171180; }
+.adm-vouchers dialog .adm-heading { padding-bottom: 12px; border-bottom: 1px solid var(--adm-line); }
+.adm-vouchers dialog input[name=ma] { text-transform: uppercase; }
+.adm-vouchers dialog .adm-error { margin: 12px 0; }
+.adm-vouchers dialog input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--adm-red); }
+@container (max-width: 940px) {
+    .adm-vouchers .adm-table table { display: block; min-width: 0; }
+    .adm-vouchers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .adm-vouchers tbody { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+    .adm-vouchers tr { padding: 12px 16px; border: 1px solid var(--adm-line); }
+    .adm-vouchers tr td, .adm-vouchers tr td:first-child { display: block; max-width: none; text-align: right; border: none; padding: 7px 0; }
+    .adm-vouchers td::before { content: attr(data-label); float: left; color: #695144; font-size: 12px; }
+    .adm-vouchers progress, .adm-vouchers .adm-actions { margin-left: auto; justify-content: flex-end; }
+    .adm-vouchers .adm-actions { border-top: 1px solid var(--adm-line); padding-top: 12px; }
+}
+@media (max-width: 600px) {
+    .adm-vouchers .adm-field-grid { grid-template-columns: 1fr; }
+}

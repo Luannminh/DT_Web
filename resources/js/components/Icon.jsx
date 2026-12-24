@@ -25,13 +25,14 @@ import receipt from 'bootstrap-icons/icons/receipt.svg?inline';
 import shieldCheck from 'bootstrap-icons/icons/shield-check.svg?inline';
 import truck from 'bootstrap-icons/icons/truck.svg?inline';
 import trash from 'bootstrap-icons/icons/trash.svg?inline';
+import ticket from 'bootstrap-icons/icons/ticket-perforated.svg?inline';
 import x from 'bootstrap-icons/icons/x-lg.svg?inline';
 import youtube from 'bootstrap-icons/icons/youtube.svg?inline';
 
 const icons = {
     arrowCounterclockwise, arrowLeft, arrowRight, boxes, boxSeam, cart, cartCheckFill, cartPlus, check,
     chevronLeft, chevronRight, clipboardCheck, dash, eye, eyeSlash, facebook, grid, image,
-    instagram, layers, pencil, person, plus, receipt, shieldCheck, trash, truck, x, youtube,
+    instagram, layers, pencil, person, plus, receipt, shieldCheck, ticket, trash, truck, x, youtube,
 };
 
 export default function Icon({ name }) {
