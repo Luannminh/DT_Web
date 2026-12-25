@@ -8,6 +8,24 @@ export function normalize(text = '') {
         .replace(/\s+/g, ' ');
 }
 
+export function searchProducts(products, query) {
+    const phrase = normalize(query);
+    if (!phrase) return products;
+
+    const terms = phrase.split(' ');
+    const starts = [];
+    const matches = [];
+    for (const product of products) {
+        const name = normalize(product.name);
+        // A single letter should match “rong nho” but not “trẻ em”.
+        const words = ' ' + name;
+        if (!terms.every(term => term.length === 1 ? words.includes(' ' + term) : name.includes(term))) continue;
+        if (name.startsWith(phrase)) starts.push(product);
+        else matches.push(product);
+    }
+    return [...starts, ...matches];
+}
+
 export function productUrl(slug) {
     return '/san-pham/' + encodeURIComponent(slug);
 }
