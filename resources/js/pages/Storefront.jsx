@@ -11,6 +11,7 @@ import StoreFooter from '../components/storefront/StoreFooter';
 import StoreHeader from '../components/storefront/StoreHeader';
 import { getProduct, listProducts } from '../services/products';
 import { requestMessage, shop } from '../services/shop';
+import api from '../services/api';
 import { catalogUrl, formatPrice, productCategories, productUrl } from '../storefront/catalog';
 import '../../css/storefront.css';
 import '../../css/shopping.css';
@@ -27,16 +28,23 @@ export default function Storefront() {
     const successRoute = useMatch('/dat-hang/thanh-cong/:code');
     const screen = pathname.replace(/\/$/, '') || '/';
     const [catalog, setCatalog] = useState({ products: [], status: 'loading' });
+    const [banners, setBanners] = useState(null);
     const [cart, setCart] = useState(null);
     const [cartError, setCartError] = useState('');
+    useEffect(() => {
+        const controller = new AbortController();
+        api.get('/banner', { signal: controller.signal })
+            .then(({ data }) => setBanners(data))
+            .catch(() => { if (!controller.signal.aborted) setBanners([]); });
+        return () => controller.abort();
+    }, []);
+
     const { products, status } = catalog;
     const categories = productCategories(products);
     const product = detailRoute && products.find(item => item.slug === detailRoute.params.slug);
     const params = new URLSearchParams(search);
     const category = params.get('category') ?? '';
     const query = params.get('q') ?? '';
-    const [panel, setPanel] = useState('');
-    const dialog = useRef(null);
     const cartPopup = useRef(null);
 
     useEffect(() => {
@@ -111,7 +119,8 @@ export default function Storefront() {
 
     async function orderProduct(product, buyNow, quantity = 1, variantId = null) {
         const { variants } = await getProduct(product.id);
-        const variant = variants.find(item => String(item.id) === String(variantId)) ?? variants[0];
+        const variant = variantId == null ? variants.find(item => item.stock > 0)
+            : variants.find(item => String(item.id) === String(variantId));
         if (variant) await orderVariant(variant.id, quantity, buyNow);
         else navigate(productUrl(product.slug));
     }
@@ -127,14 +136,10 @@ export default function Storefront() {
         navigate(catalogUrl(nextCategory, nextQuery));
     }
 
-    function openInfo(title) {
-        setPanel(title);
-        dialog.current.showModal();
-    }
-
     return (
         <div className="dt-store" id="trang-chu">
             <StoreHeader
+                hasBanners={Boolean(banners?.length)}
                 cartCount={cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0}
                 onHome={goHome}
                 categories={categories}
@@ -159,7 +164,7 @@ export default function Storefront() {
                 />
             )}
             {screen === '/' && (
-                <HomePage products={products} categories={categories} status={status} onShop={openCatalog} onProductAction={orderProduct} />
+                <HomePage banners={banners} products={products} categories={categories} status={status} onShop={openCatalog} onProductAction={orderProduct} />
             )}
             {screen === '/gio-hang' && <CartPage cart={cart} cartError={cartError} changeCart={changeCart} />}
             {screen === '/dat-hang' && !cart && !cartError && <p className="dt-shell" role="status">Đang tải giỏ hàng…</p>}
@@ -172,7 +177,7 @@ export default function Storefront() {
                 <PaymentPage key={paymentRoute.params.code} code={paymentRoute.params.code} />
             </Suspense>}
             {successRoute && <OrderPage key={successRoute.params.code} code={successRoute.params.code} success customer={cart?.customer} />}
-            <StoreFooter onHome={goHome} onShop={() => openCatalog()} onInfo={openInfo} />
+            <StoreFooter onHome={goHome} />
 
             {(isCatalog || detailRoute || screen === '/') && (
                 <div className="dt-dialog dt-cart-dialog" ref={cartPopup} popover="auto" role="dialog" aria-labelledby="dt-cart-dialog-title">
@@ -197,16 +202,6 @@ export default function Storefront() {
                     <Link className="dt-mini-cart__view" to="/gio-hang" onClick={closeCartPopup}>Xem giỏ hàng</Link>
                 </div>
             )}
-
-            <dialog className="dt-dialog" ref={dialog} aria-labelledby="dt-dialog-title">
-                <div className="dt-dialog__heading">
-                    <h2 id="dt-dialog-title">{panel}</h2>
-                    <form method="dialog">
-                        <button className="dt-dialog__close" type="submit" aria-label="Đóng"><Icon name="x" /></button>
-                    </form>
-                </div>
-                <p>{panel === 'Giới thiệu' ? 'DTNEST giới thiệu các dòng yến chưng sẵn và hộp quà yến.' : 'Nội dung đang được cập nhật.'}</p>
-            </dialog>
         </div>
     );
 }
