@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Schema;
  * Các cột do migration sau bổ sung KHÔNG khai báo ở đây:
  * - bien_the_san_pham.id_anh_chinh (2026_12_23_120000_add_variant_primary_image)
  *
- * Nếu các bảng đã tồn tại (database khôi phục từ data_mau.sql) thì bỏ qua để
- * `php artisan migrate` chỉ ghi nhận migration mà không tạo trùng.
+ * Mỗi bảng và chỉ mục dùng `IF NOT EXISTS`, nên chạy lại an toàn trên database đã có
+ * bảng (ví dụ database khôi phục từ data_mau.sql): phần đã tồn tại được bỏ qua.
  */
 return new class extends Migration
 {
@@ -21,12 +21,8 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (Schema::hasTable('danh_muc')) {
-            return;
-        }
-
         DB::unprepared(<<<'SQL'
-            CREATE TABLE danh_muc (
+            CREATE TABLE IF NOT EXISTS danh_muc (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_danh_muc_cha bigint,
                 ten varchar NOT NULL,
@@ -42,9 +38,9 @@ return new class extends Migration
                 CONSTRAINT danh_muc_id_danh_muc_cha_fkey FOREIGN KEY (id_danh_muc_cha) REFERENCES danh_muc (id)
             );
 
-            CREATE INDEX danh_muc_id_danh_muc_cha_idx ON danh_muc (id_danh_muc_cha);
+            CREATE INDEX IF NOT EXISTS danh_muc_id_danh_muc_cha_idx ON danh_muc (id_danh_muc_cha);
 
-            CREATE TABLE san_pham (
+            CREATE TABLE IF NOT EXISTS san_pham (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_danh_muc bigint NOT NULL,
                 ten varchar NOT NULL,
@@ -63,9 +59,9 @@ return new class extends Migration
                 CONSTRAINT san_pham_id_danh_muc_fkey FOREIGN KEY (id_danh_muc) REFERENCES danh_muc (id)
             );
 
-            CREATE INDEX san_pham_id_danh_muc_idx ON san_pham (id_danh_muc);
+            CREATE INDEX IF NOT EXISTS san_pham_id_danh_muc_idx ON san_pham (id_danh_muc);
 
-            CREATE TABLE bien_the_san_pham (
+            CREATE TABLE IF NOT EXISTS bien_the_san_pham (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_san_pham bigint NOT NULL,
                 ma_sku varchar NOT NULL,
@@ -105,9 +101,9 @@ return new class extends Migration
                 CONSTRAINT bien_the_san_pham_nguong_ton_thap_check CHECK (nguong_ton_thap >= 0)
             );
 
-            CREATE INDEX bien_the_san_pham_id_san_pham_idx ON bien_the_san_pham (id_san_pham);
+            CREATE INDEX IF NOT EXISTS bien_the_san_pham_id_san_pham_idx ON bien_the_san_pham (id_san_pham);
 
-            CREATE TABLE hinh_anh_san_pham (
+            CREATE TABLE IF NOT EXISTS hinh_anh_san_pham (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_san_pham bigint NOT NULL,
                 url_hinh_anh text NOT NULL,
@@ -119,7 +115,7 @@ return new class extends Migration
                 CONSTRAINT hinh_anh_san_pham_id_san_pham_fkey FOREIGN KEY (id_san_pham) REFERENCES san_pham (id)
             );
 
-            CREATE INDEX hinh_anh_san_pham_id_san_pham_idx ON hinh_anh_san_pham (id_san_pham);
+            CREATE INDEX IF NOT EXISTS hinh_anh_san_pham_id_san_pham_idx ON hinh_anh_san_pham (id_san_pham);
             SQL);
     }
 

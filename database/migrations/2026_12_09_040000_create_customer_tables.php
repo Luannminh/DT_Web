@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  * Cột địa chỉ GHN (tinh_thanh, phuong_xa, ghn_province_id, ghn_ward_id) nằm trong
  * bản dump nên được tạo ngay ở đây. database/sql/bo_sung_thong_tin_ghn.sql vẫn dùng
  * được cho database cũ vì script đó bỏ qua cột đã có.
+ *
+ * Mỗi bảng và chỉ mục dùng `IF NOT EXISTS`, nên chạy lại an toàn trên database đã có
+ * bảng: phần đã tồn tại được bỏ qua, chỉ tạo phần còn thiếu.
  */
 return new class extends Migration
 {
@@ -19,12 +22,8 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (Schema::hasTable('khach_hang')) {
-            return;
-        }
-
         DB::unprepared(<<<'SQL'
-            CREATE TABLE khach_hang (
+            CREATE TABLE IF NOT EXISTS khach_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 ho_ten varchar NOT NULL,
                 email varchar,
@@ -40,7 +39,7 @@ return new class extends Migration
                 CONSTRAINT khach_hang_diem_tich_luy_check CHECK (diem_tich_luy >= 0)
             );
 
-            CREATE TABLE dia_chi_khach_hang (
+            CREATE TABLE IF NOT EXISTS dia_chi_khach_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_khach_hang bigint NOT NULL,
                 ten_nguoi_nhan varchar NOT NULL,
@@ -57,9 +56,9 @@ return new class extends Migration
                 CONSTRAINT dia_chi_khach_hang_ghn_ward_id_check CHECK (ghn_ward_id > 0)
             );
 
-            CREATE INDEX dia_chi_khach_hang_id_khach_hang_idx ON dia_chi_khach_hang (id_khach_hang);
+            CREATE INDEX IF NOT EXISTS dia_chi_khach_hang_id_khach_hang_idx ON dia_chi_khach_hang (id_khach_hang);
 
-            CREATE TABLE gio_hang (
+            CREATE TABLE IF NOT EXISTS gio_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_khach_hang bigint NOT NULL,
                 ngay_tao timestamptz NOT NULL DEFAULT now(),
@@ -69,7 +68,7 @@ return new class extends Migration
                 CONSTRAINT gio_hang_id_khach_hang_fkey FOREIGN KEY (id_khach_hang) REFERENCES khach_hang (id)
             );
 
-            CREATE TABLE chi_tiet_gio_hang (
+            CREATE TABLE IF NOT EXISTS chi_tiet_gio_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_gio_hang bigint NOT NULL,
                 id_bien_the bigint NOT NULL,
@@ -85,9 +84,9 @@ return new class extends Migration
                 CONSTRAINT chi_tiet_gio_hang_so_luong_check CHECK (so_luong > 0)
             );
 
-            CREATE INDEX idx_chi_tiet_gio_hang_bien_the ON chi_tiet_gio_hang (id_bien_the);
+            CREATE INDEX IF NOT EXISTS idx_chi_tiet_gio_hang_bien_the ON chi_tiet_gio_hang (id_bien_the);
 
-            CREATE TABLE danh_gia (
+            CREATE TABLE IF NOT EXISTS danh_gia (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_khach_hang bigint NOT NULL,
                 id_san_pham bigint NOT NULL,
@@ -103,7 +102,7 @@ return new class extends Migration
                 CONSTRAINT danh_gia_so_sao_check CHECK (so_sao >= 1 AND so_sao <= 5)
             );
 
-            CREATE INDEX idx_danh_gia_san_pham ON danh_gia (id_san_pham);
+            CREATE INDEX IF NOT EXISTS idx_danh_gia_san_pham ON danh_gia (id_san_pham);
             SQL);
     }
 
