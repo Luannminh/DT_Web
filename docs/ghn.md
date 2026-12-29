@@ -53,7 +53,7 @@ Nếu **ứng dụng** báo “Cửa hàng chưa kết nối được với tài
 
 ## Dữ liệu hàng hóa
 
-Trước khi triển khai lên database mới, chạy [SQL địa chỉ và GHN](../database/sql/bo_sung_thong_tin_ghn.sql) trên PostgreSQL đã có các bảng cửa hàng. Form cần các cột tên và mã khu vực kể cả khi tắt GHN. Script bỏ qua cột đã có.
+Form địa chỉ và đơn hàng cần các cột tên và mã khu vực kể cả khi tắt GHN. Database tạo mới bằng `php artisan migrate` đã có các cột này trong migration `2026_12_09_040000_create_customer_tables` và `2026_12_09_050000_create_promotion_and_order_tables`. Với database cũ, chạy một lần [SQL địa chỉ và GHN](../database/sql/bo_sung_thong_tin_ghn.sql) trên PostgreSQL đã có các bảng cửa hàng; script bỏ qua cột đã có.
 
 Kiểm tra khối lượng trong trang quản trị biến thể. Cân một đơn vị bán lẻ gồm cả bao bì, ví dụ cả lốc nếu bán theo lốc. Hệ thống nhân gram với số lượng và hệ số quy đổi thùng của giỏ hàng. Không suy ra gram từ ml.
 

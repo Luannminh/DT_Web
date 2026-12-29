@@ -173,7 +173,9 @@ Giữ token GHN và khóa payOS ở backend, không đặt tiền tố `VITE_` h
 
 ## 7. Khởi tạo cấu trúc database
 
-**Các migration trong dự án chưa tạo đầy đủ schema cửa hàng.** Nếu vừa tạo database trống ở bước 5, hãy khôi phục schema PostgreSQL của cửa hàng trước khi chạy migration. Cần có các bảng địa chỉ, sản phẩm, giỏ hàng, đơn hàng, lịch sử, kho, khuyến mãi và enum `phuong_thuc_thanh_toan`.
+Từ nhóm migration `2026_12_09_*`, `php artisan migrate` tạo đủ schema cửa hàng trên database trống: 18 bảng nghiệp vụ (quản trị viên, danh mục, sản phẩm, biến thể, hình ảnh, khách hàng, địa chỉ, giỏ hàng, chi tiết giỏ hàng, đánh giá, khuyến mãi, đơn hàng, chi tiết đơn, lịch sử trạng thái, hóa đơn, chi tiết hóa đơn, lô hàng, giao dịch kho) và 7 kiểu ENUM, trong đó có `phuong_thuc_thanh_toan`. Không cần khôi phục `data_mau.sql` nếu chỉ cần cấu trúc. Xem [đối chiếu với data_mau.sql](docs/database.md).
+
+Nếu database đã có sẵn các bảng đó (khôi phục từ `data_mau.sql` hoặc bản dump cũ), các migration mới tự bỏ qua để không tạo trùng, chỉ ghi nhận lịch sử migration.
 
 Kiểm tra đúng database và các migration đã chạy trước khi thay đổi dữ liệu.
 
@@ -185,7 +187,7 @@ php artisan migrate:status
 
 Nếu `migrate:status` báo chưa có bảng `migrations`, hãy kiểm tra schema vừa khôi phục và lịch sử migration trước khi tiếp tục.
 
-1. Trong Query Tool của pgAdmin, mở và chạy [SQL bổ sung thông tin GHN](database/sql/bo_sung_thong_tin_ghn.sql). Sổ địa chỉ và trang đặt hàng cần các cột này trên `dia_chi_khach_hang` và `don_hang` **kể cả khi tắt GHN**. Script bỏ qua các cột đã có.
+1. Chỉ với database **cũ, đã có bảng nhưng thiếu cột địa chỉ GHN**: trong Query Tool của pgAdmin, mở và chạy [SQL bổ sung thông tin GHN](database/sql/bo_sung_thong_tin_ghn.sql). Sổ địa chỉ và trang đặt hàng cần các cột này **kể cả khi tắt GHN**. Script bỏ qua các cột đã có; database tạo mới bằng migration `2026_12_09_*` đã có sẵn các cột này.
 2. Xem trước [migration thanh toán](database/migrations/2026_12_17_130000_create_payments.php) nếu chưa áp dụng. Migration này bổ sung phương thức `PAYOS`, ngày thanh toán và hai bảng `thanh_toan`, `giao_dich_thanh_toan`. Sao lưu database có dữ liệu trước khi chạy vì migration này chỉ hỗ trợ nâng cấp.
 
 ```powershell

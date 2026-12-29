@@ -8,7 +8,7 @@
 
 1. Đăng ký trên [my.payos.vn](https://my.payos.vn/), xác minh cá nhân hoặc doanh nghiệp và liên kết tài khoản nhận tiền theo hướng dẫn của payOS.
 2. Trong phần kênh thanh toán, tạo kênh riêng cho cửa hàng. Mở thông tin tích hợp của kênh để lấy Client ID, API Key và Checksum Key của cùng kênh. Giữ khóa ở backend. Nếu bị lộ, thay khóa và cập nhật cấu hình.
-3. Dùng PostgreSQL đã có schema webshop, gồm `don_hang`, `chi_tiet_don_hang`, lịch sử, kho, giỏ hàng, khuyến mãi và enum `phuong_thuc_thanh_toan`. Migration Laravel gốc trong repo chưa tạo đầy đủ schema nghiệp vụ này. Với máy mới, cần khôi phục schema cửa hàng trước, xem thêm [GHN](ghn.md) và [voucher](vouchers.md).
+3. Dùng PostgreSQL có schema webshop, gồm `don_hang`, `chi_tiet_don_hang`, lịch sử, kho, giỏ hàng, khuyến mãi và enum `phuong_thuc_thanh_toan`. Trên database trống, chạy `php artisan migrate` để tạo đủ schema từ các migration `2026_12_09_*` (xem [đối chiếu schema](database.md)); database cũ chỉ cần chạy migration còn thiếu. Xem thêm [GHN](ghn.md) và [voucher](vouchers.md).
 4. Cài PHP 8.2+ có PDO PostgreSQL, Composer và Node theo README. Giữ nguyên `.env`, `APP_KEY`, kết nối DB và các thông số GHN đang hoạt động. Điền ba biến trống sau trong `.env` của Laravel. Không dùng tiền tố `VITE_`.
 
 ```dotenv
@@ -135,7 +135,7 @@ PHPUnit dùng SQLite trong RAM cho các fixture thanh toán và HTTP giả lập
 | 409, 422 | Đọc lại trạng thái và id lần mới nhất, kiểm tra giỏ, mã giảm giá, tồn kho và báo giá GHN. |
 | 429, timeout, chưa xác nhận | Chờ giới hạn, kiểm tra scheduler, webhook, DNS và TLS. Không đặt đơn khác khi đã chuyển khoản. |
 | Webhook trả 400 | Kiểm tra đúng kênh, raw JSON, chữ ký, đường dẫn và proxy. Không tắt xác minh. |
-| Không có bảng hoặc enum | Khôi phục schema nghiệp vụ trước và kiểm tra `php artisan migrate:status`. Không reset DB. |
+| Không có bảng hoặc enum | Chạy `php artisan migrate` để bổ sung bảng/enum còn thiếu, rồi kiểm tra `php artisan migrate:status`. Không reset DB. |
 
 ## 6. Danh sách tệp tích hợp
 
