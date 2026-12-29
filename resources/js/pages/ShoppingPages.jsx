@@ -81,7 +81,7 @@ export function CartPage({ cart, cartError, changeCart }) {
     </main>;
 }
 
-function VoucherInput({ label, code, onApply, busy, hint, error }) {
+function VoucherInput({ label, code, onApply, busy, hint, error, saved }) {
     const [draft, setDraft] = useState('');
     const value = draft.trim().toUpperCase();
     return <form className="dt-voucher-input" onSubmit={event => {
@@ -99,6 +99,16 @@ function VoucherInput({ label, code, onApply, busy, hint, error }) {
                 onApply(null);
             }}>Bỏ mã</button>
                 : <button className="dt-text-button" disabled>Áp dụng</button>}
+        {saved.length > 0 && <label className="dt-shop-field dt-saved-voucher">
+            <span className="visually-hidden">Chọn {label.toLowerCase()} đã lưu</span>
+            <select disabled={busy || !!hint} value={saved.some(item => item.ma === code) ? code : ''} onChange={event => {
+                setDraft(event.target.value);
+                onApply(event.target.value || null);
+            }}>
+                <option value="">Chọn voucher đã lưu</option>
+                {saved.map(item => <option key={item.id} value={item.ma}>{item.ma} · {item.ten}</option>)}
+            </select>
+        </label>}
         {hint && <small className="dt-address-note">{hint}</small>}
         <ErrorMessage message={error} />
     </form>;
@@ -110,6 +120,8 @@ export function CheckoutPage({ customer, refreshCart }) {
     const keys = useMemo(() => new URLSearchParams(search).getAll('muc'), [search]);
     const [quote, setQuote] = useState(null);
     const [addresses, setAddresses] = useState([]);
+    const [savedVouchers, setSavedVouchers] = useState([]);
+    const [walletError, setWalletError] = useState(false);
     const [address, setAddress] = useState(() => newAddress(customer));
     const [email, setEmail] = useState(customer?.email ?? '');
     const [saveAddress, setSaveAddress] = useState(false);
@@ -127,6 +139,17 @@ export function CheckoutPage({ customer, refreshCart }) {
     const [revision, setRevision] = useState(0);
     const requestId = useRef(null);
     const requestKey = 'dt-checkout-' + (customer?.id ?? 'guest') + search;
+
+    useEffect(() => {
+        setSavedVouchers([]);
+        setWalletError(false);
+        if (!customer) return;
+        const controller = new AbortController();
+        shop('voucher', { signal: controller.signal }).then(rows => {
+            if (!controller.signal.aborted) setSavedVouchers(rows.filter(item => item.saved && !item.unavailable));
+        }).catch(() => { if (!controller.signal.aborted) setWalletError(true); });
+        return () => controller.abort();
+    }, [customer?.id]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -343,9 +366,12 @@ export function CheckoutPage({ customer, refreshCart }) {
                 </form>
                 <aside className="dt-shop-card dt-shop-form">
                     <h2>Đơn hàng của bạn</h2>
+                    {walletError && <p className="dt-address-note">Không tải được voucher đã lưu. Bạn vẫn có thể nhập mã bên dưới.</p>}
                     <VoucherInput label="Mã giảm tiền hàng" code={codes.ma_khuyen_mai} busy={busy}
+                        saved={savedVouchers.filter(item => item.pham_vi_ap_dung === 'ORDER')}
                         onApply={value => applyVoucher('ma_khuyen_mai', value)} error={voucherErrors.ma_khuyen_mai?.[0]} />
                     <VoucherInput label="Mã giảm phí vận chuyển" code={codes.ma_khuyen_mai_van_chuyen} busy={busy} hint={shippingHint}
+                        saved={savedVouchers.filter(item => item.pham_vi_ap_dung === 'SHIPPING')}
                         onApply={value => applyVoucher('ma_khuyen_mai_van_chuyen', value)} error={voucherErrors.ma_khuyen_mai_van_chuyen?.[0]} />
                     {quote.items.map(item => <p className="dt-order-line" key={item.key}><span>{item.name} · {item.variant} × {item.quantity}</span><strong>{formatPrice(item.subtotal)}</strong></p>)}
                     {current && quote.tien_giam_gia > 0 && <p className="dt-order-line"><span>Giảm tiền hàng · {quote.ma_khuyen_mai}</span><strong>−{formatPrice(quote.tien_giam_gia)}</strong></p>}
