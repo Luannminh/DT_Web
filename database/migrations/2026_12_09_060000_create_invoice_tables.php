@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Schema;
  * Các cột tiền và cột sinh (tong_tien_thue, tong_thanh_toan, tien_truoc_thue,
  * tien_thue, thanh_tien) giữ nguyên công thức trong bản dump để số liệu hóa đơn
  * không bị lệch so với dữ liệu đã phát hành.
+ *
+ * Mỗi bảng và chỉ mục dùng `IF NOT EXISTS`, nên chạy lại an toàn trên database đã có
+ * bảng: phần đã tồn tại được bỏ qua, chỉ tạo phần còn thiếu.
  */
 return new class extends Migration
 {
@@ -18,12 +21,8 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (Schema::hasTable('hoa_don')) {
-            return;
-        }
-
         DB::unprepared(<<<'SQL'
-            CREATE TABLE hoa_don (
+            CREATE TABLE IF NOT EXISTS hoa_don (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_don_hang bigint NOT NULL,
                 id_quan_tri_vien bigint,
@@ -71,9 +70,9 @@ return new class extends Migration
                 CONSTRAINT hoa_don_don_vi_tien_te_check CHECK (don_vi_tien_te = 'VND')
             );
 
-            CREATE INDEX hoa_don_id_quan_tri_vien_idx ON hoa_don (id_quan_tri_vien);
+            CREATE INDEX IF NOT EXISTS hoa_don_id_quan_tri_vien_idx ON hoa_don (id_quan_tri_vien);
 
-            CREATE TABLE chi_tiet_hoa_don (
+            CREATE TABLE IF NOT EXISTS chi_tiet_hoa_don (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_hoa_don bigint NOT NULL,
                 id_chi_tiet_don_hang bigint NOT NULL,
@@ -103,7 +102,7 @@ return new class extends Migration
                 CONSTRAINT chi_tiet_hoa_don_check CHECK (tien_giam_gia <= so_luong::numeric * don_gia_chua_thue)
             );
 
-            CREATE INDEX chi_tiet_hoa_don_id_hoa_don_idx ON chi_tiet_hoa_don (id_hoa_don);
+            CREATE INDEX IF NOT EXISTS chi_tiet_hoa_don_id_hoa_don_idx ON chi_tiet_hoa_don (id_hoa_don);
             SQL);
     }
 

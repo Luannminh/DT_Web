@@ -45,9 +45,20 @@ Vì vậy khi dựng database mới bằng `php artisan migrate`, schema cuối 
 - **Chỉ PostgreSQL.** Các migration dùng DDL gốc của PostgreSQL (`CREATE TYPE`, cột sinh
   `GENERATED ALWAYS AS ... STORED`, `timestamptz`, ràng buộc `CHECK`). Bộ kiểm thử dùng SQLite in-memory
   và tự dựng bảng trong `tests/Concerns`, không chạy các migration này.
-- **Không tạo lại bảng đã có.** Mỗi migration kiểm tra `Schema::hasTable()` trước khi chạy, nên
-  `php artisan migrate` trên database khôi phục từ `data_mau.sql` chỉ ghi nhận lịch sử migration,
-  không tạo trùng bảng cổng làm hỏng dữ liệu.
+- **Chạy được khi đối tượng đã tồn tại.** Mọi migration trong dự án (kể cả các migration khung của
+  Laravel và các migration nâng cấp trước đây) đều kiểm tra trước khi tạo:
+  - bảng: `CREATE TABLE IF NOT EXISTS ...` hoặc `Schema::hasTable()`;
+  - chỉ mục: `CREATE INDEX IF NOT EXISTS ...`;
+  - cột: `Schema::hasColumn()` trước khi `ADD COLUMN`;
+  - kiểu ENUM: khối `DO $$ ... CREATE TYPE ... END $$` kiểm tra `pg_type`;
+  - ràng buộc `CHECK`: khối `DO $$ ... END $$` kiểm tra `pg_constraint`;
+  - bảng `banners` kèm dữ liệu mẫu: bỏ qua toàn bộ khi bảng đã có, không chèn trùng banner.
+  Vì vậy `php artisan migrate` trên database khôi phục từ `data_mau.sql` (kể cả khi bảng
+  `migrations` bị xoá) chỉ ghi nhận lịch sử migration và tạo phần còn thiếu, không báo lỗi
+  "already exists" và không ghi đè dữ liệu đang có.
+
+  Lưu ý: bỏ qua nghĩa là **không sửa** cấu trúc đã tồn tại. Nếu database cũ thiếu cột GHN thì vẫn
+  chạy [`bo_sung_thong_tin_ghn.sql`](../database/sql/bo_sung_thong_tin_ghn.sql) một lần.
 - **Đúng thứ tự phụ thuộc.** Timestamp `2026_12_09_010000` … `2026_12_09_070000` nằm trước
   `2026_12_17_130000_create_payments` vì migration thanh toán `ALTER TABLE don_hang` và tạo bảng
   tham chiếu tới `don_hang`. Bảng `quan_tri_vien` được tạo sớm vì `hoa_don`, `giao_dich_kho` và
@@ -62,7 +73,20 @@ Vì vậy khi dựng database mới bằng `php artisan migrate`, schema cuối 
 - **Rollback có bảo vệ.** `down()` chỉ xoá bảng khi bảng rỗng; nếu còn dữ liệu, migration ném
   `LogicException` thay vì xoá âm thầm. Kiểu ENUM chỉ bị xoá khi không còn cột nào sử dụng.
 
-## 4. Kiểm tra sau khi migrate
+## 4. Chạy trên database đã có dữ liệu
+
+Không cần xoá database hay bảng `migrations`; chỉ cần chạy:
+
+```powershell
+php artisan migrate --pretend
+php artisan migrate
+```
+
+Migration nào có đối tượng rồi thì bỏ qua, migration nào còn thiếu thì tạo. `down()` của các
+migration mới chỉ xoá bảng rỗng; các migration nâng cấp cũ vẫn giữ nguyên hành vi cũ (ví dụ
+`create_payments` luôn từ chối rollback để bảo toàn lịch sử thanh toán).
+
+## 5. Kiểm tra sau khi migrate
 
 ```powershell
 php artisan migrate:status

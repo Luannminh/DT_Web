@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * `giao_dich_kho` là sổ cái biến động tồn kho (IMPORT/EXPORT/ADJUSTMENT/RETURN),
  * lưu `ton_truoc` và `ton_sau` để đối soát lại số liệu tồn của biến thể.
+ *
+ * Mỗi bảng và chỉ mục dùng `IF NOT EXISTS`, nên chạy lại an toàn trên database đã có
+ * bảng: phần đã tồn tại được bỏ qua, chỉ tạo phần còn thiếu.
  */
 return new class extends Migration
 {
@@ -17,12 +20,8 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (Schema::hasTable('lo_hang')) {
-            return;
-        }
-
         DB::unprepared(<<<'SQL'
-            CREATE TABLE lo_hang (
+            CREATE TABLE IF NOT EXISTS lo_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_bien_the bigint NOT NULL,
                 ma_lo varchar NOT NULL,
@@ -39,9 +38,9 @@ return new class extends Migration
                 CONSTRAINT lo_hang_gia_von_check CHECK (gia_von >= 0)
             );
 
-            CREATE INDEX lo_hang_id_bien_the_idx ON lo_hang (id_bien_the);
+            CREATE INDEX IF NOT EXISTS lo_hang_id_bien_the_idx ON lo_hang (id_bien_the);
 
-            CREATE TABLE giao_dich_kho (
+            CREATE TABLE IF NOT EXISTS giao_dich_kho (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_bien_the bigint NOT NULL,
                 id_lo_hang bigint,
@@ -61,10 +60,10 @@ return new class extends Migration
                 CONSTRAINT giao_dich_kho_so_luong_thay_doi_check CHECK (so_luong_thay_doi <> 0)
             );
 
-            CREATE INDEX giao_dich_kho_id_bien_the_idx ON giao_dich_kho (id_bien_the);
-            CREATE INDEX giao_dich_kho_id_lo_hang_idx ON giao_dich_kho (id_lo_hang);
-            CREATE INDEX giao_dich_kho_id_quan_tri_vien_idx ON giao_dich_kho (id_quan_tri_vien);
-            CREATE INDEX giao_dich_kho_id_don_hang_idx ON giao_dich_kho (id_don_hang);
+            CREATE INDEX IF NOT EXISTS giao_dich_kho_id_bien_the_idx ON giao_dich_kho (id_bien_the);
+            CREATE INDEX IF NOT EXISTS giao_dich_kho_id_lo_hang_idx ON giao_dich_kho (id_lo_hang);
+            CREATE INDEX IF NOT EXISTS giao_dich_kho_id_quan_tri_vien_idx ON giao_dich_kho (id_quan_tri_vien);
+            CREATE INDEX IF NOT EXISTS giao_dich_kho_id_don_hang_idx ON giao_dich_kho (id_don_hang);
             SQL);
     }
 

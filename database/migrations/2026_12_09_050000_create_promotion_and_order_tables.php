@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\Schema;
  *
  * `tong_tien` vẫn là cột sinh từ (tien_hang + phi_van_chuyen) - tien_giam_gia, trong đó
  * phi_van_chuyen là phí thực thu sau khi trừ mã vận chuyển.
+ *
+ * Mỗi bảng và chỉ mục dùng `IF NOT EXISTS`, nên chạy lại an toàn trên database đã có
+ * bảng: phần đã tồn tại được bỏ qua, chỉ tạo phần còn thiếu.
  */
 return new class extends Migration
 {
@@ -26,12 +29,8 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (Schema::hasTable('khuyen_mai')) {
-            return;
-        }
-
         DB::unprepared(<<<'SQL'
-            CREATE TABLE khuyen_mai (
+            CREATE TABLE IF NOT EXISTS khuyen_mai (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 ma varchar NOT NULL,
                 ten varchar NOT NULL,
@@ -54,7 +53,7 @@ return new class extends Migration
                 CONSTRAINT khuyen_mai_muc_giam_toi_da_check CHECK (muc_giam_toi_da > 0)
             );
 
-            CREATE TABLE don_hang (
+            CREATE TABLE IF NOT EXISTS don_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 ma_don_hang varchar NOT NULL,
                 id_khach_hang bigint,
@@ -104,10 +103,10 @@ return new class extends Migration
                 CONSTRAINT don_hang_ghn_total_fee_check CHECK (ghn_total_fee >= 0)
             );
 
-            CREATE INDEX don_hang_id_khach_hang_idx ON don_hang (id_khach_hang);
-            CREATE INDEX don_hang_id_khuyen_mai_idx ON don_hang (id_khuyen_mai);
+            CREATE INDEX IF NOT EXISTS don_hang_id_khach_hang_idx ON don_hang (id_khach_hang);
+            CREATE INDEX IF NOT EXISTS don_hang_id_khuyen_mai_idx ON don_hang (id_khuyen_mai);
 
-            CREATE TABLE chi_tiet_don_hang (
+            CREATE TABLE IF NOT EXISTS chi_tiet_don_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_don_hang bigint NOT NULL,
                 id_bien_the bigint NOT NULL,
@@ -128,10 +127,10 @@ return new class extends Migration
                 CONSTRAINT chi_tiet_don_hang_so_luong_quy_doi_check CHECK (so_luong_quy_doi > 0)
             );
 
-            CREATE INDEX chi_tiet_don_hang_id_don_hang_idx ON chi_tiet_don_hang (id_don_hang);
-            CREATE INDEX chi_tiet_don_hang_id_bien_the_idx ON chi_tiet_don_hang (id_bien_the);
+            CREATE INDEX IF NOT EXISTS chi_tiet_don_hang_id_don_hang_idx ON chi_tiet_don_hang (id_don_hang);
+            CREATE INDEX IF NOT EXISTS chi_tiet_don_hang_id_bien_the_idx ON chi_tiet_don_hang (id_bien_the);
 
-            CREATE TABLE lich_su_trang_thai_don_hang (
+            CREATE TABLE IF NOT EXISTS lich_su_trang_thai_don_hang (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 id_don_hang bigint NOT NULL,
                 id_quan_tri_vien bigint,
@@ -143,8 +142,8 @@ return new class extends Migration
                 CONSTRAINT lich_su_trang_thai_don_hang_id_quan_tri_vien_fkey FOREIGN KEY (id_quan_tri_vien) REFERENCES quan_tri_vien (id)
             );
 
-            CREATE INDEX lich_su_trang_thai_don_hang_id_don_hang_idx ON lich_su_trang_thai_don_hang (id_don_hang);
-            CREATE INDEX lich_su_trang_thai_don_hang_id_quan_tri_vien_idx ON lich_su_trang_thai_don_hang (id_quan_tri_vien);
+            CREATE INDEX IF NOT EXISTS lich_su_trang_thai_don_hang_id_don_hang_idx ON lich_su_trang_thai_don_hang (id_don_hang);
+            CREATE INDEX IF NOT EXISTS lich_su_trang_thai_don_hang_id_quan_tri_vien_idx ON lich_su_trang_thai_don_hang (id_quan_tri_vien);
             SQL);
     }
 

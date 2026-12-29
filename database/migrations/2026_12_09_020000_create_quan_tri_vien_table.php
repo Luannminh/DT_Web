@@ -12,17 +12,16 @@ use Illuminate\Support\Facades\Schema;
  *
  * Ràng buộc `quan_tri_vien_chi_vai_tro_admin` giữ nguyên trạng thái của
  * database/sql/chi_cho_phep_vai_tro_admin.sql: chỉ tài khoản ADMIN được tạo mới.
+ *
+ * Dùng `CREATE TABLE IF NOT EXISTS` nên chạy được cả trên database đã có bảng:
+ * phần đã tồn tại được bỏ qua thay vì báo lỗi.
  */
 return new class extends Migration
 {
     public function up(): void
     {
-        if (Schema::hasTable('quan_tri_vien')) {
-            return;
-        }
-
         DB::unprepared(<<<'SQL'
-            CREATE TABLE quan_tri_vien (
+            CREATE TABLE IF NOT EXISTS quan_tri_vien (
                 id bigint GENERATED ALWAYS AS IDENTITY,
                 ten_dang_nhap varchar NOT NULL,
                 mat_khau_bam varchar NOT NULL,

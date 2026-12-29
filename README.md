@@ -175,7 +175,7 @@ Giữ token GHN và khóa payOS ở backend, không đặt tiền tố `VITE_` h
 
 Từ nhóm migration `2026_12_09_*`, `php artisan migrate` tạo đủ schema cửa hàng trên database trống: 18 bảng nghiệp vụ (quản trị viên, danh mục, sản phẩm, biến thể, hình ảnh, khách hàng, địa chỉ, giỏ hàng, chi tiết giỏ hàng, đánh giá, khuyến mãi, đơn hàng, chi tiết đơn, lịch sử trạng thái, hóa đơn, chi tiết hóa đơn, lô hàng, giao dịch kho) và 7 kiểu ENUM, trong đó có `phuong_thuc_thanh_toan`. Không cần khôi phục `data_mau.sql` nếu chỉ cần cấu trúc. Xem [đối chiếu với data_mau.sql](docs/database.md).
 
-Nếu database đã có sẵn các bảng đó (khôi phục từ `data_mau.sql` hoặc bản dump cũ), các migration mới tự bỏ qua để không tạo trùng, chỉ ghi nhận lịch sử migration.
+Nếu database đã có sẵn các bảng/cột/chỉ mục đó (khôi phục từ `data_mau.sql` hoặc bản dump cũ), mọi migration đều bỏ qua phần đã tồn tại và chỉ tạo phần còn thiếu, nên chạy `php artisan migrate` trực tiếp là an toàn — không báo lỗi "already exists" và không ghi đè dữ liệu.
 
 Kiểm tra đúng database và các migration đã chạy trước khi thay đổi dữ liệu.
 

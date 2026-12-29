@@ -9,6 +9,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Bảng đã có (database khôi phục từ dump) thì bỏ qua, không tạo lại và không chèn trùng banner.
+        if (Schema::hasTable('banners')) {
+            return;
+        }
+
         Schema::create('banners', function (Blueprint $table) {
             $table->id();
             $table->string('title', 120);
