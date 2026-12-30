@@ -8,6 +8,7 @@ import { formatPrice } from '../storefront/catalog';
 import AdminOperations, { operations } from './AdminOperations';
 import AdminBanners from './AdminBanners';
 import AdminVouchers from './AdminVouchers';
+import AdminReviews from './AdminReviews';
 import { configurations, RecordForm } from './AdminRecordForm';
 import { EditButton, ProductEditor, ProductRows, VisibilityButton } from './AdminProducts';
 import '../../css/admin.css';
@@ -15,7 +16,8 @@ import '../../css/admin.css';
 const tokenKey = 'dtnest.admin.token';
 const sections = {
     ...configurations, banner: { title: 'Banner', icon: 'image' },
-    'khuyen-mai': { title: 'Voucher', icon: 'ticket' }, ...operations,
+    'khuyen-mai': { title: 'Voucher', icon: 'ticket' },
+    'danh-gia': { title: 'Đánh giá', icon: 'star' }, ...operations,
 };
 const topBarRef = publishHeight('--adm-top-height');
 const navBarRef = publishHeight('--adm-nav-height');
@@ -239,7 +241,7 @@ export default function Admin() {
     }
     if (!sections[page]) return <Navigate to="/admin/san-pham" replace />;
 
-    const ManagementPage = page === 'banner' ? AdminBanners : page === 'khuyen-mai' ? AdminVouchers : AdminOperations;
+    const ManagementPage = { banner: AdminBanners, 'khuyen-mai': AdminVouchers, 'danh-gia': AdminReviews }[page] ?? AdminOperations;
     return <div className="adm-shell">
         <header className="adm-top" ref={topBarRef}><AdminBrand /><div><strong>{admin?.ho_ten ?? 'Admin'}</strong><button type="button" className="adm-neutral" onClick={async () => {
             try {

@@ -1,0 +1,53 @@
+.dt-stars { display: inline-flex; gap: .16em; vertical-align: -.1em; color: #cc800d; line-height: 1; }
+.dt-stars > span { display: inline-flex; position: relative; }
+.dt-star-fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; display: flex; }
+.dt-review-link, .dt-rating-line, .dt-review header, .dt-review-tools, .dt-review-actions {
+    display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;
+}
+.dt-review-link { background: transparent; border: 0; padding: 0; margin: 0 0 18px; color: var(--dt-red); font: inherit; }
+.dt-review-link:hover > span:not(.dt-stars) { text-decoration: underline; }
+.dt-review-link small { border-left: 1px solid var(--dt-line); padding-left: 12px; color: var(--dt-muted); }
+.dt-reviews { color: var(--dt-ink); }
+.dt-review-overview {
+    display: grid; grid-template-columns: minmax(135px, 1fr) 2fr; align-items: center; gap: 22px;
+    padding: clamp(16px, 3vw, 30px); border: 1px solid var(--dt-line); background: #fcf5e8; border-radius: 12px;
+}
+.dt-review-overview > :first-child { text-align: center; color: var(--dt-muted); }
+.dt-review-overview strong { color: var(--dt-red); font: 700 2.65rem/1.15 var(--dt-font-heading); }
+.dt-review-overview .dt-stars { font-size: 1.4rem; margin: 8px 0; }
+.dt-rating-bar { display: grid; grid-template-columns: 3em minmax(0, 1fr) minmax(2em, auto); align-items: center; gap: 10px; font-size: .95rem; }
+.dt-rating-bar > :nth-child(2), .dt-rating-bar i { display: block; background: #eddfc9; height: 8px; border-radius: 9px; }
+.dt-rating-bar i { background: #dd951f; }
+.dt-rating-bar > :last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.dt-reviews .dt-review-help { color: var(--dt-muted); margin-block: 14px; font-size: .94rem; }
+.dt-review-tools { gap: 8px; margin-bottom: 15px; }
+.dt-review-tools button, .dt-review-tools select { padding: 7px 13px; color: inherit; border: 1px solid var(--dt-line); background: #fffaf1; border-radius: 8px; }
+.dt-review-tools button[aria-pressed=true] { background: var(--dt-red); color: white; border-color: var(--dt-red); }
+.dt-review-tools select { margin-left: auto; }
+.dt-review { padding: 22px 0; border-top: 1px solid var(--dt-line); overflow-wrap: anywhere; }
+.dt-review header time { font-size: .9rem; color: var(--dt-muted); margin-left: auto; }
+.dt-review-verified { color: #28602d; background: #e7f2df; padding: 2px 9px; border-radius: 15px; }
+.dt-rating-line { margin: 6px 0; font-size: .96rem; color: var(--dt-muted); }
+.dt-review-reply { margin-top: 12px; background: #f8efdf; padding: 12px 16px; border-left: 3px solid #ce9d54; border-radius: 4px; }
+.dt-review-reply strong { color: #861821; margin-right: 8px; }
+.dt-order-reviews { padding-top: 16px; border-top: 1px solid var(--dt-line); margin-top: 22px; }
+.dt-order-reviews article { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 16px 0; overflow-wrap: anywhere; }
+.dt-order-reviews article button { flex: none; }
+.dt-order-reviews article small { display: block; color: var(--dt-muted); }
+.dt-order-reviews article p { white-space: pre-line; margin-bottom: 4px; }
+.dt-review-dialog {
+    background: var(--dt-paper); color: inherit; width: min(475px, 94vw); border-radius: 15px;
+    padding: clamp(18px, 4vw, 28px); border: 1px solid var(--dt-line); overflow-wrap: anywhere;
+}
+.dt-review-dialog::backdrop { background: #29100685; }
+.dt-review-dialog textarea { padding: 10px; border: 1px solid var(--dt-line); border-radius: 7px; background: #fffdf8; font-weight: 400; resize: vertical; width: 100%; color: inherit; }
+.dt-review-actions { justify-content: end; gap: 5px; }
+.dt-star-picker { margin: 16px 0; text-align: center; border: 0; padding: 0; }
+.dt-star-picker label { cursor: pointer; font-size: clamp(25px, 6vw, 32px); padding: 5px; line-height: 1; color: #cc800d; }
+.dt-star-picker label:focus-within { outline: 2px solid var(--dt-red); border-radius: 6px; }
+@media (max-width: 600px) {
+    .dt-review-overview { grid-template-columns: 1fr; gap: 12px; }
+    .dt-review-tools select { width: 100%; }
+    .dt-review header time { width: 100%; }
+    .dt-order-reviews article { flex-direction: column; align-items: start; gap: 4px; }
+}
