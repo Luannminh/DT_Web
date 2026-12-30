@@ -5,6 +5,9 @@ import Admin from './pages/Admin';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import { initImageFallback } from './imageFallback';
+
+initImageFallback();
 
 createRoot(document.getElementById('root')).render(
     <BrowserRouter>

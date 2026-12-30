@@ -43,3 +43,19 @@ body {
     background-color: currentColor;
     mask: var(--dt-icon-image) center / contain no-repeat;
 }
+
+/* Show lightweight DT Group logo while images load or after retries fail. */
+img:not([src*="logo-placeholder.png"]):not([src*="logo_1.png"]):not([src^="data:"]):not([src^="blob:"]):not([data-dt-img-state="loaded"]) {
+    background-color: #ffffff;
+    background-image: url('/image/icon/logo-placeholder.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: min(56%, 120px) auto;
+    color: transparent;
+}
+
+img.dt-img-fallback {
+    background-color: #ffffff;
+    object-fit: contain !important;
+    padding: 8px;
+}
