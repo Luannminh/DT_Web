@@ -28,6 +28,10 @@ return [
         'unit_weight' => (int) env('GHN_DEFAULT_UNIT_WEIGHT_GRAMS', 0),
     ],
 
+    'otp' => [
+        'demo' => filter_var(env('OTP_DEMO_ENABLED', false), FILTER_VALIDATE_BOOL),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],

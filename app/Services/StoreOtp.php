@@ -52,8 +52,11 @@ class StoreOtp
 
     private function ensureSimulationAvailable(Request $request): void
     {
+        $localLoopback = app()->environment('local') && in_array($request->ip(), ['127.0.0.1', '::1'], true);
+        $demoEnabled = (bool) config('services.otp.demo', false);
+
         abort_unless(
-            app()->environment('local') && in_array($request->ip(), ['127.0.0.1', '::1'], true),
+            $localLoopback || $demoEnabled,
             503,
             'Dịch vụ gửi OTP chưa được cấu hình.'
         );
