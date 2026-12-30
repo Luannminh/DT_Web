@@ -63,11 +63,8 @@ class CustomerVoucherController
             if (! $row->saved && $reason) {
                 continue;
             }
-            $result[] = [
-                'id' => $row->id, 'ma' => $row->ma, 'ten' => $row->ten, 'mo_ta' => $row->mo_ta,
-                'pham_vi_ap_dung' => $row->pham_vi_ap_dung, 'loai_giam_gia' => $row->loai_giam_gia,
-                'gia_tri_giam' => $row->gia_tri_giam, 'gia_tri_don_toi_thieu' => $row->gia_tri_don_toi_thieu,
-                'muc_giam_toi_da' => $row->muc_giam_toi_da,
+            $result[] = $this->vouchers->details($row) + [
+                'id' => $row->id,
                 'ngay_ket_thuc' => CarbonImmutable::parse($row->ngay_ket_thuc)->toIso8601String(),
                 'saved' => (bool) $row->saved, 'unavailable' => $reason,
             ];

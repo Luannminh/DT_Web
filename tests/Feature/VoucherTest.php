@@ -158,6 +158,23 @@ class VoucherTest extends TestCase
         $this->assertDatabaseHas('khuyen_mai', ['so_lan_da_dung' => 0]);
     }
 
+    public function test_wallet_and_checkout_show_the_same_voucher_terms(): void
+    {
+        $this->createWallet();
+        $this->admin();
+        $this->cart();
+        $terms = ['mo_ta' => 'Ưu đãi cuối tuần', 'gia_tri_don_toi_thieu' => 50000];
+        $this->postJson(self::ADMIN, $terms + self::VOUCHER)->assertCreated();
+        $this->shippingVoucher($terms);
+        $shippingTerms = $terms + ['gia_tri_giam' => 50, 'muc_giam_toi_da' => 12000];
+        $this->postJson(self::PLACE.'/bao-gia', self::CART + self::SHIPPING)->assertOk()->assertJson([
+            'voucher' => $terms + ['gia_tri_giam' => 12.5, 'muc_giam_toi_da' => 10000],
+            'shipping_voucher' => $shippingTerms,
+        ]);
+        $this->withSession(['store.customer_id' => 1]);
+        $this->postJson(self::WALLET, ['ma' => 'ship'])->assertOk()->assertJson([$shippingTerms]);
+    }
+
     private function shippingVoucher(array $overrides = []): void
     {
         $this->postJson(self::ADMIN, $overrides + [

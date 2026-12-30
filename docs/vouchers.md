@@ -18,6 +18,8 @@ Trong Admin → Voucher, chọn **Hiển thị trong mục “Voucher của tôi
 
 Khi triển khai ở môi trường khác, chạy `php artisan migrate --path=database/migrations/2026_12_24_100000_create_customer_vouchers.php` sau migration voucher vận chuyển. API theo phiên khách hàng dùng `GET /api/cua-hang/voucher`, `POST /api/cua-hang/voucher` với trường `ma` và `DELETE /api/cua-hang/voucher/{id}` để bỏ lưu.
 
+Trang đặt hàng hiển thị mô tả, mức giảm, giá trị đơn tối thiểu và số tiền giảm tối đa trước khi chọn mã đã lưu. Khi nhập mã hợp lệ, trang hiển thị cùng thông tin từ `voucher` và `shipping_voucher` trong báo giá.
+
 ## API voucher
 
 Gửi JSON với `Accept: application/json`. Các API quản trị yêu cầu Bearer token có quyền admin.
