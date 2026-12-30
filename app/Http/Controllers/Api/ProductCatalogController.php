@@ -7,10 +7,22 @@ use App\Services\StockAvailability;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class ProductCatalogController extends Controller
 {
+    private function sales(): Builder
+    {
+        return DB::table('chi_tiet_don_hang as item')
+            ->join('don_hang as orders', 'orders.id', '=', 'item.id_don_hang')
+            ->join('bien_the_san_pham as variant', 'variant.id', '=', 'item.id_bien_the')
+            ->where('orders.trang_thai', 'DELIVERED')
+            ->select('variant.id_san_pham')
+            ->selectRaw('SUM(CAST(item.so_luong AS bigint) * item.so_luong_quy_doi) AS sold_quantity')
+            ->groupBy('variant.id_san_pham');
+    }
+
     public function index(): JsonResponse
     {
         $productImage = $this->productImages()
@@ -23,21 +35,13 @@ class ProductCatalogController extends Controller
             ->selectRaw('MIN(gia_ban_le) AS price, MAX(gia_ban_le) AS max_price, SUM(available_stock) AS quantity')
             ->groupBy('id_san_pham');
 
-        $sales = DB::table('chi_tiet_don_hang as item')
-            ->join('don_hang as orders', 'orders.id', '=', 'item.id_don_hang')
-            ->join('bien_the_san_pham as variant', 'variant.id', '=', 'item.id_bien_the')
-            ->where('orders.trang_thai', 'DELIVERED')
-            ->select('variant.id_san_pham')
-            ->selectRaw('SUM(CAST(item.so_luong AS bigint) * item.so_luong_quy_doi) AS sold_quantity')
-            ->groupBy('variant.id_san_pham');
-
         $products = $this->activeProducts()
             ->leftJoin('danh_muc as category', function (JoinClause $join) {
                 $join->on('category.id', '=', 'san_pham.id_danh_muc')
                     ->where('category.dang_hoat_dong', true);
             })
             ->leftJoinSub($variants, 'variants', 'variants.id_san_pham', '=', 'san_pham.id')
-            ->leftJoinSub($sales, 'sales', 'sales.id_san_pham', '=', 'san_pham.id')
+            ->leftJoinSub($this->sales(), 'sales', 'sales.id_san_pham', '=', 'san_pham.id')
             ->select([
                 'san_pham.id',
                 'san_pham.ten as name',
@@ -118,6 +122,8 @@ class ProductCatalogController extends Controller
             'name' => $product->name,
             'price' => $variants->first()?->price,
             'short_description' => $product->mo_ta_ngan,
+            'sold_quantity' => (int) $this->sales()->where('variant.id_san_pham', $product->id)->first()?->sold_quantity,
+            'reviews' => $this->summary($product->id),
             'description' => $this->description($product),
             'ingredients' => $product->ingredients,
             'usage_instructions' => $product->usage_instructions,
@@ -127,7 +133,22 @@ class ProductCatalogController extends Controller
         ]);
     }
 
-    public function reviews(string $productId): JsonResponse
+    private function visibleReviews(int $id): Builder
+    {
+        return DB::table('danh_gia as r')->where('r.id_san_pham', $id)->where('r.trang_thai', true);
+    }
+
+    private function summary(int $id): array
+    {
+        $counts = $this->visibleReviews($id)->selectRaw('r.so_sao, count(*) as amount')
+            ->groupBy('r.so_sao')->pluck('amount', 'so_sao');
+        $total = $counts->sum();
+        $sum = $counts->map(fn ($count, $stars) => $count * $stars)->sum();
+
+        return ['total' => $total, 'average' => $total ? round($sum / $total, 1) : null, 'counts' => $counts];
+    }
+
+    public function reviews(Request $request, string $productId): JsonResponse
     {
         $product = $this->findActiveProduct($productId, ['id']);
 
@@ -135,17 +156,30 @@ class ProductCatalogController extends Controller
             return response()->json(['message' => 'Không tìm thấy sản phẩm.'], 404);
         }
 
-        $reviews = DB::table('danh_gia')
-            ->where('id_san_pham', $product->id)
-            ->where('trang_thai', true)
-            ->orderByDesc('ngay_tao')
-            ->orderByDesc('id')
-            ->paginate(10, [
-                'id',
-                'so_sao as rating',
-                'noi_dung as content',
-                'ngay_tao as created_at',
-            ]);
+        $filters = $request->validate([
+            'rating' => 'sometimes|integer|between:1,5', 'sort' => 'sometimes|in:newest,highest,lowest',
+            'page' => 'sometimes|integer|min:1|max:1000000',
+        ]);
+        $query = $this->visibleReviews($product->id)->join('khach_hang as c', 'c.id', '=', 'r.id_khach_hang');
+        if (isset($filters['rating'])) {
+            $query->where('r.so_sao', $filters['rating']);
+        }
+        $sort = $filters['sort'] ?? 'newest';
+        if ($sort !== 'newest') {
+            $query->orderBy('r.so_sao', $sort === 'highest' ? 'desc' : 'asc');
+        }
+        $reviews = $query->orderByDesc('r.ngay_tao')->orderByDesc('r.id')->paginate(10, [
+            'r.id', 'r.so_sao as rating', 'r.noi_dung as content', 'r.ngay_tao as created_at',
+            'r.bien_the_da_mua as variants', 'r.phan_hoi as reply', 'r.ngay_phan_hoi as replied_at',
+            'r.ngay_sua_danh_gia as edited_at', 'r.id_don_hang', 'c.ho_ten',
+        ])->through(function ($row) {
+            $parts = preg_split('/\s+/u', trim($row->ho_ten), -1, PREG_SPLIT_NO_EMPTY);
+            $row->author = $parts ? mb_substr(end($parts), 0, 1).'***' : 'Khách hàng';
+            $row->verified = $row->id_don_hang !== null;
+            unset($row->id_don_hang, $row->ho_ten);
+
+            return $row;
+        });
 
         return response()->json($reviews);
     }

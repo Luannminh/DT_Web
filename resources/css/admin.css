@@ -179,6 +179,12 @@
 }
 @media (max-width: 480px) { .adm-field-grid { grid-template-columns: 1fr; } }
 
+.adm-reviews article { padding: 18px; margin-top: 12px; overflow-wrap: anywhere; }
+.adm-reviews .adm-heading { margin-bottom: 10px; }
+.adm-reviews .adm-actions { flex-wrap: wrap; }
+.adm-reviews article p { white-space: pre-line; margin: 0; }
+.adm-reviews article label { display: block; margin: 12px 0; }
+.adm-reviews article textarea { display: block; margin-top: 6px; }
 .adm-vouchers { container-type: inline-size; }
 .adm-vouchers .adm-filters select { width: auto; }
 .adm-vouchers .adm-table-caption { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }

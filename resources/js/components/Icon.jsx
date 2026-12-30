@@ -31,12 +31,14 @@ import telephone from 'bootstrap-icons/icons/telephone.svg?inline';
 import truck from 'bootstrap-icons/icons/truck.svg?inline';
 import trash from 'bootstrap-icons/icons/trash.svg?inline';
 import ticket from 'bootstrap-icons/icons/ticket-perforated.svg?inline';
+import star from 'bootstrap-icons/icons/star.svg?inline';
+import starFill from 'bootstrap-icons/icons/star-fill.svg?inline';
 import x from 'bootstrap-icons/icons/x-lg.svg?inline';
 
 const icons = {
     arrowCounterclockwise, arrowLeft, arrowRight, boxes, boxSeam, cart, cartCheckFill, cartPlus, check,
     chat, chevronDown, chevronLeft, chevronRight, chevronUp, clipboardCheck, clockHistory, dash, envelope, eye, eyeSlash, grid, image,
-    layers, pencil, person, plus, receipt, search, shieldCheck, telephone, ticket, trash, truck, x,
+    layers, pencil, person, plus, receipt, search, shieldCheck, star, starFill, telephone, ticket, trash, truck, x,
 };
 
 export default function Icon({ name }) {

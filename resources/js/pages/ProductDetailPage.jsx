@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
-import ProductReviews from '../components/products/ProductReviews';
+import ProductReviews, { ReviewLink } from '../components/products/ProductReviews';
 import { getProduct } from '../services/products';
 import { requestMessage } from '../services/shop';
 import { catalogUrl, formatPrice, variantImage } from '../storefront/catalog';
 
-function ProductInformation({ product }) {
+function ProductInformation({ product, activeTab, setActiveTab, tabButtons }) {
     const tabs = [
         { id: 'description', label: 'Mô tả sản phẩm', content: product.description },
         { id: 'ingredients', label: 'Thành phần', content: product.ingredients },
         { id: 'usage', label: 'Hướng dẫn sử dụng', content: product.usage_instructions },
         { id: 'reviews', label: 'Đánh giá' },
     ];
-    const [activeTab, setActiveTab] = useState(0);
-    const tabButtons = useRef([]);
 
     function handleTabKey(event, index) {
         const destinations = {
@@ -26,7 +24,7 @@ function ProductInformation({ product }) {
         if (!Object.hasOwn(destinations, event.key)) return;
         event.preventDefault();
         const next = destinations[event.key];
-        setActiveTab(next);
+        setActiveTab(tabs[next].id);
         tabButtons.current[next].focus();
     }
 
@@ -41,9 +39,9 @@ function ProductInformation({ product }) {
                         type="button"
                         role="tab"
                         aria-controls={`dt-detail-panel-${id}`}
-                        aria-selected={index === activeTab}
-                        tabIndex={index === activeTab ? 0 : -1}
-                        onClick={() => setActiveTab(index)}
+                        aria-selected={id === activeTab}
+                        tabIndex={id === activeTab ? 0 : -1}
+                        onClick={() => setActiveTab(id)}
                         onKeyDown={event => handleTabKey(event, index)}
                     >
                         {label}
@@ -51,17 +49,17 @@ function ProductInformation({ product }) {
                 ))}
             </div>
             <div className="dt-detail__panels">
-                {tabs.map(({ id, content }, index) => (
+                {tabs.map(({ id, content }) => (
                     <div
                         key={id}
                         id={`dt-detail-panel-${id}`}
                         role="tabpanel"
                         aria-labelledby={`dt-detail-tab-${id}`}
                         tabIndex={0}
-                        hidden={index !== activeTab}
+                        hidden={id !== activeTab}
                     >
                         {id === 'reviews' ? (
-                            index === activeTab && <ProductReviews productId={product.id} />
+                            id === activeTab && <ProductReviews productId={product.id} summary={product.reviews} />
                         ) : (
                             <p>{content?.trim() ? content : 'Đang cập nhật'}</p>
                         )}
@@ -72,7 +70,7 @@ function ProductInformation({ product }) {
     );
 }
 
-function ProductOverview({ product, onOrder }) {
+function ProductOverview({ product, onOrder, onReviews }) {
     const images = product.images ?? [];
     const variants = product.variants ?? [];
     const [variant, setVariant] = useState(() => variants.find(item => item.stock > 0) ?? variants[0]);
@@ -124,6 +122,7 @@ function ProductOverview({ product, onOrder }) {
                 {product.short_description?.trim() && (
                     <p className="dt-detail__description">{product.short_description}</p>
                 )}
+                <ReviewLink product={product} onClick={onReviews} />
 
                 {variants.length > 0 && (
                     <fieldset className="dt-detail__variants">
@@ -174,6 +173,14 @@ function ProductOverview({ product, onOrder }) {
 }
 
 export default function ProductDetailPage({ productId, catalogStatus, onOrder }) {
+    const [activeTab, setActiveTab] = useState('description');
+    const tabButtons = useRef([]);
+    function openReviews() {
+        const tab = tabButtons.current.find(button => button?.id === 'dt-detail-tab-reviews');
+        setActiveTab('reviews');
+        tab.focus({ preventScroll: true });
+        tab.scrollIntoView({ block: 'center', inline: 'nearest' });
+    }
     const [detail, setDetail] = useState({ product: null, status: 'loading' });
 
     useEffect(() => {
@@ -213,13 +220,13 @@ export default function ProductDetailPage({ productId, catalogStatus, onOrder })
             <div className="dt-shell dt-main">
                 {product ? (
                     <>
-                        <ProductOverview product={product} onOrder={onOrder} />
+                        <ProductOverview product={product} onOrder={onOrder} onReviews={openReviews} />
                         <section className="dt-shipping-strip" aria-label="Giao hàng và thanh toán">
                             <div><span><Icon name="truck" /></span><p><strong>Miễn phí vận chuyển</strong><small>Đơn từ 1 triệu</small></p></div>
                             <div><span><Icon name="arrowCounterclockwise" /></span><p><strong>Đổi trả trong 7 ngày</strong></p></div>
                             <div><span><Icon name="shieldCheck" /></span><p><strong>Thanh toán an toàn</strong></p></div>
                         </section>
-                        <ProductInformation product={product} />
+                        <ProductInformation product={product} activeTab={activeTab} setActiveTab={setActiveTab} tabButtons={tabButtons} />
                     </>
                 ) : (
                     <div className="dt-detail__missing">
