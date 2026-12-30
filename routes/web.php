@@ -31,7 +31,7 @@ Route::view('/dang-nhap', 'app');
 Route::view('/tai-khoan', 'app');
 Route::view('/don-hang/{code}', 'app');
 Route::view('/dat-hang/thanh-cong/{code}', 'app');
-Route::view('/admin/{page?}', 'app')->where('page', 'dang-nhap|danh-muc|san-pham|bien-the|hinh-anh|lo-hang|don-hang|hoa-don|khuyen-mai|banner');
+Route::view('/admin/{page?}', 'app')->where('page', 'dang-nhap|danh-muc|san-pham|bien-the|hinh-anh|lo-hang|don-hang|hoa-don|khuyen-mai|banner|danh-gia');
 Route::get('/san-pham/{slug}', function (string $slug) {
     $exists = DB::table('san_pham')
         ->where('duong_dan', $slug)
@@ -70,6 +70,8 @@ Route::prefix('api/cua-hang')->group(function () {
     Route::get('tra-cuu-don-hang', [CheckoutController::class, 'lookupOrders'])->block();
     Route::get('don-hang', [CheckoutController::class, 'index'])->block();
     Route::get('don-hang/{code}', [CheckoutController::class, 'show'])->where('code', '[A-Za-z0-9_-]+')->block();
+    Route::match(['post', 'patch'], 'don-hang/{code}/danh-gia/{productId}', [CheckoutController::class, 'review'])
+        ->where('code', '[A-Za-z0-9_-]+')->whereNumber('productId')->middleware('throttle:30,1,shop-reviews-')->block();
     Route::post('don-hang/{code}/huy', [CheckoutController::class, 'cancel'])->where('code', '[A-Za-z0-9_-]+')
         ->middleware('throttle:6,1,shop-order-cancel-')->block(60, 30);
 });

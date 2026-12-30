@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\Admin\InvoiceController;
 use App\Http\Controllers\Api\Admin\OrderController;
 use App\Http\Controllers\Api\Admin\ProductImageController;
+use App\Http\Controllers\Api\Admin\ReviewController;
 use App\Http\Controllers\Api\Admin\VoucherController;
 use App\Http\Controllers\Api\BannerController;
 use App\Http\Controllers\Api\PaymentController;
@@ -41,6 +42,8 @@ Route::prefix('admin')->group(function () {
     Route::middleware(RequireAdministrator::class)->group(function () {
         Route::get('me', [AuthenticationController::class, 'me']);
         Route::post('logout', [AuthenticationController::class, 'logout']);
+        Route::get('danh-gia', [ReviewController::class, 'index']);
+        Route::patch('danh-gia/{id}', [ReviewController::class, 'update'])->whereNumber('id');
 
         Route::prefix('banner')->controller(BannerController::class)->group(function () {
             Route::get('/', 'index');
