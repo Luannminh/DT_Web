@@ -1,6 +1,13 @@
 import arrowCounterclockwise from 'bootstrap-icons/icons/arrow-counterclockwise.svg?inline';
 import arrowLeft from 'bootstrap-icons/icons/arrow-left.svg?inline';
 import arrowRight from 'bootstrap-icons/icons/arrow-right.svg?inline';
+import arrowUpRight from 'bootstrap-icons/icons/arrow-up-right.svg?inline';
+import arrowDownRight from 'bootstrap-icons/icons/arrow-down-right.svg?inline';
+import bagCheck from 'bootstrap-icons/icons/bag-check.svg?inline';
+import calendar from 'bootstrap-icons/icons/calendar3.svg?inline';
+import dashboard from 'bootstrap-icons/icons/grid-1x2.svg?inline';
+import download from 'bootstrap-icons/icons/download.svg?inline';
+import wallet from 'bootstrap-icons/icons/wallet2.svg?inline';
 import boxes from 'bootstrap-icons/icons/boxes.svg?inline';
 import boxSeam from 'bootstrap-icons/icons/box-seam.svg?inline';
 import cart from 'bootstrap-icons/icons/cart3.svg?inline';
@@ -36,6 +43,7 @@ import starFill from 'bootstrap-icons/icons/star-fill.svg?inline';
 import x from 'bootstrap-icons/icons/x-lg.svg?inline';
 
 const icons = {
+    arrowDownRight, arrowUpRight, bagCheck, calendar, dashboard, download, wallet,
     arrowCounterclockwise, arrowLeft, arrowRight, boxes, boxSeam, cart, cartCheckFill, cartPlus, check,
     chat, chevronDown, chevronLeft, chevronRight, chevronUp, clipboardCheck, clockHistory, dash, envelope, eye, eyeSlash, grid, image,
     layers, pencil, person, plus, receipt, search, shieldCheck, star, starFill, telephone, ticket, trash, truck, x,

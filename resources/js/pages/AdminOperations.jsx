@@ -10,7 +10,7 @@ export const operations = {
     'hoa-don': { title: 'Hóa đơn', icon: 'receipt' },
 };
 
-const orderStates = {
+export const orderStates = {
     PENDING: 'Chờ xác nhận', CONFIRMED: 'Đã xác nhận', PROCESSING: 'Đang chuẩn bị',
     SHIPPING: 'Đang giao', DELIVERED: 'Đã giao', CANCELLED: 'Đã hủy',
 };

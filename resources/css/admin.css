@@ -57,7 +57,8 @@
 .adm-top > div { display: flex; align-items: center; gap: 12px; }
 .adm-sidebar { padding: 21px 14px; background: #691119; }
 .adm-sidebar a { display: flex; gap: 12px; align-items: center; color: #fff3dd; padding: 11px 12px; border-radius: 7px; text-decoration: none; font-weight: 650; line-height: 1.4; margin-bottom: 5px; }
-.adm-sidebar a[aria-current=page], .adm-sidebar a:hover { background: #a32229; }
+.adm-sidebar a:hover { background: #a32229; }
+.adm-sidebar a[aria-current=page] { color: #ffe2a4; background: #ffffff18; box-shadow: inset 3px 0 #e9bf77; }
 .adm-main { padding: clamp(18px, 4vw, 48px); min-width: 0; }
 .adm-main p:not(.adm-table-caption), .adm-operation-block > p { max-width: var(--dt-measure); line-height: var(--dt-leading-prose); }
 .adm-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 17px; }

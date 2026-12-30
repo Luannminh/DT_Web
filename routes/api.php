@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\AuthenticationController;
 use App\Http\Controllers\Api\Admin\CatalogController;
 use App\Http\Controllers\Api\Admin\CatalogResource;
+use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\InventoryController;
 use App\Http\Controllers\Api\Admin\InvoiceController;
 use App\Http\Controllers\Api\Admin\OrderController;
@@ -41,6 +42,7 @@ Route::prefix('admin')->group(function () {
 
     Route::middleware(RequireAdministrator::class)->group(function () {
         Route::get('me', [AuthenticationController::class, 'me']);
+        Route::get('dashboard', DashboardController::class);
         Route::post('logout', [AuthenticationController::class, 'logout']);
         Route::get('danh-gia', [ReviewController::class, 'index']);
         Route::patch('danh-gia/{id}', [ReviewController::class, 'update'])->whereNumber('id');
