@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Services\DeliveryAddress;
 use App\Services\GhnShipping;
 use App\Services\OrderCancellationService;
+use App\Services\OrderReviews;
 use App\Services\PaymentService;
 use App\Services\StockAvailability;
 use App\Services\StoreCart;
@@ -31,6 +32,7 @@ class CheckoutController
         private DeliveryAddress $addresses,
         private PaymentService $payments,
         private OrderCancellationService $cancellations,
+        private OrderReviews $reviews,
     ) {}
 
     public function areas(Request $request): array
@@ -365,11 +367,28 @@ class CheckoutController
 
         return response()->json([
             'order' => $order,
+            'reviews' => $order->trang_thai === 'DELIVERED'
+                ? $this->reviews->forOrder($order->id, $cart->customer($request)) : null,
             'items' => DB::table('chi_tiet_don_hang')->where('id_don_hang', $order->id)
                 ->orderBy('id')->get(['id', 'ten_san_pham', 'ten_bien_the', 'so_luong', 'don_gia', 'thanh_tien']),
             'history' => DB::table('lich_su_trang_thai_don_hang')->where('id_don_hang', $order->id)
                 ->orderBy('id')->get(['id', 'trang_thai', 'ngay_tao'])->unique('trang_thai')->reverse()->values(),
         ])->header('Cache-Control', 'no-store');
+    }
+
+    public function review(Request $request, StoreCart $cart, string $code, string $productId): JsonResponse
+    {
+        $customer = $cart->customer($request) ?? abort(401, 'Vui lòng đăng nhập để đánh giá.');
+        $id = filter_var($productId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        abort_unless($id, 404);
+        $orderId = $this->accessibleOrder($request, $cart, $code)->value('id') ?? abort(404, 'Không tìm thấy đơn hàng.');
+        $data = $request->validate([
+            'rating' => 'required|integer|between:1,5',
+            'content' => 'nullable|string|max:2000',
+        ]);
+        $this->reviews->save($orderId, $customer, $id, $data, $request->isMethod('patch'));
+
+        return response()->json($this->reviews->forOrder($orderId, $customer))->header('Cache-Control', 'no-store');
     }
 
     private function lookupAccess(Request $request): ?array
