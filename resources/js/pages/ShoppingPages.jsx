@@ -108,36 +108,70 @@ export function CartPage({ cart, cartError, changeCart }) {
     </main>;
 }
 
-function VoucherInput({ label, code, onApply, busy, hint, error, saved }) {
+function VoucherCard({ voucher, children }) {
+    const percent = voucher.loai_giam_gia === 'PERCENTAGE';
+    const amount = Number(voucher.gia_tri_giam);
+    const cap = percent ? voucher.muc_giam_toi_da : Math.min(amount, voucher.muc_giam_toi_da ?? amount);
+    return <article className="dt-voucher-card">
+        <header>
+            <strong>{voucher.ma}</strong>
+            <span>Giảm {percent ? amount.toLocaleString('vi-VN') + '%' : formatPrice(amount)}</span>
+        </header>
+        <b>{voucher.ten}</b>
+        {voucher.mo_ta && <p>{voucher.mo_ta}</p>}
+        <dl>
+            <div><dt>Đơn tối thiểu</dt><dd>{formatPrice(voucher.gia_tri_don_toi_thieu)}</dd></div>
+            <div><dt>Giảm tối đa</dt><dd>{cap == null ? 'Không giới hạn' : formatPrice(cap)}</dd></div>
+        </dl>
+        {children}
+    </article>;
+}
+
+function VoucherInput({ label, code, onApply, busy, hint, error, saved, quoted }) {
     const [draft, setDraft] = useState('');
+    const [expanded, setExpanded] = useState(false);
+    const toggle = useRef(null);
     const value = draft.trim().toUpperCase();
+    const selected = quoted?.ma === code ? quoted : saved.find(item => item.ma === code);
+
+    function apply(next) {
+        setDraft(next ?? '');
+        setExpanded(false);
+        onApply(next);
+    }
+
     return <form className="dt-voucher-input" onSubmit={event => {
         event.preventDefault();
-        if (!busy && !hint && value && value !== code) {
-            setDraft(value);
-            onApply(value);
-        }
+        if (!busy && !hint && value && value !== code) apply(value);
     }}>
         <Field label={label} maxLength={50} disabled={busy || !!hint} value={draft} onChange={event => setDraft(event.target.value)} />
         {value && value !== code
             ? <button className="dt-text-button" disabled={busy || !!hint}>Áp dụng</button>
-            : code ? <button className="dt-text-button" type="button" disabled={busy} onClick={() => {
-                setDraft('');
-                onApply(null);
-            }}>Bỏ mã</button>
+            : code ? <button className="dt-text-button" type="button" disabled={busy} onClick={() => apply(null)}>Bỏ mã</button>
                 : <button className="dt-text-button" disabled>Áp dụng</button>}
-        {saved.length > 0 && <label className="dt-shop-field dt-saved-voucher">
-            <span className="visually-hidden">Chọn {label.toLowerCase()} đã lưu</span>
-            <select disabled={busy || !!hint} value={saved.some(item => item.ma === code) ? code : ''} onChange={event => {
-                setDraft(event.target.value);
-                onApply(event.target.value || null);
-            }}>
-                <option value="">Chọn voucher đã lưu</option>
-                {saved.map(item => <option key={item.id} value={item.ma}>{item.ma} · {item.ten}</option>)}
-            </select>
-        </label>}
         {hint && <small className="dt-address-note">{hint}</small>}
         <ErrorMessage message={error} />
+        {saved.length > 0 && <button type="button" ref={toggle} className="dt-voucher-toggle" aria-expanded={expanded}
+            aria-label={`${expanded ? 'Thu gọn' : 'Chọn voucher đã lưu'} (${saved.length}) · ${label}`}
+            onClick={() => setExpanded(open => !open)}>
+            <Icon name="ticket" />{expanded ? 'Thu gọn' : 'Chọn voucher đã lưu'} ({saved.length})
+            <Icon name={expanded ? 'chevronUp' : 'chevronDown'} />
+        </button>}
+        {expanded && saved.length > 0
+            ? <div className="dt-voucher-list">
+                {saved.map(item => {
+                    const active = item.ma === code;
+                    return <VoucherCard key={item.id} voucher={active ? selected : item}>
+                        <button type="button" disabled={busy || (!!hint && !active)} onClick={() => {
+                            apply(active ? null : item.ma);
+                            toggle.current.focus();
+                        }}>
+                            {active ? 'Bỏ mã' : 'Chọn mã'} <span className="visually-hidden">{item.ma}</span>
+                        </button>
+                    </VoucherCard>;
+                })}
+            </div>
+            : selected && <VoucherCard voucher={selected} />}
     </form>;
 }
 
@@ -395,9 +429,11 @@ export function CheckoutPage({ customer, refreshCart }) {
                     <h2>Đơn hàng của bạn</h2>
                     {walletError && <p className="dt-address-note">Không tải được voucher đã lưu. Bạn vẫn có thể nhập mã bên dưới.</p>}
                     <VoucherInput label="Mã giảm tiền hàng" code={codes.ma_khuyen_mai} busy={busy}
+                        quoted={quote.voucher}
                         saved={savedVouchers.filter(item => item.pham_vi_ap_dung === 'ORDER')}
                         onApply={value => applyVoucher('ma_khuyen_mai', value)} error={voucherErrors.ma_khuyen_mai?.[0]} />
                     <VoucherInput label="Mã giảm phí vận chuyển" code={codes.ma_khuyen_mai_van_chuyen} busy={busy} hint={shippingHint}
+                        quoted={quote.shipping_voucher}
                         saved={savedVouchers.filter(item => item.pham_vi_ap_dung === 'SHIPPING')}
                         onApply={value => applyVoucher('ma_khuyen_mai_van_chuyen', value)} error={voucherErrors.ma_khuyen_mai_van_chuyen?.[0]} />
                     {quote.items.map(item => <p className="dt-order-line" key={item.key}><span>{item.name} · {item.variant} × {item.quantity}</span><strong>{formatPrice(item.subtotal)}</strong></p>)}

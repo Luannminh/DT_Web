@@ -8,10 +8,20 @@ use Illuminate\Validation\ValidationException;
 
 class VoucherService
 {
+    public function details(object $voucher): array
+    {
+        return [
+            'ma' => $voucher->ma, 'ten' => $voucher->ten, 'mo_ta' => $voucher->mo_ta,
+            'pham_vi_ap_dung' => $voucher->pham_vi_ap_dung, 'loai_giam_gia' => $voucher->loai_giam_gia,
+            'gia_tri_giam' => $voucher->gia_tri_giam, 'muc_giam_toi_da' => $voucher->muc_giam_toi_da,
+            'gia_tri_don_toi_thieu' => $voucher->gia_tri_don_toi_thieu,
+        ];
+    }
+
     public function calculate(?string $code, int $subtotal, bool $redeem = false): array
     {
         if ($code === null) {
-            return ['id_khuyen_mai' => null, 'ma_khuyen_mai' => null, 'tien_giam_gia' => 0];
+            return ['id_khuyen_mai' => null, 'ma_khuyen_mai' => null, 'tien_giam_gia' => 0, 'voucher' => null];
         }
 
         $voucher = $this->eligible($code, $subtotal, 'ORDER', $redeem);
@@ -23,7 +33,10 @@ class VoucherService
             $this->consume($voucher);
         }
 
-        return ['id_khuyen_mai' => $voucher->id, 'ma_khuyen_mai' => $voucher->ma, 'tien_giam_gia' => $discount];
+        return [
+            'id_khuyen_mai' => $voucher->id, 'ma_khuyen_mai' => $voucher->ma, 'tien_giam_gia' => $discount,
+            'voucher' => $this->details($voucher),
+        ];
     }
 
     public function shipping(?string $code, int $subtotal, array $rates, ?string $redeemMethod = null): array
@@ -53,6 +66,7 @@ class VoucherService
         return [
             'id_khuyen_mai_van_chuyen' => $voucher?->id,
             'ma_khuyen_mai_van_chuyen' => $voucher?->ma,
+            'shipping_voucher' => $voucher ? $this->details($voucher) : null,
             'shipping_discounts' => $discounts,
             'shipping' => $rates,
         ];

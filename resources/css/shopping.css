@@ -169,7 +169,21 @@
 .dt-address-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--dt-line); overflow-wrap: anywhere; }
 .dt-address-row p { margin: 5px 0; }
 .dt-address-default { display: inline-block; margin-left: 10px; padding: 3px 9px; border-radius: 14px; background: #e3f1df; color: #235331; font-weight: 600; }
-.dt-saved-voucher { grid-column: 1 / -1; font-size: .9rem; }
+.dt-voucher-toggle, .dt-voucher-list, .dt-voucher-card { grid-column: 1 / -1; min-width: 0; font-size: .9rem; }
+.dt-voucher-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 11px; text-align: left; color: var(--dt-red); font-weight: 600; background: #fffdf6; border: 1px solid var(--dt-line); border-radius: 6px; }
+.dt-voucher-toggle .dt-icon:last-child { margin-left: auto; }
+.dt-voucher-toggle:hover, .dt-voucher-toggle[aria-expanded=true] { border-color: var(--dt-red); }
+.dt-voucher-list { display: grid; gap: 10px; max-height: min(480px, 60dvh); overflow-y: auto; }
+.dt-voucher-card { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--dt-line); border-radius: 8px; background: #fffdf6; overflow-wrap: anywhere; }
+.dt-voucher-card header, .dt-voucher-card dl div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; }
+.dt-voucher-card header { font-weight: 700; color: var(--dt-red); font-size: 1rem; }
+.dt-voucher-card p { margin: 0; white-space: pre-line; color: var(--dt-muted); }
+.dt-voucher-card dl { margin: 4px 0 0; padding-top: 7px; border-top: 1px dashed var(--dt-line); }
+.dt-voucher-card dt { font-weight: 400; color: var(--dt-muted); }
+.dt-voucher-card dd { margin: 0 0 0 auto; font-weight: 600; }
+.dt-voucher-card button { margin-top: 5px; min-height: 40px; border: 0; border-radius: 6px; color: white; background: var(--dt-red); font-weight: 600; }
+.dt-voucher-card button:hover { background: var(--dt-wine); }
+.dt-voucher-card button:disabled { opacity: .55; }
 .dt-wallet .dt-account-search { justify-content: start; margin-bottom: 10px; }
 .dt-wallet .dt-account-search input { flex: 1 1 180px; }
 .dt-wallet-list { display: grid; gap: 15px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
