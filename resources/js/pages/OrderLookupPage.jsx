@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { shop } from '../services/shop';
+import useOtpRequest from '../hooks/useOtpRequest';
 import { formatPrice } from '../storefront/catalog';
 import { formatDate, orderError, paymentLabels, statusLabels } from '../storefront/orders';
 import { ErrorMessage, ShopHeading } from './ShoppingPages';
@@ -47,11 +48,9 @@ export default function OrderLookupPage({ customer }) {
     const [fieldError, setFieldError] = useState('');
     const [rejected, setRejected] = useState(false);
     const [notice, setNotice] = useState('');
-    const [resendAt, setResendAt] = useState(0);
-    const [now, setNow] = useState(Date.now);
+    const { requestOtp, wait } = useOtpRequest('tra-cuu-don-hang/otp', setError);
     const verified = useRef(false);
     const browsing = step === 'loading' || step === 'results';
-    const wait = Math.max(0, Math.ceil((resendAt - now) / 1000));
 
     // A verified lookup stays open for a while, so a reload or "back" shows the orders again.
     useEffect(() => {
@@ -79,16 +78,6 @@ export default function OrderLookupPage({ customer }) {
         return () => controller.abort();
     }, [browsing, page, attempt]);
 
-    useEffect(() => {
-        if (resendAt <= Date.now()) return;
-        setNow(Date.now());
-        const timer = setInterval(() => {
-            setNow(Date.now());
-            if (Date.now() >= resendAt) clearInterval(timer);
-        }, 500);
-        return () => clearInterval(timer);
-    }, [resendAt]);
-
     function clearMessages() {
         setError('');
         setFieldError('');
@@ -100,19 +89,13 @@ export default function OrderLookupPage({ customer }) {
         setBusy(true);
         clearMessages();
         try {
-            const { demo_code: demoCode } = await shop('tra-cuu-don-hang/otp', { method: 'post', data: { [target.method]: target.value } });
+            if (!await requestOtp({ [target.method]: target.value })) return false;
             // Asking for a new code ends the earlier verified access.
             verified.current = false;
-            setChallenge({ method: target.method, value: target.value, demoCode });
+            setChallenge(target);
             setOtp('');
-            setResendAt(Date.now() + 30_000);
             setStep('verify');
             return true;
-        } catch (error) {
-            const seconds = Number(error.response?.headers['retry-after']);
-            if (seconds > 0) setResendAt(Date.now() + seconds * 1000);
-            setError(orderError(error));
-            return false;
         } finally {
             setBusy(false);
         }
@@ -170,7 +153,6 @@ export default function OrderLookupPage({ customer }) {
         setValues({ phone: '', code: '' });
         setChallenge(null);
         setOtp('');
-        setResendAt(0);
         verified.current = false;
         setStep('enter');
         if (params.has('page')) setParams({}, { replace: true });
@@ -216,9 +198,8 @@ export default function OrderLookupPage({ customer }) {
                 <h2>Nhập mã OTP</h2>
                 <p className="dt-lookup-target">
                     {challenge.method === 'phone' ? 'Tra cứu đơn của số ' : 'Tra cứu đơn #'}<strong>{challenge.value}</strong>.
-                    {' '}Mã có hiệu lực trong 5 phút.
+                    {' '}Nếu có đơn phù hợp, bạn sẽ nhận mã qua SMS. Mã có hiệu lực trong 5 phút.
                 </p>
-                {challenge.demoCode && <p className="dt-otp" role="status">Mã OTP thử nghiệm: <strong>{challenge.demoCode}</strong></p>}
                 {notice && <p role="status">{notice}</p>}
                 <label className="dt-shop-field">
                     <span>Mã OTP</span>
@@ -239,7 +220,7 @@ export default function OrderLookupPage({ customer }) {
                     onClick={async event => {
                         const input = event.currentTarget.form.elements.otp;
                         if (!await requestCode(challenge)) return;
-                        setNotice('Đã gửi mã mới.');
+                        setNotice('Đã yêu cầu mã mới.');
                         input.focus();
                     }}>
                     {wait > 0 ? `Gửi lại mã (${wait}s)` : 'Gửi lại mã'}

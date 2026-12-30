@@ -20,6 +20,14 @@ return [
         'checksum_key' => env('PAYOS_CHECKSUM_KEY'),
     ],
 
+    'esms' => [
+        'api_key' => env('ESMS_API_KEY'),
+        'secret_key' => env('ESMS_SECRET_KEY'),
+        'brandname' => env('ESMS_BRANDNAME'),
+        'otp_template' => env('ESMS_OTP_TEMPLATE'),
+        'sandbox' => env('ESMS_SANDBOX', true),
+    ],
+
     'ghn' => [
         'enabled' => env('GHN_ENABLED', false),
         'sandbox' => env('GHN_SANDBOX', true),

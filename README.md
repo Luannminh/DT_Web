@@ -171,6 +171,24 @@ PAYOS_CHECKSUM_KEY=
 
 Giữ token GHN và khóa payOS ở backend, không đặt tiền tố `VITE_` hoặc ghi khóa vào Git, Postman hay log. Chạy `php artisan config:clear` sau khi sửa `.env` trên máy local.
 
+### 6.3. Gửi OTP qua eSMS
+
+Đăng nhập, đăng ký, đặt hàng không đăng nhập và tra cứu đơn khách vãng lai dùng [API SMS OTP/CSKH của eSMS](https://developers.esms.vn/esms-api/ham-gui-tin/tin-nhan-sms-otp-cskh). Điền khóa eSMS vào `.env` của Laravel. Chỉ lưu khóa ở backend.
+
+```dotenv
+ESMS_API_KEY=
+ESMS_SECRET_KEY=
+ESMS_BRANDNAME=Baotrixemay
+ESMS_OTP_TEMPLATE="{OTP} la ma xac minh dang ky Baotrixemay cua ban"
+ESMS_SANDBOX=true
+```
+
+1. Dùng đúng Brandname và mẫu thử bên trên khi kiểm tra kết nối. Chạy `php artisan config:clear` sau khi sửa `.env` trên máy local. Yêu cầu mã tại trang đăng nhập. Trong sandbox, eSMS không gửi SMS đến điện thoại và ứng dụng không cấp mã có thể xác thực. Thiếu khóa hoặc cấu hình sai sẽ chặn gửi.
+2. Để gửi thật, thay Brandname và mẫu tin bằng nội dung đã đăng ký với eSMS. Giữ đúng một chuỗi `{OTP}` ở vị trí mã. Laravel tự chọn `IsUnicode` theo nội dung. Đặt `ESMS_SANDBOX=false` và cập nhật cache cấu hình. Gửi thật có thể phát sinh phí kể cả trên localhost.
+3. Dùng số điện thoại thử đã được phép để kiểm tra nhận SMS và xác minh. `CodeResult=100` chỉ cho biết eSMS đã tiếp nhận yêu cầu. Nếu không nhận được tin, kiểm tra lịch sử gửi trên eSMS. Với yêu cầu bị từ chối, xem `request_id` và `code_result` trong log Laravel. Mã 101 liên quan đến khóa, 104 đến Brandname và 146 đến mẫu tin.
+
+Mã có 6 chữ số, hiệu lực 5 phút và tối đa 5 lần nhập sai. Mỗi mục đích có thời gian chờ gửi lại 30 giây theo phiên và theo số điện thoại. Giữ cookie của cùng phiên khi xác minh. API không trả mã OTP. Để bảo vệ thông tin đơn hàng, API tra cứu trả cùng phản hồi khi không tìm thấy đơn và chỉ gửi SMS sau khi trả phản hồi nếu có đơn khách vãng lai phù hợp. Dùng cache lưu được qua nhiều yêu cầu, dùng chung giữa các máy chủ, để lưu giới hạn gửi và mã băm OTP tra cứu.
+
 ## 7. Khởi tạo cấu trúc database
 
 **Các migration trong dự án chưa tạo đầy đủ schema cửa hàng.** Nếu vừa tạo database trống ở bước 5, hãy khôi phục schema PostgreSQL của cửa hàng trước khi chạy migration. Cần có các bảng địa chỉ, sản phẩm, giỏ hàng, đơn hàng, lịch sử, kho, khuyến mãi và enum `phuong_thuc_thanh_toan`.
@@ -274,10 +292,10 @@ Xem [cách lưu địa chỉ và mẫu báo giá GHN](docs/ghn.md#địa-chỉ-g
 
 ### 8.3. Kiểm thử giả lập
 
-Bật `pdo_sqlite` trong PHP để chạy các bài kiểm thử thanh toán dùng SQLite trong bộ nhớ. Chạy hai nhóm kiểm thử với HTTP giả lập từ thư mục gốc.
+Bật `pdo_sqlite` trong PHP để kiểm thử với SQLite trong bộ nhớ. Chạy các nhóm kiểm thử có HTTP giả lập từ thư mục gốc. Nhóm eSMS không cần khóa và không gửi SMS thật.
 
 ```powershell
-php vendor/bin/phpunit --filter "GhnShippingTest|PaymentTest"
+php vendor/bin/phpunit --filter "GhnShippingTest|PaymentTest|EsmsOtpTest"
 ```
 
 ## 9. Cấu trúc thư mục
@@ -396,7 +414,7 @@ Thiết lập `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` và `APP_KEY` a
 
 - Khi dùng GHN thật, đặt `GHN_SANDBOX=false`, thay token và mã shop bằng thông tin production rồi kiểm tra lại phí giao hàng.
 - Với payOS, dùng `APP_URL` HTTPS, đặt `SESSION_SECURE_COOKIE=true`, xác nhận lại webhook và cấu hình cron chạy `php artisan schedule:run` mỗi phút từ thư mục dự án. Khi dùng nhiều máy chủ, dùng chung cache và session có hỗ trợ khóa.
-- `StoreOtp` hiện chỉ mô phỏng OTP trên máy local. Tích hợp dịch vụ OTP thật và kiểm tra các cảnh báo từ `composer audit` trước khi triển khai công khai. Xem [hướng dẫn kiểm thử và triển khai payOS](docs/payos.md#5-kiểm-thử-và-triển-khai).
+- Kiểm tra nhận OTP thật qua eSMS ở cả ba luồng theo mục 6.3 và đánh giá các cảnh báo từ `composer audit` trước khi triển khai công khai. Xem [hướng dẫn kiểm thử và triển khai payOS](docs/payos.md#5-kiểm-thử-và-triển-khai).
 
 ## 13. Tài liệu tham khảo
 

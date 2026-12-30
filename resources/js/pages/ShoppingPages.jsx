@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AddressFields, { addressLabel, Field, newAddress } from '../components/storefront/AddressFields';
 import Icon from '../components/Icon';
+import useOtpRequest from '../hooks/useOtpRequest';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice, productUrl } from '../storefront/catalog';
 
@@ -157,7 +158,7 @@ export function CheckoutPage({ customer, refreshCart }) {
     const [payment, setPayment] = useState('COD');
     const [codes, setCodes] = useState({ ma_khuyen_mai: null, ma_khuyen_mai_van_chuyen: null });
     const [voucherErrors, setVoucherErrors] = useState({});
-    const [code, setCode] = useState(null);
+    const [otpRequested, setOtpRequested] = useState(false);
     const [otp, setOtp] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -269,9 +270,11 @@ export function CheckoutPage({ customer, refreshCart }) {
         return () => { clearTimeout(timer); controller.abort(); };
     }, [loading, needsRate, rateAddress, keys, revision, codes, ghn]);
 
+    const { requestOtp, wait } = useOtpRequest('dat-hang/otp', setError);
+
     function changeAddress(next) {
         if (next.so_dien_thoai !== address.so_dien_thoai) {
-            setCode(null);
+            setOtpRequested(false);
             setOtp('');
         }
         setAddress(next);
@@ -284,15 +287,18 @@ export function CheckoutPage({ customer, refreshCart }) {
         setMakeDefault(false);
     }
 
-    async function submit(event) {
+    async function submit(event, resend = false) {
         event.preventDefault();
         if (!canSubmit) return;
         setBusy(true);
         setError('');
         const data = { items: keys, ...destination, name: address.ten_nguoi_nhan, phone: address.so_dien_thoai, email, ...codes };
         try {
-            if (!customer && !code) {
-                setCode(await shop('dat-hang/otp', { method: 'post', data }));
+            if (!customer && (!otpRequested || resend)) {
+                if (await requestOtp(data)) {
+                    setOtpRequested(true);
+                    setOtp('');
+                }
                 return;
             }
             requestId.current ??= crypto.randomUUID();
@@ -383,13 +389,18 @@ export function CheckoutPage({ customer, refreshCart }) {
                             ? 'Đơn 0 đồng, vui lòng chọn COD.'
                             : 'Sau khi đặt đơn, bạn sẽ chuyển đến payOS để quét mã QR. Liên kết có hiệu lực 15 phút.'}</p>}
                     </fieldset>
-                    {code && !customer && <div>
-                        {code.demo_code && <p className="dt-otp" role="status">Mã OTP thử nghiệm: <strong>{code.demo_code}</strong></p>}
+                    {otpRequested && !customer && <div>
+                        <p className="dt-otp" role="status">Nhập 6 chữ số trong SMS. Mã có hiệu lực trong 5 phút.</p>
                         <Field label="Mã OTP *" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" value={otp} onChange={event => setOtp(event.target.value)} />
-                        <button className="dt-text-button" type="button" onClick={() => { setCode(null); setOtp(''); }}>Yêu cầu mã mới</button>
+                        <button className="dt-text-button" type="button" disabled={!canSubmit || wait > 0} onClick={event => submit(event, true)}>
+                            {wait > 0 ? `Gửi lại mã (${wait}s)` : 'Gửi lại mã'}
+                        </button>
                     </div>}
                     <ErrorMessage message={error} />
-                    <button className="dt-button" type="submit" disabled={!canSubmit}>{busy ? 'Đang xử lý…' : !customer && !code ? 'Nhận mã OTP' : payment === 'PAYOS' ? 'Đặt đơn và thanh toán' : 'Xác nhận đặt đơn'}</button>
+                    <button className="dt-button" type="submit" disabled={!canSubmit || (!customer && !otpRequested && wait > 0)}>
+                        {busy ? 'Đang xử lý…' : !customer && !otpRequested ? (wait > 0 ? `Nhận mã OTP sau ${wait}s` : 'Nhận mã OTP')
+                            : payment === 'PAYOS' ? 'Đặt đơn và thanh toán' : 'Xác nhận đặt đơn'}
+                    </button>
                 </form>
                 <aside className="dt-shop-card dt-shop-form">
                     <h2>Đơn hàng của bạn</h2>
