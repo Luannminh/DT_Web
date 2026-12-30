@@ -33,6 +33,7 @@ class AdminProductsTest extends TestCase
             CREATE TABLE hinh_anh_san_pham (id INTEGER PRIMARY KEY, id_san_pham INTEGER, url_hinh_anh, van_ban_thay_the,
                 la_anh_chinh INTEGER DEFAULT 0, thu_tu INTEGER DEFAULT 0);
             CREATE TABLE don_hang (id, trang_thai);
+            CREATE TABLE danh_gia (id_san_pham, trang_thai, so_sao);
             CREATE TABLE chi_tiet_don_hang (id_don_hang, id_bien_the, so_luong, so_luong_quy_doi);
             INSERT INTO danh_muc VALUES (1,'Yến', 'yen', 1, 0, NULL);
             INSERT INTO san_pham (id, id_danh_muc, ten, duong_dan) VALUES (1,1,'Yến chưng','yen-chung'), (2,1,'Sữa','sua');

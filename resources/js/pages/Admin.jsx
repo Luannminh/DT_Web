@@ -6,6 +6,7 @@ import publishHeight from '../components/publishHeight';
 import { requestMessage } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import AdminOperations, { operations } from './AdminOperations';
+import AdminDashboard from './AdminDashboard';
 import AdminBanners from './AdminBanners';
 import AdminVouchers from './AdminVouchers';
 import AdminReviews from './AdminReviews';
@@ -15,6 +16,7 @@ import '../../css/admin.css';
 
 const tokenKey = 'dtnest.admin.token';
 const sections = {
+    dashboard: { title: 'Tổng quan', icon: 'dashboard' },
     ...configurations, banner: { title: 'Banner', icon: 'image' },
     'khuyen-mai': { title: 'Voucher', icon: 'ticket' },
     'danh-gia': { title: 'Đánh giá', icon: 'star' }, ...operations,
@@ -236,13 +238,13 @@ export default function Admin() {
             sessionStorage.setItem(tokenKey, session.token);
             setAdmin(session.admin);
             setToken(session.token);
-            navigate('/admin/san-pham', { replace: true });
+            navigate('/admin/dashboard', { replace: true });
         }} />;
     }
-    if (!sections[page]) return <Navigate to="/admin/san-pham" replace />;
+    if (!sections[page]) return <Navigate to="/admin/dashboard" replace />;
 
-    const ManagementPage = { banner: AdminBanners, 'khuyen-mai': AdminVouchers, 'danh-gia': AdminReviews }[page] ?? AdminOperations;
-    return <div className="adm-shell">
+    const ManagementPage = { dashboard: AdminDashboard, banner: AdminBanners, 'khuyen-mai': AdminVouchers, 'danh-gia': AdminReviews }[page] ?? AdminOperations;
+    return <div className={page === 'dashboard' ? 'adm-shell adm-overview' : 'adm-shell'}>
         <header className="adm-top" ref={topBarRef}><AdminBrand /><div><strong>{admin?.ho_ten ?? 'Admin'}</strong><button type="button" className="adm-neutral" onClick={async () => {
             try {
                 await adminRequest(token, 'logout', { method: 'post' });

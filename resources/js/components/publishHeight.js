@@ -3,7 +3,9 @@
 export default function publishHeight(variable) {
     return element => {
         const root = document.documentElement;
-        const observer = new ResizeObserver(() => root.style.setProperty(variable, `${element.offsetHeight}px`));
+        const publish = () => root.style.setProperty(variable, `${element.offsetHeight}px`);
+        publish();
+        const observer = new ResizeObserver(publish);
         observer.observe(element);
         return () => {
             observer.disconnect();
