@@ -18,6 +18,47 @@ import '../../css/shopping.css';
 
 const PaymentPage = lazy(() => import('./PaymentPage'));
 
+const TRANSIENT_STATUSES = new Set([502, 503, 504]);
+
+function isTransientError(error) {
+    const status = error?.response?.status;
+    return !status || TRANSIENT_STATUSES.has(status);
+}
+
+function wait(ms, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal.aborted) {
+            reject(new DOMException('Aborted', 'AbortError'));
+            return;
+        }
+        const timer = window.setTimeout(() => {
+            signal.removeEventListener('abort', onAbort);
+            resolve();
+        }, ms);
+        function onAbort() {
+            window.clearTimeout(timer);
+            reject(new DOMException('Aborted', 'AbortError'));
+        }
+        signal.addEventListener('abort', onAbort, { once: true });
+    });
+}
+
+async function fetchWithRetry(loader, signal, retries = 2, baseDelay = 350) {
+    let lastError;
+    for (let attempt = 0; attempt <= retries; attempt += 1) {
+        try {
+            return await loader();
+        } catch (error) {
+            lastError = error;
+            if (signal.aborted || attempt === retries || !isTransientError(error)) {
+                throw error;
+            }
+            await wait(baseDelay * (attempt + 1), signal);
+        }
+    }
+    throw lastError;
+}
+
 export default function Storefront() {
     const navigate = useNavigate();
     const { pathname, search } = useLocation();
@@ -31,13 +72,6 @@ export default function Storefront() {
     const [banners, setBanners] = useState(null);
     const [cart, setCart] = useState(null);
     const [cartError, setCartError] = useState('');
-    useEffect(() => {
-        const controller = new AbortController();
-        api.get('/banner', { signal: controller.signal })
-            .then(({ data }) => setBanners(data))
-            .catch(() => { if (!controller.signal.aborted) setBanners([]); });
-        return () => controller.abort();
-    }, []);
 
     const { products, status } = catalog;
     const categories = productCategories(products);
@@ -47,17 +81,43 @@ export default function Storefront() {
     const query = params.get('q') ?? '';
     const cartPopup = useRef(null);
 
+    // Load initial API calls sequentially with retry so low-concurrency servers (PHP built-in)
+    // do not drop concurrent mount requests with 502 Bad Gateway.
     useEffect(() => {
         const controller = new AbortController();
+        const { signal } = controller;
 
-        listProducts(controller.signal)
-            .then(products => {
-                if (!controller.signal.aborted) setCatalog({ products, status: 'ready' });
-            })
-            .catch(() => {
-                if (!controller.signal.aborted) setCatalog({ products: [], status: 'error' });
-            });
+        async function loadInitialData() {
+            try {
+                const items = await fetchWithRetry(() => listProducts(signal), signal, 3);
+                if (!signal.aborted) setCatalog({ products: items, status: 'ready' });
+            } catch {
+                if (!signal.aborted) setCatalog({ products: [], status: 'error' });
+            }
 
+            if (signal.aborted) return;
+
+            try {
+                const { data } = await fetchWithRetry(() => api.get('/banner', { signal }), signal, 2);
+                if (!signal.aborted) setBanners(data);
+            } catch {
+                if (!signal.aborted) setBanners([]);
+            }
+
+            if (signal.aborted) return;
+
+            try {
+                const cartData = await fetchWithRetry(() => shop('gio-hang', { signal }), signal, 2);
+                if (!signal.aborted) {
+                    setCart(cartData);
+                    setCartError('');
+                }
+            } catch (error) {
+                if (!signal.aborted) setCartError(requestMessage(error));
+            }
+        }
+
+        loadInitialData();
         return () => controller.abort();
     }, []);
 
@@ -65,14 +125,6 @@ export default function Storefront() {
         window.scrollTo(0, 0);
         return closeCartPopup;
     }, [pathname]);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        shop('gio-hang', { signal: controller.signal }).then(setCart).catch(error => {
-            if (!controller.signal.aborted) setCartError(requestMessage(error));
-        });
-        return () => controller.abort();
-    }, []);
 
     useEffect(() => {
         function closeOnPageScroll(event) {
