@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    image: dtb-1b:lab
+    user: "24002:24002"
+    network_mode: "container:dtlab-1b-db"
+    read_only: true
+    cpus: 0.40
+    mem_limit: 90m
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

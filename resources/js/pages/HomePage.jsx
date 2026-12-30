@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import ProductCard, { ProductCardPlaceholder } from '../components/products/ProductCard';
@@ -15,6 +15,29 @@ const familySolutions = [
 const originStory = 'Có những món quà quý giá nhất không đến từ phòng thí nghiệm, mà được thiên nhiên chắt chiu qua nắng, gió và sóng biển. Ở vùng biển Khánh Hòa – nơi những vách đá đảo yến vươn mình giữa đại dương trong xanh – có hai báu vật cùng lớn lên từ một miền đất: Tổ yến thiên nhiên giàu đạm, cùng rong nho mọng nước. DT Group bắt đầu hành trình của mình bằng khát vọng mang trọn vẹn tinh hoa của cả Biển và Đảo ấy vào nhịp sống hiện đại – tiện lợi hơn, dễ thưởng thức hơn, nhưng vẫn giữ nguyên vẹn sự thuần khiết ban đầu.';
 const qualityStory = 'Chúng tôi hiểu rằng, khi chọn mua thực phẩm chăm sóc sức khỏe cho con nhỏ hay cha mẹ già, điều khách hàng lo lắng nhất không phải là giá cả – mà là niềm tin. Giữa một thị trường thật giả lẫn lộn, DT Group chọn con đường bền vững: Minh bạch bằng tiêu chuẩn quốc tế. Từng hũ yến chưng, chén chè yến hay gói rong nho tách nước đều được sản xuất khép kín, tiệt trùng hiện đại, mang theo mã vạch truy xuất rõ ràng và hàm lượng thành phần trung thực.';
 
+function ExpandableStoryText({ id, label, text, action }) {
+    const [expanded, setExpanded] = useState(false);
+
+    return (
+        <>
+            <p id={id} className={`dt-story-text${expanded ? '' : ' is-collapsed'}`}>{text}</p>
+            <div className="dt-story-actions">
+                <button
+                    type="button"
+                    className="dt-story-toggle"
+                    aria-expanded={expanded}
+                    aria-controls={id}
+                    aria-label={`${expanded ? 'Thu gọn' : 'Đọc thêm'} ${label}`}
+                    onClick={() => setExpanded(current => !current)}
+                >
+                    {expanded ? 'Thu gọn' : 'Đọc thêm'} <Icon name={expanded ? 'chevronUp' : 'chevronDown'} />
+                </button>
+                {action}
+            </div>
+        </>
+    );
+}
+
 function resolveCategory(categories, hints, fallback) {
     const match = categories.find(category => hints.some(hint => normalize(`${category.name} ${category.slug}`).includes(normalize(hint))));
     return match?.slug ?? fallback;
@@ -23,6 +46,9 @@ function resolveCategory(categories, hints, fallback) {
 export default function HomePage({ banners, products, categories, status, onShop, onProductAction }) {
     const featured = featuredProducts(products);
     const contentRef = useRef(null);
+    // Mobile family solutions behave as an accordion: only the tapped
+    // group's title stays open (all groups start collapsed).
+    const [openFamilyIndex, setOpenFamilyIndex] = useState(null);
 
     useEffect(() => {
         const elements = contentRef.current?.querySelectorAll('[data-reveal]');
@@ -67,19 +93,40 @@ export default function HomePage({ banners, products, categories, status, onShop
                         <p>Chọn giải pháp phù hợp với người thân và nhịp sống của gia đình bạn.</p>
                     </header>
                     <div className="dt-family-grid">
-                        {familySolutions.map((item, index) => (
-                            <button className="dt-family-card" key={item.title} type="button"
-                                onClick={() => onShop(resolveCategory(categories, item.category, item.category[0]))}>
-                                <span className="dt-family-card__image">
-                                    <img src={item.image} alt="" loading="lazy" />
-                                    <span className="dt-family-card__icon"><Icon name={item.icon} /></span>
-                                </span>
-                                <span className="dt-family-card__number">0{index + 1}</span>
-                                <strong>{item.title}</strong>
-                                <span className="dt-family-card__copy">{item.copy}</span>
-                                <span className="dt-family-card__link">Khám phá <Icon name="arrowRight" /></span>
-                            </button>
-                        ))}
+                        {familySolutions.map((item, index) => {
+                            const isOpen = openFamilyIndex === index;
+                            const toggleId = `dt-family-toggle-${index}`;
+                            const panelId = `dt-family-panel-${index}`;
+                            return (
+                                <article className="dt-family-card" key={item.title} data-open={isOpen}>
+                                    <button
+                                        id={toggleId}
+                                        className="dt-family-card__toggle"
+                                        type="button"
+                                        aria-expanded={isOpen}
+                                        aria-controls={panelId}
+                                        onClick={() => setOpenFamilyIndex(current => current === index ? null : index)}
+                                    >
+                                        <span className="dt-family-card__number">0{index + 1}</span>
+                                        <strong className="dt-family-card__toggle-title">{item.title}</strong>
+                                        <Icon name={isOpen ? 'chevronUp' : 'chevronDown'} />
+                                    </button>
+                                    <div className="dt-family-card__panel" id={panelId} aria-labelledby={toggleId}>
+                                        <button className="dt-family-card__open" type="button" aria-label={`Khám phá ${item.title}`}
+                                            onClick={() => onShop(resolveCategory(categories, item.category, item.category[0]))}>
+                                            <span className="dt-family-card__image">
+                                                <img src={item.image} alt="" loading="lazy" />
+                                                <span className="dt-family-card__icon"><Icon name={item.icon} /></span>
+                                            </span>
+                                            <span className="dt-family-card__number">0{index + 1}</span>
+                                            <strong>{item.title}</strong>
+                                            <span className="dt-family-card__copy">{item.copy}</span>
+                                            <span className="dt-family-card__link">Khám phá <Icon name="arrowRight" /></span>
+                                        </button>
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
                 </section>
 
@@ -91,10 +138,22 @@ export default function HomePage({ banners, products, categories, status, onShop
                     </header>
                     <article className="dt-story-row" data-reveal>
                         <div className="dt-story-row__image"><img src="/image/storefront/dt-group-khanh-hoa-origin.jpg" alt="Tổ yến thiên nhiên và rong nho tươi bên bờ biển Khánh Hòa" loading="lazy" /><span className="dt-story-row__caption">01 · KHỞI NGUỒN TỪ BIỂN ĐẢO</span></div>
-                        <div className="dt-story-row__copy"><p className="dt-brand-story__eyebrow">KHÁNH HÒA · XỨ SỞ ĐẢO YẾN</p><h3>Khởi nguồn từ Biển & Đảo Khánh Hòa</h3><p>{originStory}</p><button type="button" className="dt-story-link" onClick={() => onShop()}>Khám phá sản phẩm <Icon name="arrowRight" /></button></div>
+                        <div className="dt-story-row__copy">
+                            <p className="dt-brand-story__eyebrow">KHÁNH HÒA · XỨ SỞ ĐẢO YẾN</p>
+                            <h3>Khởi nguồn từ Biển & Đảo Khánh Hòa</h3>
+                            <ExpandableStoryText
+                                id="dt-origin-story"
+                                label="Khởi nguồn từ Biển & Đảo Khánh Hòa"
+                                text={originStory}
+                                action={<button type="button" className="dt-story-link" onClick={() => onShop()}>Khám phá sản phẩm <Icon name="arrowRight" /></button>}
+                            />
+                        </div>
                     </article>
                     <article className="dt-story-row dt-story-row--reverse" data-reveal>
-                        <div className="dt-story-row__copy"><p className="dt-brand-story__eyebrow">CHUẨN MỰC TRONG TỪNG SẢN PHẨM</p><h3>Chuẩn mực và Minh bạch</h3><p>{qualityStory}</p>
+                        <div className="dt-story-row__copy">
+                            <p className="dt-brand-story__eyebrow">CHUẨN MỰC TRONG TỪNG SẢN PHẨM</p>
+                            <h3>Chuẩn mực và Minh bạch</h3>
+                            <ExpandableStoryText id="dt-quality-story" label="Chuẩn mực và Minh bạch" text={qualityStory} />
                         </div>
                         <div className="dt-story-row__image"><img src="/image/storefront/dt-group-quality-control.jpg" alt="Kiểm định chất lượng hũ yến trong môi trường chế biến sạch" loading="lazy" /><span className="dt-story-row__caption">02 · CHĂM CHÚT TỪ TÂM</span></div>
                     </article>
