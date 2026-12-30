@@ -7,6 +7,7 @@ import { formatDate, methodLabels, orderError, paymentLabels, statusLabels } fro
 import { ErrorMessage, ShopHeading } from './ShoppingPages';
 import AddressFields, { addressLabel, Field, newAddress } from '../components/storefront/AddressFields';
 import CustomerVouchers from './CustomerVouchers';
+import OrderReviews from '../components/products/OrderReviews';
 
 export function CustomerLogin({ refreshCart }) {
     const navigate = useNavigate();
@@ -30,7 +31,8 @@ export function CustomerLogin({ refreshCart }) {
             } else {
                 await shop('dang-nhap', { method: 'post', data: { phone, name, otp } });
                 await refreshCart().catch(() => {});
-                navigate(next?.startsWith('/dat-hang?') || next?.startsWith('/tai-khoan?') ? next : '/tai-khoan', { replace: true });
+                const returnToOrder = /^\/don-hang\/[A-Za-z0-9_-]+$/.test(next);
+                navigate(returnToOrder || next?.startsWith('/dat-hang?') || next?.startsWith('/tai-khoan?') ? next : '/tai-khoan', { replace: true });
             }
         } catch (error) {
             if (error.response?.data?.errors?.name) setNeedsName(true);
@@ -379,6 +381,7 @@ export function OrderPage({ code, success, customer }) {
                         <strong>{formatPrice(order.phi_van_chuyen)}</strong>
                     </p>
                     <p className="dt-order-line"><strong>Tổng cộng</strong><strong className="dt-money">{formatPrice(order.tong_tien)}</strong></p>
+                    <OrderReviews code={code} reviews={data.reviews} update={reviews => setData(current => ({ ...current, reviews }))} />
                     {data.history.length > 0 && <section className="dt-account-history">
                         <h2>Lịch sử đơn hàng</h2>
                         <ol>{data.history.map(entry => <li key={entry.id}><strong>{statusLabels[entry.trang_thai]}</strong><time dateTime={entry.ngay_tao?.slice(0, 10)}>{formatDate(entry.ngay_tao)}</time></li>)}</ol>
