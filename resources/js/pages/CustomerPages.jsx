@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
+import useOtpRequest from '../hooks/useOtpRequest';
 import { requestMessage, shop } from '../services/shop';
 import { formatPrice } from '../storefront/catalog';
 import { formatDate, methodLabels, orderError, paymentLabels, statusLabels } from '../storefront/orders';
@@ -15,18 +16,23 @@ export function CustomerLogin({ refreshCart }) {
     const [phone, setPhone] = useState('');
     const [name, setName] = useState('');
     const [needsName, setNeedsName] = useState(false);
-    const [challenge, setChallenge] = useState(null);
+    const [challenge, setChallenge] = useState(false);
     const [otp, setOtp] = useState('');
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
 
-    async function submit(event) {
+    const { requestOtp, wait } = useOtpRequest('dang-nhap/otp', setError);
+
+    async function submit(event, resend = false) {
         event.preventDefault();
         setBusy(true);
         setError('');
         try {
-            if (!challenge) {
-                setChallenge(await shop('dang-nhap/otp', { method: 'post', data: { phone } }));
+            if (!challenge || resend) {
+                if (await requestOtp({ phone })) {
+                    setChallenge(true);
+                    setOtp('');
+                }
             } else {
                 await shop('dang-nhap', { method: 'post', data: { phone, name, otp } });
                 await refreshCart().catch(() => {});
@@ -44,16 +50,20 @@ export function CustomerLogin({ refreshCart }) {
         <ShopHeading title="Đăng nhập" />
         <div className="dt-shell dt-shop-body">
             <form className="dt-shop-card dt-shop-form dt-shop-narrow" onSubmit={submit}>
-                <Field label="Số điện thoại" type="tel" autoComplete="tel" required pattern="0[0-9]{9}" value={phone}
-                    onChange={event => { setPhone(event.target.value); setChallenge(null); setNeedsName(false); setOtp(''); }} />
+                <Field label="Số điện thoại" type="tel" autoComplete="tel" required disabled={busy} pattern="0[0-9]{9}" value={phone}
+                    onChange={event => { setPhone(event.target.value); setChallenge(false); setNeedsName(false); setOtp(''); setError(''); }} />
                 {challenge && <>
-                    {challenge.demo_code && <p className="dt-otp" role="status">Mã OTP thử nghiệm: <strong>{challenge.demo_code}</strong></p>}
+                    <p className="dt-otp" role="status">Nhập 6 chữ số trong SMS. Mã có hiệu lực trong 5 phút.</p>
                     <Field label="Mã OTP" required inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code" value={otp} onChange={event => setOtp(event.target.value)} />
                     {needsName && <Field label="Họ tên để tạo tài khoản" required autoComplete="name" value={name} onChange={event => setName(event.target.value)} />}
                 </>}
                 <ErrorMessage message={error} />
-                <button type="submit" className="dt-button" disabled={busy}>{busy ? 'Đang xử lý…' : challenge ? 'Xác minh và đăng nhập' : 'Lấy mã OTP'}</button>
-                {challenge && <button className="dt-text-button" type="button" onClick={() => { setChallenge(null); setOtp(''); }}>Yêu cầu mã mới</button>}
+                <button type="submit" className="dt-button" disabled={busy || (!challenge && wait > 0)}>
+                    {busy ? 'Đang xử lý…' : challenge ? 'Xác minh và đăng nhập' : wait > 0 ? `Lấy mã OTP sau ${wait}s` : 'Lấy mã OTP'}
+                </button>
+                {challenge && <button className="dt-text-button" type="button" disabled={busy || wait > 0} onClick={event => submit(event, true)}>
+                    {wait > 0 ? `Gửi lại mã (${wait}s)` : 'Gửi lại mã'}
+                </button>}
             </form>
             <p className="dt-lookup-account">Mua hàng không cần tài khoản? <Link to="/tra-cuu-don">Tra cứu đơn hàng</Link></p>
         </div>

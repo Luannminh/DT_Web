@@ -36,7 +36,7 @@ Mở hai terminal khác, chạy `npm run dev` và `php artisan schedule:work`. M
 
 * Backend đặt cả `returnUrl` và `cancelUrl` thành `{APP_URL}/thanh-toan/{ma_don_hang}`. Đường dẫn chỉ dùng để mở trang kết quả. React bỏ qua mọi tham số giao dịch do trình duyệt gửi và hỏi lại backend mỗi 4 giây trong khoảng 60 giây khi còn chờ. Sau đó có thể bấm kiểm tra lại.
 * Trên kênh payOS, đặt Webhook URL là `https://<ten-mien>/api/payments/webhook`. Cho phép POST JSON trực tiếp, giữ nguyên nội dung và chữ ký. Không đặt sau trang đăng nhập hay chuyển tiếp 302. Xác nhận đăng ký khi payOS nhận HTTP 2xx cho mẫu có chữ ký hợp lệ.
-* Với localhost, cài [ngrok](https://ngrok.com/docs/getting-started/), cấu hình authtoken riêng trên máy và chạy `ngrok http 8000`. Dùng URL HTTPS được cấp nối với `/api/payments/webhook`. Chỉ mở tunnel tới môi trường học tập cô lập, tắt debug, giới hạn ingress cho đường dẫn webhook và tắt ghi nội dung nhạy cảm. Không công khai OTP demo hoặc giao diện quản trị. Giữ APP_URL local khi mua hàng bằng trình duyệt local. Cập nhật URL webhook khi tunnel thay đổi và đóng khi xong.
+* Với localhost, cài [ngrok](https://ngrok.com/docs/getting-started/), cấu hình authtoken riêng trên máy và chạy `ngrok http 8000`. Dùng URL HTTPS được cấp nối với `/api/payments/webhook`. Chỉ mở tunnel tới môi trường học tập cô lập, tắt debug, giới hạn ingress cho đường dẫn webhook và tắt ghi nội dung nhạy cảm. Không công khai API gửi OTP hoặc giao diện quản trị qua tunnel. Giữ APP_URL local khi mua hàng bằng trình duyệt local. Cập nhật URL webhook khi tunnel thay đổi và đóng khi xong.
 * Không gửi dữ liệu tài khoản người trả lên frontend. Không ghi toàn bộ request/response của payOS vào log, APM, Postman workspace hay bản ghi tunnel.
 
 ## 3. API và Postman
@@ -56,7 +56,7 @@ Mở hai terminal khác, chạy `npm run dev` và `php artisan schedule:work`. M
 | PATCH | `/api/admin/don-hang/{id}/trang-thai` | Cập nhật quy trình xử lý nội bộ |
 | POST | `/api/admin/don-hang/{id}/thu-cod` | Xác nhận riêng khi đơn COD đã giao |
 
-Trong Postman đặt `Accept: application/json` và `Content-Type: application/json`. Với API cửa hàng, giữ cookie của cùng phiên. GET trang chủ để nhận cookie, gửi giá trị cookie `XSRF-TOKEN` đã URL-decode qua header `X-XSRF-TOKEN` khi POST. Đăng nhập bằng luồng cửa hàng hoặc dùng OTP checkout local. Các API admin cần Bearer token Sanctum có quyền admin.
+Trong Postman đặt `Accept: application/json` và `Content-Type: application/json`. Với API cửa hàng, giữ cookie của cùng phiên. GET trang chủ để nhận cookie, gửi giá trị cookie `XSRF-TOKEN` đã URL-decode qua header `X-XSRF-TOKEN` khi POST. Đăng nhập bằng luồng cửa hàng hoặc thay `000000` trong ví dụ bằng OTP đặt hàng nhận qua SMS. Các API admin cần Bearer token Sanctum có quyền admin.
 
 1. Dùng giỏ hàng của chính phiên đó. GET `/api/cua-hang/gio-hang` lấy khóa mục. Dùng `GET /api/cua-hang/dat-hang/khu-vuc` rồi thêm `?province_id=...` để lấy mã phường. POST báo giá với `items`, `address`, `province_id`, `ward_id` và mã giảm giá nếu có.
 2. Nếu chưa đăng nhập, POST OTP kèm tên, điện thoại, địa chỉ và mục hàng. Mẫu bên dưới dùng giá trị minh họa. Thay chúng bằng dữ liệu thử hợp lệ của phiên. Điền `expected_total` bằng tổng `discounted_subtotal + shipping.standard`. Giữ nguyên UUID khi gửi lại cùng lượt. Chỉ tạo link bằng khóa thật khi đã được phép.
@@ -126,7 +126,7 @@ npm run build
 
 PHPUnit dùng SQLite trong RAM cho các fixture thanh toán và HTTP giả lập với SDK thật. Kiểm tra trên môi trường tách biệt trước khi triển khai. Dùng `composer install --no-dev --optimize-autoloader`, `npm ci`, `npm run build`, sao lưu DB, áp dụng migration đã xem trước với `--force` trên đúng DB triển khai, rồi `php artisan config:cache`. Trỏ web root tới `public`, buộc HTTPS ở proxy, đặt `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<ten-mien>`, `SESSION_SECURE_COOKIE=true` và SameSite Lax. Chỉ tin proxy đã cấu hình. Dùng kho cache và session chung hỗ trợ khóa khi có nhiều máy chủ. Đặt cron chạy `php artisan schedule:run` mỗi phút từ thư mục dự án theo [Laravel Scheduler](https://laravel.com/docs/12.x/scheduling). Xác nhận lại webhook HTTPS và theo dõi log, lỗi đồng bộ, cảnh báo phụ thuộc.
 
-**Điều kiện trước khi mở cho khách thật** — `StoreOtp` hiện chỉ mô phỏng local cho IP loopback. Cần dịch vụ OTP thực và đánh giá các cảnh báo `composer audit` trước khi triển khai công khai. Không mở giới hạn OTP demo trên production.
+**Điều kiện trước khi mở cho khách thật** — Kiểm tra [cấu hình eSMS](../README.md#63-gửi-otp-qua-esms), xác minh việc nhận OTP thật và đánh giá các cảnh báo `composer audit` trước khi triển khai công khai.
 
 | Hiện tượng | Cách xử lý |
 | --- | --- |

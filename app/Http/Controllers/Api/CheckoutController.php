@@ -21,8 +21,6 @@ class CheckoutController
 {
     private const FREE_SHIPPING_THRESHOLD = 1_000_000;
 
-    private const LOOKUP_OTP = 'order-lookup';
-
     private const LOOKUP_ACCESS_SECONDS = 900;
 
     public function __construct(
@@ -281,7 +279,7 @@ class CheckoutController
             : $orders->where('ma_don_hang', $code)->value('sdt_khach_hang');
 
         // A lookup with no match gets the same challenge response and cannot grant access.
-        $challenge = $otp->issue($request, self::LOOKUP_OTP, $phone);
+        $challenge = $otp->issue($request, StoreOtp::LOOKUP, $phone);
         $request->session()->forget('store.order_lookup.access');
         $request->session()->put('store.order_lookup.challenge', ['phone' => $phone, 'code' => $code]);
 
@@ -296,8 +294,8 @@ class CheckoutController
             throw ValidationException::withMessages(['otp' => 'Mã OTP không hợp lệ hoặc đã hết hạn.']);
         }
 
-        $otp->verify($request, self::LOOKUP_OTP, $challenge['phone'], $data['otp']);
-        $otp->forget($request, self::LOOKUP_OTP);
+        $otp->verify($request, StoreOtp::LOOKUP, $challenge['phone'], $data['otp']);
+        $otp->forget($request, StoreOtp::LOOKUP);
         $request->session()->forget('store.order_lookup.challenge');
         $request->session()->put('store.order_lookup.access', $challenge + [
             'expires_at' => time() + self::LOOKUP_ACCESS_SECONDS,

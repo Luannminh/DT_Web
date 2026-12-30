@@ -13,7 +13,7 @@ Lý do bắt buộc, tối đa 1.000 ký tự. Máy chủ tự xác định ngư
 ## Điều kiện
 
 - Đơn có tài khoản chỉ cho phép chính chủ đang đăng nhập hủy.
-- Đơn khách vãng lai cho phép phiên đã đặt đơn hoặc phiên tra cứu đã xác minh OTP, còn hạn 15 phút. Tra cứu theo mã chỉ cấp quyền với đúng mã đó. Tra cứu theo số điện thoại chỉ cấp quyền với các đơn khách vãng lai của số đó. Dịch vụ OTP hiện mô phỏng trên localhost.
+- Đơn khách vãng lai cho phép phiên đã đặt đơn hoặc phiên tra cứu đã xác minh OTP, còn hạn 15 phút. Tra cứu theo mã chỉ cấp quyền với đúng mã đó. Tra cứu theo số điện thoại chỉ cấp quyền với các đơn khách vãng lai của số đó. Xem [cấu hình eSMS](../README.md#63-gửi-otp-qua-esms).
 - Khách được hủy đơn `PENDING` hoặc `CONFIRMED` khi thanh toán là `UNPAID` hoặc `FAILED`. Quản trị viên còn có thể hủy ở `PROCESSING` qua API quản trị.
 - Với payOS, mọi lần thanh toán phải chưa nhận tiền và không cần đối soát. Máy chủ kiểm tra và đóng liên kết đang mở trước khi hoàn kho. API `POST /api/cua-hang/thanh-toan/{code}/huy` chỉ đóng liên kết và giữ đơn.
 
